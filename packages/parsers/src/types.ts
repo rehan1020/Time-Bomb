@@ -24,6 +24,7 @@ export interface ParseDiagnostic {
 
 export interface ParsedFile {
   path: string;
+  relativePath?: string;
   language: Language;
   content: string;
   contentHash: string;

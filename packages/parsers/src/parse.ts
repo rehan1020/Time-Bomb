@@ -11,6 +11,7 @@ import { parseJsTsContent } from './parsers/code.js';
 export interface ParseOptions {
   cache?: ParserCache;
   timeoutMs?: number;
+  relativePath?: string;
 }
 
 /**
@@ -92,6 +93,7 @@ export function parseFile(filePath: string, content: string, options?: ParseOpti
 
   const parsedFile: ParsedFile = {
     path: filePath,
+    relativePath: options?.relativePath ?? filePath.replace(/\\/g, '/'),
     language,
     content,
     contentHash,

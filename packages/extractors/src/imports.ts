@@ -1,0 +1,146 @@
+import { Node, Edge, createNodeId } from '@timebomb/schema';
+import path from 'node:path';
+import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
+
+export class ImportsExtractor implements Extractor {
+  public readonly name = 'imports';
+
+  public extract(context: ExtractorContext): ExtractionResult {
+    const nodes: Node[] = [];
+    const edges: Edge[] = [];
+    const fileByRelPath = new Map<string, string>();
+
+    // Index all source files
+    for (const file of context.files) {
+      const rel = file.relativePath ?? file.path;
+      const modNodeId = createNodeId('module', file.path, 1, rel);
+      fileByRelPath.set(rel, modNodeId);
+      // Strip extensions for flexible matching
+      const noExt = rel.replace(/\.[^/.]+$/, '');
+      fileByRelPath.set(noExt, modNodeId);
+
+      nodes.push({
+        id: modNodeId,
+        type: 'module',
+        label: rel,
+        location: { file: file.path, startLine: 1, endLine: file.content.split('\n').length },
+        env: file.path.includes('test') ? 'test' : 'prod',
+      });
+    }
+
+    const tsJsImportRegex = /(?:import\s+(?:[\w*\s{},]+from\s+)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\))/g;
+    const pyImportRegex = /(?:from\s+([a-zA-Z0-9_.]+)\s+import|import\s+([a-zA-Z0-9_.]+))/g;
+
+    for (const file of context.files) {
+      const fileRel = file.relativePath ?? file.path;
+      const fromModuleId = fileByRelPath.get(fileRel);
+      if (!fromModuleId) continue;
+
+      const lines = file.content.split('\n');
+
+      if (file.language === 'typescript' || file.language === 'javascript') {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i] ?? '';
+          tsJsImportRegex.lastIndex = 0;
+          let match: RegExpExecArray | null;
+
+          while ((match = tsJsImportRegex.exec(line)) !== null) {
+            const importSpecifier = match[1] || match[2];
+            if (!importSpecifier) continue;
+
+            const lineNum = i + 1;
+
+            // Relative import
+            if (importSpecifier.startsWith('.')) {
+              const fileDir = path.dirname(fileRel);
+              const targetRel = path.normalize(path.join(fileDir, importSpecifier)).replace(/\\/g, '/');
+              const targetNoExt = targetRel.replace(/\.[^/.]+$/, '');
+
+              const targetNodeId = fileByRelPath.get(targetRel) || fileByRelPath.get(targetNoExt);
+              if (targetNodeId && targetNodeId !== fromModuleId) {
+                edges.push({
+                  from: fromModuleId,
+                  to: targetNodeId,
+                  kind: 'requires',
+                  confidence: 'static-exact',
+                  evidence: {
+                    file: file.path,
+                    line: lineNum,
+                    snippetRef: match[0],
+                    description: `Module imports local file ${importSpecifier}`,
+                  },
+                  fallback: 'none',
+                });
+              }
+            } else {
+              // External package dependency
+              const pkgName = importSpecifier.startsWith('@')
+                ? importSpecifier.split('/').slice(0, 2).join('/')
+                : importSpecifier.split('/')[0]!;
+
+              const depNodeId = createNodeId('dependency', 'package.json', 1, pkgName);
+              nodes.push({
+                id: depNodeId,
+                type: 'dependency',
+                label: pkgName,
+                location: { file: file.path, startLine: lineNum, endLine: lineNum },
+                env: 'prod',
+              });
+
+              edges.push({
+                from: fromModuleId,
+                to: depNodeId,
+                kind: 'requires',
+                confidence: 'static-exact',
+                evidence: {
+                  file: file.path,
+                  line: lineNum,
+                  snippetRef: match[0],
+                  description: `Module imports external dependency ${pkgName}`,
+                },
+                fallback: 'none',
+              });
+            }
+          }
+        }
+      } else if (file.language === 'python') {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i] ?? '';
+          pyImportRegex.lastIndex = 0;
+          let match: RegExpExecArray | null;
+
+          while ((match = pyImportRegex.exec(line)) !== null) {
+            const rawMod = match[1] || match[2];
+            if (!rawMod) continue;
+
+            const lineNum = i + 1;
+            const depNodeId = createNodeId('dependency', 'requirements.txt', 1, rawMod);
+            nodes.push({
+              id: depNodeId,
+              type: 'dependency',
+              label: rawMod,
+              location: { file: file.path, startLine: lineNum, endLine: lineNum },
+              env: 'prod',
+            });
+
+            edges.push({
+              from: fromModuleId,
+              to: depNodeId,
+              kind: 'requires',
+              confidence: 'static-exact',
+              evidence: {
+                file: file.path,
+                line: lineNum,
+                snippetRef: match[0],
+                description: `Python module imports ${rawMod}`,
+              },
+              fallback: 'none',
+            });
+          }
+        }
+      }
+    }
+
+    return { nodes, edges };
+  }
+}
