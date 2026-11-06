@@ -1,0 +1,36 @@
+# .timebomb.example.yml
+# Timebomb configuration file reference
+
+version: '1.0'
+
+# Analysis limits and constraints
+limits:
+  maxFileSizeKb: 1024
+  maxFiles: 10000
+  perFileTimeoutMs: 5000
+
+# Scan filtering
+ignore:
+  - '**/node_modules/**'
+  - '**/dist/**'
+  - '**/build/**'
+  - '**/*.min.js'
+  - '**/*.test.*'
+
+# Detection settings
+detectors:
+  minConfidence: heuristic # "exact" | "heuristic"
+  failOn: critical # "critical" | "high" | "medium" | "low" | "none"
+  disabled: []
+
+# Declared dependencies (edges that cannot be statically discovered)
+declaredEdges:
+  - from: 'service:payment-gateway'
+    to: 'cert:stripe-webhook-cert'
+    kind: requires
+    confidence: declared
+    evidence:
+      file: '.timebomb.yml'
+      line: 25
+      description: 'Manual binding of payment gateway to rotation cert'
+    fallback: retry

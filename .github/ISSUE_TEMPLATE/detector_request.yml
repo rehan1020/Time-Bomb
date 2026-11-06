@@ -1,0 +1,36 @@
+name: Detector Proposal
+description: Propose a new temporal failure detector (TB-*)
+title: '[Detector Proposal]: TB-'
+labels: ['detector', 'proposal']
+body:
+  - type: input
+    id: detector_id
+    attributes:
+      label: Proposed Detector ID
+      description: E.g., TB-CUSTOM-001
+      placeholder: 'TB-'
+    validations:
+      required: true
+  - type: textarea
+    id: signal
+    attributes:
+      label: Signal Description
+      description: What latent temporal failure pattern does this detector spot?
+    validations:
+      required: true
+  - type: dropdown
+    id: confidence
+    attributes:
+      label: Default Confidence
+      options:
+        - exact
+        - heuristic
+    validations:
+      required: true
+  - type: textarea
+    id: false_positives
+    attributes:
+      label: Known False Positive Patterns
+      description: How will the detector distinguish true bugs from intentional code?
+    validations:
+      required: true

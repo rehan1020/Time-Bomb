@@ -1,0 +1,11 @@
+{
+  "name": "@timebomb/core",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "echo core build",
+    "test": "echo core test",
+    "typecheck": "echo core typecheck",
+    "lint": "echo core lint"
+  }
+}

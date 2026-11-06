@@ -1,0 +1,25 @@
+# Timebomb Detector Taxonomy
+
+This document is the **Source of Truth** for detector IDs (`TB-*`), their signals, detection methods, date sources, and default confidence ratings.
+
+## Detector Catalog
+
+| ID                 | Name                             | Signal                                                | Detection Method                                                                         | Date Source                | Default Confidence |
+| ------------------ | -------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------- | ------------------ |
+| **TB-DATE-001**    | Date Cutoff Conditional          | Hardcoded date cutoff in a conditional                | AST: date literal compared against now/clock calls                                       | The literal date           | `heuristic`        |
+| **TB-TODO-001**    | Temporal Comment Marker          | `TODO(date)` or `FIXME(year)` markers                 | Comment regex plus date parsing                                                          | Parsed date                | `exact`            |
+| **TB-CERT-001**    | X.509 Certificate Expiry         | Committed X.509 cert expiry                           | PEM/DER detection, parse `notAfter` field                                                | `notAfter` timestamp       | `exact`            |
+| **TB-KEY-001**     | Token / Key Expiry Claim         | Embedded key/token with expiry claim                  | JWT `exp` in fixtures/config; key metadata                                               | Claim expiration timestamp | `heuristic`        |
+| **TB-EOL-001**     | End-of-Life Runtime / Dependency | Pinned runtime/dependency/base image past or near EOL | Dockerfile `FROM`, `.nvmrc`, `python_requires`, lockfiles vs EOL snapshot                | Vendored EOL date          | `exact`            |
+| **TB-Y2038-001**   | Year 2038 32-bit Epoch Overflow  | 32-bit time usage                                     | C/C++ `time_t`/`int32` epoch, SQL `INT` timestamp columns, Prisma/ORM `Int` epoch fields | `2038-01-19T03:14:07Z`     | `heuristic`        |
+| **TB-DST-001**     | DST Transition Sensitivity       | DST-sensitive logic                                   | Naive local-time arithmetic, fixed 24h day assumptions, hour-based cron in DST zones     | Next DST transition        | `heuristic`        |
+| **TB-LEAP-001**    | Leap Year Sensitivity            | Leap-day sensitivity                                  | Hardcoded 365-day year, Feb-29 literals, year-add arithmetic                             | Next Feb 29                | `heuristic`        |
+| **TB-CRON-001**    | Nonexistent Scheduled Date       | Cron hits nonexistent dates                           | Parse cron/schedule: day-31, Feb 30, DOM+DOW interaction                                 | Next missed fire date      | `exact`            |
+| **TB-GHA-001**     | GitHub Action Deprecation        | CI deprecation deadlines                              | Workflow `uses:` / runner labels vs vendored deprecation list                            | Deprecation list date      | `exact`            |
+| **TB-LICENSE-001** | License / Trial Expiration       | Trial/license expiry in fixtures or configs           | Heuristic key/field names plus date parse                                                | Parsed date                | `heuristic`        |
+
+## Detector Invariants
+
+1. **Pure Functions**: Detectors take `(parsed file set, clock, config)` and return a list of findings without side effects or I/O.
+2. **Evidence Guaranteed**: Every emitted finding MUST provide the source file and line range.
+3. **Precision First**: Target precision is ≥ 80% on labeled corpora. When in doubt, downgrade confidence to `heuristic` or omit.
