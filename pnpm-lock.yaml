@@ -50,7 +50,27 @@ importers:
         specifier: ^3.0.7
         version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  packages/detectors: {}
+  packages/detectors:
+    dependencies:
+      '@timebomb/core':
+        specifier: workspace:*
+        version: link:../core
+      '@timebomb/eol-data':
+        specifier: workspace:*
+        version: link:../eol-data
+      '@timebomb/parsers':
+        specifier: workspace:*
+        version: link:../parsers
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
   packages/eol-data:
     devDependencies:
@@ -61,9 +81,43 @@ importers:
         specifier: ^3.0.7
         version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  packages/extractors: {}
+  packages/extractors:
+    dependencies:
+      '@timebomb/core':
+        specifier: workspace:*
+        version: link:../core
+      '@timebomb/parsers':
+        specifier: workspace:*
+        version: link:../parsers
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+      yaml:
+        specifier: ^2.7.0
+        version: 2.9.1
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  packages/graph: {}
+  packages/graph:
+    dependencies:
+      '@timebomb/core':
+        specifier: workspace:*
+        version: link:../core
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
   packages/parsers:
     dependencies:
@@ -87,7 +141,24 @@ importers:
         specifier: ^3.0.7
         version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  packages/report: {}
+  packages/report:
+    dependencies:
+      '@timebomb/core':
+        specifier: workspace:*
+        version: link:../core
+      '@timebomb/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
   packages/schema:
     dependencies:
@@ -102,7 +173,24 @@ importers:
         specifier: ^3.0.7
         version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  packages/scoring: {}
+  packages/scoring:
+    dependencies:
+      '@timebomb/core':
+        specifier: workspace:*
+        version: link:../core
+      '@timebomb/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
 packages:
 

@@ -8,6 +8,11 @@
     { "path": "./packages/schema" },
     { "path": "./packages/eol-data" },
     { "path": "./packages/core" },
-    { "path": "./packages/parsers" }
+    { "path": "./packages/parsers" },
+    { "path": "./packages/detectors" },
+    { "path": "./packages/extractors" },
+    { "path": "./packages/graph" },
+    { "path": "./packages/scoring" },
+    { "path": "./packages/report" }
   ]
 }
