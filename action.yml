@@ -1,0 +1,46 @@
+name: 'Timebomb Latent Failure Scanner'
+description: 'Detect latent temporal failures, compute blast radius, and post PR impact diffs'
+author: 'Timebomb Team'
+branding:
+  icon: 'clock'
+  color: 'red'
+
+inputs:
+  github-token:
+    description: 'GitHub token for posting PR comments and check runs'
+    required: false
+    default: ${{ github.token }}
+  repo-path:
+    description: 'Path to repository root to scan'
+    required: false
+    default: '.'
+  base-report:
+    description: 'Path to baseline report JSON for diff comparisons'
+    required: false
+  now:
+    description: 'Injected clock timestamp (ISO 8601)'
+    required: false
+  fail-on:
+    description: 'Fail step if findings meet or exceed severity (critical, high, medium, low)'
+    required: false
+    default: 'none'
+  sarif-file:
+    description: 'Output path for SARIF report'
+    required: false
+    default: 'timebomb.sarif'
+  post-comment:
+    description: 'Whether to post or update a PR diff comment'
+    required: false
+    default: 'true'
+
+outputs:
+  findings-count:
+    description: 'Total number of latent temporal findings detected'
+  hard-reach:
+    description: 'Total downstream hard casualties'
+  sarif-file:
+    description: 'Path to generated SARIF file'
+
+runs:
+  using: 'node20'
+  main: 'packages/action/dist/index.js'

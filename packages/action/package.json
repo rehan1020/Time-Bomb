@@ -1,11 +1,29 @@
 {
   "name": "@timebomb/action",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "GitHub Action wrapper for Timebomb diff and PR commenting",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "build": "echo build",
-    "test": "echo test",
-    "typecheck": "echo typecheck",
-    "lint": "echo lint"
+    "build": "tsc -b",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@timebomb/cli": "workspace:*",
+    "@timebomb/report": "workspace:*",
+    "@timebomb/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
   }
 }
