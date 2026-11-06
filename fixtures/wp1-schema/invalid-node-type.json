@@ -1,0 +1,11 @@
+{
+  "id": "node_123",
+  "type": "database_table",
+  "label": "users_table",
+  "location": {
+    "file": "schema.sql",
+    "startLine": 1,
+    "endLine": 10
+  },
+  "env": "prod"
+}

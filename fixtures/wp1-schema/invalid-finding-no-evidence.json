@@ -1,0 +1,13 @@
+{
+  "id": "find_1",
+  "detectorId": "TB-TODO-001",
+  "nodeId": "node_1",
+  "detonatesAt": "2026-12-01T00:00:00.000Z",
+  "daysRemaining": 10,
+  "severity": "medium",
+  "confidence": "exact",
+  "evidence": [],
+  "remediation": {
+    "suggestion": "Fix TODO"
+  }
+}

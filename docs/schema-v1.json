@@ -1,0 +1,197 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TimebombReport",
+  "version": "1.0.0",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "repoRef",
+    "scannedAt",
+    "clock",
+    "findings",
+    "graphStats",
+    "chokepoints"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": ["1.0.0"]
+    },
+    "repoRef": {
+      "type": "string"
+    },
+    "scannedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "clock": {
+      "type": "object",
+      "required": ["now", "isSimulated"],
+      "properties": {
+        "now": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "isSimulated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "detectorId",
+          "nodeId",
+          "detonatesAt",
+          "daysRemaining",
+          "severity",
+          "confidence",
+          "evidence",
+          "remediation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "detectorId": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "detonatesAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "daysRemaining": {
+            "type": ["integer", "null"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low", "info"]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["exact", "heuristic"]
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["file", "startLine", "endLine"],
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "startLine": {
+                  "type": "integer"
+                },
+                "endLine": {
+                  "type": "integer"
+                },
+                "snippet": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "remediation": {
+            "type": "object",
+            "required": ["suggestion"],
+            "properties": {
+              "suggestion": {
+                "type": "string"
+              },
+              "diffSnippet": {
+                "type": "string"
+              },
+              "docsUrl": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "graphStats": {
+      "type": "object",
+      "required": ["nodeCount", "edgeCount"],
+      "properties": {
+        "nodeCount": {
+          "type": "integer"
+        },
+        "edgeCount": {
+          "type": "integer"
+        },
+        "density": {
+          "type": "number"
+        },
+        "isolatedNodes": {
+          "type": "integer"
+        }
+      }
+    },
+    "chokepoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nodeId", "reach", "label", "score"],
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "reach": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["hardReach", "degradedReach", "entryPoints", "paths", "lowerBound"],
+        "properties": {
+          "findingId": {
+            "type": "string"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "hardReach": {
+            "type": "integer"
+          },
+          "degradedReach": {
+            "type": "integer"
+          },
+          "entryPoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "paths": {
+            "type": "array"
+          },
+          "lowerBound": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    }
+  }
+}

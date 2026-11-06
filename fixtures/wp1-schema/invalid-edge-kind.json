@@ -1,0 +1,11 @@
+{
+  "from": "node_a",
+  "to": "node_b",
+  "kind": "couples",
+  "confidence": "static-exact",
+  "evidence": {
+    "file": "index.ts",
+    "line": 10
+  },
+  "fallback": "none"
+}

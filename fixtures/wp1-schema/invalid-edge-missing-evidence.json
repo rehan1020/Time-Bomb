@@ -1,0 +1,7 @@
+{
+  "from": "node_a",
+  "to": "node_b",
+  "kind": "requires",
+  "confidence": "static-exact",
+  "fallback": "none"
+}

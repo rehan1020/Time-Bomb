@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "createdAt": "2026-11-06T12:00:00.000Z",
+  "nodes": [
+    {
+      "id": "node_7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+      "type": "cert",
+      "label": "certs/server.crt",
+      "location": {
+        "file": "certs/server.crt",
+        "startLine": 1,
+        "endLine": 30
+      },
+      "env": "prod",
+      "meta": {
+        "format": "PEM",
+        "subject": "CN=api.example.com"
+      }
+    },
+    {
+      "id": "node_9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7",
+      "type": "service",
+      "label": "api-gateway",
+      "location": {
+        "file": "deploy/service.yaml",
+        "startLine": 12,
+        "endLine": 45
+      },
+      "env": "prod",
+      "meta": {
+        "replicas": 3
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "node_9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7",
+      "to": "node_7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": "deploy/service.yaml",
+        "line": 28,
+        "snippetRef": "tls.crt: /etc/ssl/certs/server.crt",
+        "description": "TLS secret mount references server.crt"
+      },
+      "fallback": "none"
+    }
+  ],
+  "metadata": {
+    "generator": "timebomb-extractor-batch-1"
+  }
+}

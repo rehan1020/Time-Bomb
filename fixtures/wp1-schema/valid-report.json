@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0.0",
+  "repoRef": "github.com/example/sample-app@main",
+  "scannedAt": "2026-11-06T12:00:00.000Z",
+  "clock": {
+    "now": "2026-11-06T12:00:00.000Z",
+    "isSimulated": true
+  },
+  "findings": [
+    {
+      "id": "find_185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969",
+      "detectorId": "TB-CERT-001",
+      "nodeId": "node_7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+      "detonatesAt": "2026-12-01T00:00:00.000Z",
+      "daysRemaining": 24,
+      "severity": "critical",
+      "confidence": "exact",
+      "evidence": [
+        {
+          "file": "certs/server.crt",
+          "startLine": 1,
+          "endLine": 30,
+          "snippet": "-----BEGIN CERTIFICATE-----\n...",
+          "message": "Certificate expires on 2026-12-01"
+        }
+      ],
+      "remediation": {
+        "suggestion": "Rotate server.crt before expiration date 2026-12-01",
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001"
+      }
+    }
+  ],
+  "graphStats": {
+    "nodeCount": 2,
+    "edgeCount": 1,
+    "density": 0.5,
+    "isolatedNodes": 0
+  },
+  "chokepoints": [
+    {
+      "nodeId": "node_7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+      "reach": 2,
+      "label": "certs/server.crt",
+      "score": 9.5
+    }
+  ],
+  "impacts": [
+    {
+      "findingId": "find_185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969",
+      "hardReach": 1,
+      "degradedReach": 0,
+      "entryPoints": ["node_9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7"],
+      "paths": [
+        {
+          "nodes": [
+            "node_9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7",
+            "node_7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069"
+          ],
+          "edges": [
+            {
+              "from": "node_9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7",
+              "to": "node_7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+              "kind": "requires",
+              "evidence": {
+                "file": "deploy/service.yaml",
+                "line": 28,
+                "snippetRef": "tls.crt: /etc/ssl/certs/server.crt"
+              }
+            }
+          ]
+        }
+      ],
+      "lowerBound": true
+    }
+  ]
+}

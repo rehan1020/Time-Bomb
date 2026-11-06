@@ -1,0 +1,8 @@
+{
+  "findingId": "find_1",
+  "hardReach": 2,
+  "degradedReach": 1,
+  "entryPoints": ["node_gw"],
+  "paths": [],
+  "lowerBound": false
+}
