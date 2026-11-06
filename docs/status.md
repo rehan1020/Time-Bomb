@@ -8,21 +8,21 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 
 ## Work Package Tracking
 
-| WP       | Name               | Status                        | Owner         | Notes                                                    |
-| -------- | ------------------ | ----------------------------- | ------------- | -------------------------------------------------------- |
-| **WP0**  | Scaffold           | Completed                     | Lead Engineer | Workspaces, tooling, governance, CI, network guard       |
-| **WP1**  | Schema Package     | Completed                     | Lead Engineer | Domain entities, Zod validators, doc generator           |
-| **WP2**  | Core + Parsers     | Completed                     | Lead Engineer | File walker, deterministic clock, 6-language AST parsers |
-| **WP3**  | Detectors Batch 1  | Unblocked (Ready for Track B) | Next          | CERT, EOL, CRON, TODO, GHA                               |
-| **WP4**  | Detectors Batch 2  | Blocked (needs WP3)           | Unassigned    | DATE, Y2038, DST, LEAP, KEY, LICENSE                     |
-| **WP5**  | EOL Data           | Completed                     | Lead Engineer | Vendored endoflife.date snapshot, staleness warning      |
-| **WP6**  | Extractors Batch 1 | Unblocked (Ready for Track D) | Next          | docker, compose, helm, ci, env                           |
-| **WP7**  | Extractors Batch 2 | Blocked (needs WP6)           | Unassigned    | imports, callgraphs, entrypoints                         |
-| **WP8**  | Graph Package      | Blocked (needs WP1, 6)        | Unassigned    | Store, reach propagation, fallback tagger                |
-| **WP9**  | Scoring Package    | Blocked (needs WP8)           | Unassigned    | Criticality tagging, rank model, chokepoints             |
-| **WP10** | Report + CLI       | Blocked (needs WP3, 8, 9)     | Unassigned    | CLI commands, emitters (SARIF, MD, JSON)                 |
-| **WP11** | Card + Edge App    | Blocked (needs WP10)          | Unassigned    | OG countdown card, badge endpoint                        |
-| **WP12** | Web App            | Blocked (needs WP10)          | Unassigned    | Cascade graph viewer                                     |
-| **WP13** | GitHub Action      | Blocked (needs WP10)          | Unassigned    | PR diff commenter, SARIF upload                          |
-| **WP14** | Corpus Tooling     | Blocked (needs WP10)          | Unassigned    | Top-500 batch runner                                     |
-| **WP15** | Hardening & Launch | Blocked (needs all)           | Unassigned    | Fuzzing, perf benchmarks, launch                         |
+| WP       | Name               | Status    | Owner         | Notes                                                               |
+| -------- | ------------------ | --------- | ------------- | ------------------------------------------------------------------- |
+| **WP0**  | Scaffold           | Completed | Lead Engineer | Workspaces, tooling, governance, CI, network guard                  |
+| **WP1**  | Schema Package     | Completed | Lead Engineer | Domain entities, Zod validators, doc generator, golden fixtures     |
+| **WP2**  | Core + Parsers     | Completed | Lead Engineer | File walker, deterministic clock, 6-language AST parsers, cache     |
+| **WP3**  | Detectors Batch 1  | Completed | Lead Engineer | CERT, EOL, CRON, TODO, GHA pure detectors                           |
+| **WP4**  | Detectors Batch 2  | Completed | Lead Engineer | DATE, Y2038, DST, LEAP, KEY, LICENSE pure detectors                 |
+| **WP5**  | EOL Data           | Completed | Lead Engineer | Vendored endoflife.date snapshot, staleness warning > 30 days       |
+| **WP6**  | Extractors Batch 1 | Completed | Lead Engineer | docker, compose, helm, ci, env extractors                           |
+| **WP7**  | Extractors Batch 2 | Completed | Lead Engineer | imports (TS/Py), entrypoints, fallback tagger                       |
+| **WP8**  | Graph Package      | Completed | Lead Engineer | GraphStore, reach propagation (hard/soft), cycle termination        |
+| **WP9**  | Scoring Package    | Completed | Lead Engineer | Criticality tagging, multi-factor rank model, chokepoints ranking   |
+| **WP10** | Report + CLI       | Completed | Lead Engineer | Emitters (Markdown, JSON, SARIF, HTML) & 6 commands (scan, diff...) |
+| **WP11** | Card + Edge App    | Completed | Lead Engineer | 1200x630 OG countdown card, badge endpoint, URL-swap edge handler   |
+| **WP12** | Web App            | Completed | Lead Engineer | Static concentric cascade graph viewer with reach sizing            |
+| **WP13** | GitHub Action      | Completed | Lead Engineer | Action wrapper, PR reach delta commenter, and SARIF upload          |
+| **WP14** | Corpus Tooling     | Completed | Lead Engineer | Top-repo batch runner, opt-out enforcement, methodology doc         |
+| **WP15** | Hardening & Launch | Completed | Lead Engineer | Parser fuzzing, perf cache budget, zero-network security gate       |

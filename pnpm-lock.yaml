@@ -24,13 +24,66 @@ importers:
         specifier: ^3.0.7
         version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  apps/edge: {}
+  apps/edge:
+    dependencies:
+      '@timebomb/card':
+        specifier: workspace:*
+        version: link:../../packages/card
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  apps/web: {}
+  apps/web:
+    dependencies:
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  packages/action: {}
+  packages/action:
+    dependencies:
+      '@timebomb/cli':
+        specifier: workspace:*
+        version: link:../cli
+      '@timebomb/report':
+        specifier: workspace:*
+        version: link:../report
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
-  packages/card: {}
+  packages/card:
+    dependencies:
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
   packages/cli:
     dependencies:
