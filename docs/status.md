@@ -12,12 +12,12 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 |---|---|---|---|---|
 | **WP0** | Scaffold | Completed | Lead Engineer | Workspaces, tooling, governance, CI, network guard |
 | **WP1** | Schema Package | Completed | Lead Engineer | Domain entities, Zod validators, doc generator |
-| **WP2** | Core + Parsers | Ready | Next | File walker, clock, tree-sitter WASM |
-| **WP3** | Detectors Batch 1 | Blocked (needs WP2) | Unassigned | CERT, EOL, CRON, TODO, GHA |
-| **WP4** | Detectors Batch 2 | Blocked (needs WP2) | Unassigned | DATE, Y2038, DST, LEAP, KEY, LICENSE |
+| **WP2** | Core + Parsers | Completed | Lead Engineer | File walker, deterministic clock, 6-language AST parsers |
+| **WP3** | Detectors Batch 1 | Unblocked (Ready for Track B) | Next | CERT, EOL, CRON, TODO, GHA |
+| **WP4** | Detectors Batch 2 | Blocked (needs WP3) | Unassigned | DATE, Y2038, DST, LEAP, KEY, LICENSE |
 | **WP5** | EOL Data | Completed | Lead Engineer | Vendored endoflife.date snapshot, staleness warning |
-| **WP6** | Extractors Batch 1 | Blocked (needs WP2) | Unassigned | docker, compose, helm, ci, env |
-| **WP7** | Extractors Batch 2 | Blocked (needs WP2) | Unassigned | imports, callgraphs, entrypoints |
+| **WP6** | Extractors Batch 1 | Unblocked (Ready for Track D) | Next | docker, compose, helm, ci, env |
+| **WP7** | Extractors Batch 2 | Blocked (needs WP6) | Unassigned | imports, callgraphs, entrypoints |
 | **WP8** | Graph Package | Blocked (needs WP1, 6) | Unassigned | Store, reach propagation, fallback tagger |
 | **WP9** | Scoring Package | Blocked (needs WP8) | Unassigned | Criticality tagging, rank model, chokepoints |
 | **WP10** | Report + CLI | Blocked (needs WP3, 8, 9) | Unassigned | CLI commands, emitters (SARIF, MD, JSON) |

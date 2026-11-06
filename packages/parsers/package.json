@@ -1,11 +1,30 @@
 {
   "name": "@timebomb/parsers",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "Multi-language AST parser engine with content-hash caching and safety caps for Timebomb",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "build": "echo build",
-    "test": "echo test",
-    "typecheck": "echo typecheck",
-    "lint": "echo lint"
+    "build": "tsc -b",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@timebomb/core": "workspace:*",
+    "@timebomb/schema": "workspace:*",
+    "web-tree-sitter": "^0.24.4",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
   }
 }

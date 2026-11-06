@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-service
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: web
+          image: node:18-alpine
+          env:
+            - name: NODE_ENV
+              value: production

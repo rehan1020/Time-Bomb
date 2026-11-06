@@ -1,11 +1,28 @@
 {
   "name": "@timebomb/core",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "Clock, configuration loader, and repository file walker for Timebomb",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "build": "echo core build",
-    "test": "echo core test",
-    "typecheck": "echo core typecheck",
-    "lint": "echo core lint"
+    "build": "tsc -b",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@timebomb/schema": "workspace:*",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
   }
 }

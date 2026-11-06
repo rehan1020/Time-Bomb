@@ -4,3 +4,6 @@ node_modules/
 coverage/
 *.tsbuildinfo
 pnpm-lock.yaml
+fixtures/**/invalid*
+fixtures/**/malformed*
+fixtures/**/stale*
