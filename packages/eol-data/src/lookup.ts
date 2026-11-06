@@ -76,10 +76,12 @@ function normalizeProduct(product: string): string {
 function extractCycle(product: string, version: string): string {
   // Strip leading v, =, ^, ~, >=, <=, etc.
   const cleaned = version.replace(/^[v=^~><\s]+/, '').trim();
-  const parts = cleaned.split('.');
+  // Strip container image tag flavors like "-alpine", "-slim", "-bullseye"
+  const tagBase = cleaned.split('-')[0] || cleaned;
+  const parts = tagBase.split('.');
 
   if (parts.length === 0 || !parts[0]) {
-    return cleaned;
+    return tagBase;
   }
 
   // Products where cycles are major only (e.g. Node 18, Java 17, Debian 11)

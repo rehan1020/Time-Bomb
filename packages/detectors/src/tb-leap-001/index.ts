@@ -1,0 +1,57 @@
+import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Detector, DetectorContext } from '../types.js';
+
+export class LeapYearDetector implements Detector {
+  public readonly id = 'TB-LEAP-001';
+  public readonly name = 'Leap Year Sensitivity';
+  public readonly defaultConfidence = 'heuristic' as const;
+
+  public detect(context: DetectorContext): Finding[] {
+    const findings: Finding[] = [];
+    const leapRegex = /(?:365\s*\*\s*24\s*\*\s*3600|365\s*\*\s*86400|['"]02-29['"]|['"]20\d\d-02-29['"])/;
+
+    for (const file of context.files) {
+      if (file.language !== 'typescript' && file.language !== 'javascript' && file.language !== 'python') {
+        continue;
+      }
+
+      const lines = file.content.split('\n');
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i] ?? '';
+        const match = line.match(leapRegex);
+
+        if (match) {
+          const lineNum = i + 1;
+          const nodeId = createNodeId('function', file.path, lineNum, 'leap-sensitivity');
+          const findingId = createFindingId(this.id, nodeId, file.path, lineNum);
+
+          findings.push({
+            id: findingId,
+            detectorId: this.id,
+            nodeId,
+            detonatesAt: null,
+            daysRemaining: null,
+            severity: 'low',
+            confidence: this.defaultConfidence,
+            evidence: [
+              {
+                file: file.path,
+                startLine: lineNum,
+                endLine: lineNum,
+                snippet: line.trim(),
+                message: `Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies.`,
+              },
+            ],
+            remediation: {
+              suggestion: 'Use calendar-aware year-addition methods or explicit leap year calculations.',
+              docsUrl: 'https://docs.timebomb.dev/detectors/TB-LEAP-001',
+            },
+          });
+        }
+      }
+    }
+
+    return findings;
+  }
+}
