@@ -1,12 +1,22 @@
 {
   "name": "@timebomb/web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
+  "description": "Static cascade graph viewer and report inspector for Timebomb",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "echo build",
-    "test": "echo test",
-    "typecheck": "echo typecheck",
-    "lint": "echo lint"
+    "build": "tsc -b",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@timebomb/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
   }
 }

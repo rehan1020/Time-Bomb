@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timebomb Cascade Graph Viewer</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #131c31;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #f43f5e;
+      --cyan: #38bdf8;
+      --orange: #fb923c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    button, label.btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    button:hover, label.btn:hover { background: #334155; }
+    input[type="file"] { display: none; }
+    .main-container {
+      display: flex;
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    #viewport {
+      flex: 1;
+      height: 100%;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+    aside#inspector {
+      width: 360px;
+      background: var(--card-bg);
+      border-left: 1px solid var(--border);
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      color: var(--cyan);
+    }
+    .field { display: flex; flex-direction: column; gap: 0.2rem; }
+    .label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); }
+    .val { font-size: 0.95rem; word-break: break-all; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .badge-critical { background: #e11d48; color: white; }
+    .badge-high { background: #f97316; color: white; }
+    .badge-medium { background: #eab308; color: black; }
+    .badge-low { background: #3b82f6; color: white; }
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .stat-card {
+      background: #090d16;
+      border: 1px solid var(--border);
+      padding: 0.6rem;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .stat-card .num { font-size: 1.4rem; font-weight: bold; color: var(--primary); }
+    .ring-line { stroke: #1e293b; stroke-width: 1.5; stroke-dasharray: 4, 4; fill: none; }
+    .edge-line { stroke: #475569; stroke-width: 1.5; opacity: 0.6; }
+    .edge-optional { stroke-dasharray: 4, 4; stroke: #64748b; }
+    .node-circle { cursor: pointer; transition: transform 0.15s, stroke-width 0.15s; }
+    .node-circle:hover { stroke: #fff; stroke-width: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">💣 Timebomb Cascade Graph Viewer</div>
+    <div class="controls">
+      <label class="btn">
+        📂 Load report.json
+        <input type="file" id="reportInput" accept=".json">
+      </label>
+      <label class="btn">
+        🕸️ Load timebomb.graph.json
+        <input type="file" id="graphInput" accept=".json">
+      </label>
+      <button id="resetView">Reset View</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <svg id="viewport" viewBox="0 0 1200 1200">
+      <g id="transformGroup">
+        <g id="ringsLayer"></g>
+        <g id="edgesLayer"></g>
+        <g id="nodesLayer"></g>
+      </g>
+    </svg>
+
+    <aside id="inspector">
+      <div class="panel-title">Node Inspector</div>
+      <div id="inspectorContent">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Click any node in the concentric cascade rings to inspect its blast radius, dependencies, and latent temporal vulnerabilities.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+    let graphData = null;
+    let reportData = null;
+
+    const reportInput = document.getElementById('reportInput');
+    const graphInput = document.getElementById('graphInput');
+    const inspector = document.getElementById('inspectorContent');
+    const ringsLayer = document.getElementById('ringsLayer');
+    const edgesLayer = document.getElementById('edgesLayer');
+    const nodesLayer = document.getElementById('nodesLayer');
+    const viewport = document.getElementById('viewport');
+    const transformGroup = document.getElementById('transformGroup');
+
+    // Pan & Zoom
+    let isPanning = false;
+    let startX = 0, startY = 0;
+    let panX = 0, panY = 0, scale = 1;
+
+    viewport.addEventListener('mousedown', (e) => {
+      isPanning = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => isPanning = false);
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+      scale = Math.min(5, Math.max(0.2, scale * zoomFactor));
+      updateTransform();
+    });
+
+    document.getElementById('resetView').addEventListener('click', () => {
+      panX = 0; panY = 0; scale = 1;
+      updateTransform();
+    });
+
+    function updateTransform() {
+      transformGroup.setAttribute('transform', `translate(${panX}, ${panY}) scale(${scale})`);
+    }
+
+    reportInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const text = await file.text();
+        reportData = JSON.parse(text);
+        renderGraph();
+      }
+    });
+
+    graphInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const text = await file.text();
+        graphData = JSON.parse(text);
+        renderGraph();
+      }
+    });
+
+    function renderGraph() {
+      if (!graphData && reportData && reportData.graph) {
+        graphData = reportData.graph;
+      }
+      if (!graphData) return;
+
+      ringsLayer.innerHTML = '';
+      edgesLayer.innerHTML = '';
+      nodesLayer.innerHTML = '';
+
+      const width = 1200, height = 1200, centerX = 600, centerY = 600;
+
+      // Group nodes by type & calculate hops
+      const hops = new Map();
+      const entryPoints = graphData.nodes.filter(n => n.type === 'endpoint' || n.type === 'cron' || n.type === 'workflow');
+      const startNodes = entryPoints.length > 0 ? entryPoints : [graphData.nodes[0]];
+
+      for (const sn of startNodes) {
+        hops.set(sn.id, 0);
+      }
+
+      const outgoing = new Map();
+      for (const n of graphData.nodes) outgoing.set(n.id, []);
+      for (const e of graphData.edges) outgoing.get(e.from)?.push(e.to);
+
+      const queue = startNodes.map(n => ({ id: n.id, hop: 0 }));
+      while (queue.length > 0) {
+        const { id, hop } = queue.shift();
+        for (const to of outgoing.get(id) || []) {
+          if (!hops.has(to)) {
+            hops.set(to, hop + 1);
+            queue.push({ id: to, hop: hop + 1 });
+          }
+        }
+      }
+
+      let maxHop = 0;
+      for (const h of hops.values()) if (h > maxHop) maxHop = h;
+      for (const n of graphData.nodes) if (!hops.has(n.id)) hops.set(n.id, maxHop + 1);
+      maxHop = Math.max(...Array.from(hops.values()));
+
+      // Radii
+      const minR = 120, maxR = 520;
+      const step = maxHop > 0 ? (maxR - minR) / maxHop : 0;
+      const ringRadii = [];
+      for (let h = 0; h <= maxHop; h++) {
+        const r = minR + h * step;
+        ringRadii.push(r);
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', centerX);
+        ring.setAttribute('cy', centerY);
+        ring.setAttribute('r', r);
+        ring.setAttribute('class', 'ring-line');
+        ringsLayer.appendChild(ring);
+      }
+
+      // Position nodes
+      const ringNodes = Array.from({ length: maxHop + 1 }, () => []);
+      for (const n of graphData.nodes) {
+        ringNodes[hops.get(n.id) || 0].push(n);
+      }
+
+      const coords = new Map();
+      for (let h = 0; h <= maxHop; h++) {
+        const nodes = ringNodes[h];
+        const r = ringRadii[h];
+        nodes.forEach((node, i) => {
+          const angle = (2 * Math.PI * i) / nodes.length;
+          const x = centerX + r * Math.cos(angle);
+          const y = centerY + r * Math.sin(angle);
+          coords.set(node.id, { x, y });
+
+          // Node circle
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', x);
+          circle.setAttribute('cy', y);
+          circle.setAttribute('r', node.type === 'endpoint' ? 16 : 12);
+          circle.setAttribute('fill', h === 0 ? '#38bdf8' : '#f43f5e');
+          circle.setAttribute('class', 'node-circle');
+          circle.addEventListener('click', () => selectNode(node, h));
+          nodesLayer.appendChild(circle);
+        });
+      }
+
+      // Edges
+      for (const e of graphData.edges) {
+        const from = coords.get(e.from);
+        const to = coords.get(e.to);
+        if (from && to) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', from.x);
+          line.setAttribute('y1', from.y);
+          line.setAttribute('x2', to.x);
+          line.setAttribute('y2', to.y);
+          line.setAttribute('class', `edge-line ${e.kind === 'optional' ? 'edge-optional' : ''}`);
+          edgesLayer.appendChild(line);
+        }
+      }
+    }
+
+    function selectNode(node, hop) {
+      const findings = (reportData?.findings || []).filter(f => f.nodeId === node.id);
+      const impact = (reportData?.impacts || []).find(i => i.nodeId === node.id);
+
+      inspector.innerHTML = `
+        <div class="field">
+          <div class="label">Node Label</div>
+          <div class="val" style="font-weight: bold; color: var(--cyan);">${node.label}</div>
+        </div>
+        <div class="field">
+          <div class="label">Type / Hop</div>
+          <div class="val">${node.type.toUpperCase()} • Ring Hop ${hop}</div>
+        </div>
+        <div class="field">
+          <div class="label">Node ID</div>
+          <div class="val" style="font-family: monospace; font-size: 0.8rem;">${node.id}</div>
+        </div>
+        <div class="field">
+          <div class="label">File Location</div>
+          <div class="val" style="font-family: monospace; font-size: 0.85rem;">${node.location?.file || 'N/A'}:${node.location?.startLine || 1}</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="num">${impact?.hardReach ?? 0}</div>
+            <div class="label">Hard Reach</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" style="color: var(--orange);">${impact?.degradedReach ?? 0}</div>
+            <div class="label">Degraded Reach</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label">Latent Temporal Findings (${findings.length})</div>
+          ${findings.length === 0 ? '<div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.3rem;">No active findings on this node.</div>' : ''}
+          ${findings.map(f => `
+            <div style="background: #090d16; border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem; margin-top: 0.5rem;">
+              <span class="badge badge-${f.severity}">${f.severity}</span>
+              <span style="font-family: monospace; font-size: 0.8rem; margin-left: 0.4rem;">${f.detectorId}</span>
+              <div style="font-size: 0.85rem; margin-top: 0.4rem;">${f.remediation?.suggestion || ''}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">Detonates: ${f.detonatesAt ? f.detonatesAt.split('T')[0] : 'Indefinite'} (${f.daysRemaining ?? 'N/A'} days left)</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
