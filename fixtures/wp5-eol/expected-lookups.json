@@ -1,0 +1,47 @@
+{
+  "testCases": [
+    {
+      "type": "runtime",
+      "product": "nodejs",
+      "version": "18.19.0",
+      "expectedCycle": "18",
+      "expectedEol": "2025-04-30",
+      "expectedIsEolAsOf2026": true
+    },
+    {
+      "type": "runtime",
+      "product": "nodejs",
+      "version": "22.2.0",
+      "expectedCycle": "22",
+      "expectedEol": "2027-04-30",
+      "expectedIsEolAsOf2026": false
+    },
+    {
+      "type": "runtime",
+      "product": "python",
+      "version": "3.8.10",
+      "expectedCycle": "3.8",
+      "expectedEol": "2024-10-07",
+      "expectedIsEolAsOf2026": true
+    },
+    {
+      "type": "runtime",
+      "product": "python",
+      "version": "3.12.1",
+      "expectedCycle": "3.12",
+      "expectedEol": "2028-10-31",
+      "expectedIsEolAsOf2026": false
+    },
+    {
+      "type": "githubAction",
+      "action": "actions/checkout@v2",
+      "expectedDeprecated": true,
+      "expectedDeprecatedAt": "2023-06-01T00:00:00.000Z"
+    },
+    {
+      "type": "githubAction",
+      "action": "actions/checkout@v4",
+      "expectedDeprecated": false
+    }
+  ]
+}

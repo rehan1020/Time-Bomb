@@ -1,11 +1,25 @@
 {
   "name": "@timebomb/eol-data",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "Vendored endoflife.date snapshot, query API, and staleness checker for Timebomb",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "build": "echo build",
-    "test": "echo test",
-    "typecheck": "echo typecheck",
-    "lint": "echo lint"
+    "build": "tsc -b && node ./scripts/copy-assets.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "refresh": "node ./dist/scripts/refresh-eol.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
   }
 }

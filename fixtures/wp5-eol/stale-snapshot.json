@@ -1,0 +1,98 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-09-01T00:00:00.000Z",
+  "runtimes": {
+    "nodejs": [
+      {
+        "cycle": "16",
+        "releaseDate": "2021-04-20",
+        "eol": "2023-09-11",
+        "latest": "16.20.2",
+        "lts": true
+      },
+      {
+        "cycle": "18",
+        "releaseDate": "2022-04-19",
+        "eol": "2025-04-30",
+        "latest": "18.20.4",
+        "lts": true
+      },
+      {
+        "cycle": "20",
+        "releaseDate": "2023-04-18",
+        "eol": "2026-04-30",
+        "latest": "20.18.0",
+        "lts": true
+      },
+      {
+        "cycle": "22",
+        "releaseDate": "2024-04-23",
+        "eol": "2027-04-30",
+        "latest": "22.11.0",
+        "lts": true
+      }
+    ],
+    "python": [
+      {
+        "cycle": "3.8",
+        "releaseDate": "2019-10-14",
+        "eol": "2024-10-07",
+        "latest": "3.8.20",
+        "lts": false
+      },
+      {
+        "cycle": "3.9",
+        "releaseDate": "2020-10-05",
+        "eol": "2025-10-31",
+        "latest": "3.9.20",
+        "lts": false
+      },
+      {
+        "cycle": "3.12",
+        "releaseDate": "2023-10-02",
+        "eol": "2028-10-31",
+        "latest": "3.12.7",
+        "lts": false
+      }
+    ]
+  },
+  "operatingSystems": {
+    "alpine": [
+      {
+        "cycle": "3.17",
+        "releaseDate": "2022-11-22",
+        "eol": "2024-11-01",
+        "latest": "3.17.10"
+      },
+      {
+        "cycle": "3.20",
+        "releaseDate": "2024-05-22",
+        "eol": "2026-05-01",
+        "latest": "3.20.3"
+      }
+    ]
+  },
+  "githubActions": [
+    {
+      "action": "actions/checkout",
+      "version": "v1",
+      "deprecatedAt": "2022-11-01T00:00:00.000Z",
+      "reason": "Deprecated Node12 runner",
+      "replacement": "actions/checkout@v4"
+    },
+    {
+      "action": "actions/checkout",
+      "version": "v2",
+      "deprecatedAt": "2023-06-01T00:00:00.000Z",
+      "reason": "Deprecated Node12 runner",
+      "replacement": "actions/checkout@v4"
+    },
+    {
+      "action": "actions/setup-node",
+      "version": "v1",
+      "deprecatedAt": "2022-11-01T00:00:00.000Z",
+      "reason": "Deprecated Node12 runner",
+      "replacement": "actions/setup-node@v4"
+    }
+  ]
+}

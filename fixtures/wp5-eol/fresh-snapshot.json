@@ -1,0 +1,42 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-11-01T00:00:00.000Z",
+  "runtimes": {
+    "nodejs": [
+      {
+        "cycle": "20",
+        "releaseDate": "2023-04-18",
+        "eol": "2026-04-30",
+        "latest": "20.18.0",
+        "lts": true
+      },
+      {
+        "cycle": "22",
+        "releaseDate": "2024-04-23",
+        "eol": "2027-04-30",
+        "latest": "22.11.0",
+        "lts": true
+      }
+    ],
+    "python": [
+      {
+        "cycle": "3.12",
+        "releaseDate": "2023-10-02",
+        "eol": "2028-10-31",
+        "latest": "3.12.7",
+        "lts": false
+      }
+    ]
+  },
+  "operatingSystems": {
+    "alpine": [
+      {
+        "cycle": "3.20",
+        "releaseDate": "2024-05-22",
+        "eol": "2026-05-01",
+        "latest": "3.20.3"
+      }
+    ]
+  },
+  "githubActions": []
+}
