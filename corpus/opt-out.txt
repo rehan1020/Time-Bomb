@@ -1,0 +1,7 @@
+# Timebomb Corpus Opt-Out Registry
+# Repositories listed here will be strictly excluded from batch corpus scans and published datasets.
+# Format: <owner>/<repo> or glob pattern
+
+private-corp/*
+sensitive-security/*
+opt-out-demo/sample-repo

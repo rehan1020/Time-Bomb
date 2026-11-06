@@ -1,0 +1,61 @@
+# Empirical Methodology & Corpus Analysis
+
+This document describes the empirical research and validation methodology behind **Timebomb**, the static analyzer for latent temporal failures and impact propagation.
+
+---
+
+## 1. Research Objectives
+
+1. **Latent Temporal Failure Prevalence**: Quantify how frequently modern production repositories contain dormant timebombs (expired certificates, EOL runtimes, invalid crons, hardcoded date cutoffs, leap-day/DST bugs, Y2038 hazards).
+2. **Blast Radius Disconnect**: Measure the distance between where a temporal vulnerability is introduced (leaf dependency, configuration secret, Docker base image) and where it detonates (public API endpoint, ingestion queue, cron trigger).
+3. **Precision vs. Recall**: Ensure that all detectors maintain high precision (≥ 80% on labeled benchmark samples) to prevent developer alert fatigue.
+
+---
+
+## 2. Sampling Strategy
+
+The Timebomb corpus represents a diverse, representative sample of production codebases:
+
+- **Ecosystem Diversity**: Polyglot coverage across TypeScript/JavaScript, Python, Go, Dockerfiles, Kubernetes Helm charts, and GitHub Actions workflows.
+- **Project Categories**:
+  - Web applications & REST APIs (Express, FastAPI, Django, NestJS)
+  - Cloud infrastructure & orchestration (Kubernetes manifests, Docker compose)
+  - Developer tooling & CLI utilities
+- **Opt-Out Guarantee**: Maintained in `corpus/opt-out.txt`. Any project maintainer can opt out of published analysis by opening an issue or adding an entry.
+
+---
+
+## 3. Deterministic Injected Clock Evaluation
+
+Because temporal failures are time-dependent, static scanning must be completely deterministic:
+
+- **Zero Network Execution**: Scans never query remote servers, OCSP endpoints, or package registries at scan time. All EOL dates and action deprecations are vendored in deterministic offline snapshots.
+- **Clock Injection (`--now`)**: The analysis engine accepts an explicit time instant:
+  $$\text{Clock} = T_{\text{simulated}}$$
+  For any given repo commit and fixed $T_{\text{simulated}}$, the scan output is strictly byte-identical.
+- **Time Window Simulation**:
+  To measure survival time, repositories are evaluated across temporal slices:
+  - $T_0$: Scan baseline
+  - $T_0 + 30\text{ days}$: Imminent failure window
+  - $T_0 + 90\text{ days}$: Medium-term failure window
+  - $T_0 + 365\text{ days}$: Long-term failure window
+
+---
+
+## 4. Blast Radius & Reach Lower Bound Semantics
+
+Unlike conventional security scanners that report vulnerabilities in isolation, Timebomb calculates downstream blast radius:
+
+1. **Hard Reach (`requires`)**: Nodes that unconditionally fail when the upstream target fails.
+2. **Degraded Reach (`optional`)**: Nodes protected by circuit breakers, try-catch blocks, retries, or feature flags.
+3. **Observes (`observes`)**: Non-blocking edges (telemetry, logging) that never propagate failure.
+4. **Lower Bound Principle**:
+   Because static analysis cannot anticipate all dynamic runtime paths, all reported casualty counts are mathematically declared as lower bounds:
+   $$\text{Reach}_{\text{actual}} \ge \text{Reach}_{\text{reported}}$$
+
+---
+
+## 5. Responsible Disclosure & Data Protection
+
+- Raw secrets, internal hostnames, and credentials discovered during research scans are automatically redacted.
+- Findings in private or proprietary codebases are never ingested into the public corpus.
