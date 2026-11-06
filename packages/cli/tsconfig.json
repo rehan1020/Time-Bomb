@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["test/**/*", "dist/**/*"],
+  "references": [
+    { "path": "../schema" },
+    { "path": "../core" },
+    { "path": "../parsers" },
+    { "path": "../eol-data" },
+    { "path": "../detectors" },
+    { "path": "../extractors" },
+    { "path": "../graph" },
+    { "path": "../scoring" },
+    { "path": "../report" }
+  ]
+}

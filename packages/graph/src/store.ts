@@ -70,7 +70,9 @@ export class GraphStore {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       createdAt: new Date().toISOString(),
       nodes: this.getAllNodes().sort((a, b) => a.id.localeCompare(b.id)),
-      edges: this.getAllEdges().sort((a, b) => `${a.from}->${a.to}`.localeCompare(`${b.from}->${b.to}`)),
+      edges: this.getAllEdges().sort((a, b) =>
+        `${a.from}->${a.to}`.localeCompare(`${b.from}->${b.to}`),
+      ),
       metadata,
     };
   }

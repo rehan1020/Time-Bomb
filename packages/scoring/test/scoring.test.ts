@@ -1,11 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Node, Finding, Impact } from '@timebomb/schema';
 import { GraphStore } from '@timebomb/graph';
-import {
-  calculateNodeCriticality,
-  scoreFinding,
-  calculateChokepoints,
-} from '../src/index.js';
+import { calculateNodeCriticality, scoreFinding, calculateChokepoints } from '../src/index.js';
 
 describe('Scoring, Rank Model, and Chokepoints (WP9 Acceptance Criteria)', () => {
   const prodEndpoint: Node = {

@@ -8,10 +8,15 @@ export class LeapYearDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
-    const leapRegex = /(?:365\s*\*\s*24\s*\*\s*3600|365\s*\*\s*86400|['"]02-29['"]|['"]20\d\d-02-29['"])/;
+    const leapRegex =
+      /(?:365\s*\*\s*24\s*\*\s*3600|365\s*\*\s*86400|['"]02-29['"]|['"]20\d\d-02-29['"])/;
 
     for (const file of context.files) {
-      if (file.language !== 'typescript' && file.language !== 'javascript' && file.language !== 'python') {
+      if (
+        file.language !== 'typescript' &&
+        file.language !== 'javascript' &&
+        file.language !== 'python'
+      ) {
         continue;
       }
 
@@ -44,7 +49,8 @@ export class LeapYearDetector implements Detector {
               },
             ],
             remediation: {
-              suggestion: 'Use calendar-aware year-addition methods or explicit leap year calculations.',
+              suggestion:
+                'Use calendar-aware year-addition methods or explicit leap year calculations.',
               docsUrl: 'https://docs.timebomb.dev/detectors/TB-LEAP-001',
             },
           });

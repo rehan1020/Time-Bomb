@@ -8,7 +8,8 @@ export class CronDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
-    const cronRegex = /(?:cron|schedule):\s*['"]?([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)['"]?/gi;
+    const cronRegex =
+      /(?:cron|schedule):\s*['"]?([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)['"]?/gi;
 
     for (const file of context.files) {
       const lines = file.content.split('\n');

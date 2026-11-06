@@ -60,7 +60,8 @@ export class KeyExpiryDetector implements Detector {
                   },
                 ],
                 remediation: {
-                  suggestion: 'Rotate expired token and store credentials in secure secret management instead of committed files.',
+                  suggestion:
+                    'Rotate expired token and store credentials in secure secret management instead of committed files.',
                   docsUrl: 'https://docs.timebomb.dev/detectors/TB-KEY-001',
                 },
               });

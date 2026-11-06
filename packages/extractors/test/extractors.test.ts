@@ -104,14 +104,13 @@ jobs:
 
     expect(result.nodes.some((n) => n.type === 'workflow')).toBe(true);
     expect(result.nodes.some((n) => n.type === 'job')).toBe(true);
-    expect(result.edges.some((e) => e.evidence.description?.includes('depends on completion'))).toBe(true);
+    expect(
+      result.edges.some((e) => e.evidence.description?.includes('depends on completion')),
+    ).toBe(true);
   });
 
   it('env: extracts environment variable reads in code', () => {
-    const file = parseFile(
-      'config.ts',
-      'export const DB_URL = process.env.DATABASE_URL;\n',
-    );
+    const file = parseFile('config.ts', 'export const DB_URL = process.env.DATABASE_URL;\n');
     const extractor = new EnvExtractor();
     const result = extractor.extract(baseContext([file]));
 
@@ -120,7 +119,10 @@ jobs:
   });
 
   it('imports: extracts module-to-module and module-to-dependency edges', () => {
-    const modA = parseFile('src/a.ts', 'import { b } from "./b.js";\nimport express from "express";\n');
+    const modA = parseFile(
+      'src/a.ts',
+      'import { b } from "./b.js";\nimport express from "express";\n',
+    );
     const modB = parseFile('src/b.ts', 'export const b = 42;\n');
 
     const extractor = new ImportsExtractor();
@@ -140,7 +142,9 @@ jobs:
     const extractor = new EntrypointsExtractor();
     const result = extractor.extract(baseContext([file]));
 
-    expect(result.nodes.some((n) => n.type === 'endpoint' && n.label === 'GET /api/v1/health')).toBe(true);
+    expect(
+      result.nodes.some((n) => n.type === 'endpoint' && n.label === 'GET /api/v1/health'),
+    ).toBe(true);
     expect(result.edges.length).toBe(1);
   });
 
@@ -171,10 +175,7 @@ try {
   });
 
   it('runAllExtractors: deduplicates nodes and edges deterministically', () => {
-    const file = parseFile(
-      'Dockerfile',
-      'FROM node:20-alpine\nCOPY certs/server.crt /etc/ssl/\n',
-    );
+    const file = parseFile('Dockerfile', 'FROM node:20-alpine\nCOPY certs/server.crt /etc/ssl/\n');
     const result = runAllExtractors(baseContext([file]));
 
     expect(result.nodes.length).toBeGreaterThan(0);

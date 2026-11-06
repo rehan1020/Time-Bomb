@@ -86,7 +86,9 @@ export function reverseTraverse(
   const visited = new Set<string>();
 
   // Queue holds: { nodeId, isHard }
-  const queue: Array<{ nodeId: string; isHard: boolean }> = [{ nodeId: targetNodeId, isHard: true }];
+  const queue: Array<{ nodeId: string; isHard: boolean }> = [
+    { nodeId: targetNodeId, isHard: true },
+  ];
   visited.add(targetNodeId);
 
   while (queue.length > 0) {

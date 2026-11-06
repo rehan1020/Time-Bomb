@@ -10,10 +10,7 @@ export interface ChokepointOptions {
  * Calculates Single Points of Failure (SPOFs) ranked by downstream reach.
  * Ranks are stable across runs (deterministic sorting by score, reach, nodeId).
  */
-export function calculateChokepoints(
-  store: GraphStore,
-  options?: ChokepointOptions,
-): Chokepoint[] {
+export function calculateChokepoints(store: GraphStore, options?: ChokepointOptions): Chokepoint[] {
   const nodes = store.getAllNodes();
   const scoredPoints: Chokepoint[] = [];
 

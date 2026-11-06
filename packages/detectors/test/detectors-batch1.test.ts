@@ -38,10 +38,7 @@ AQcDQgAE+dK9...
 
   describe('TB-EOL-001 (End of Life Runtime / Docker Base Image)', () => {
     it('detects EOL Node.js and Python base images in Dockerfile', () => {
-      const dockerfile = parseFile(
-        'Dockerfile',
-        'FROM node:16-alpine\nRUN npm install\n',
-      );
+      const dockerfile = parseFile('Dockerfile', 'FROM node:16-alpine\nRUN npm install\n');
       const detector = new EolDetector();
       const findings = detector.detect(baseContext([dockerfile]));
 
@@ -69,10 +66,7 @@ AQcDQgAE+dK9...
 
   describe('TB-CRON-001 (Nonexistent Scheduled Date in Cron)', () => {
     it('detects day 31 scheduled in months without 31 days', () => {
-      const cronFile = parseFile(
-        'cron.yaml',
-        'schedule: "0 0 31 4 *"\n',
-      );
+      const cronFile = parseFile('cron.yaml', 'schedule: "0 0 31 4 *"\n');
       const detector = new CronDetector();
       const findings = detector.detect(baseContext([cronFile]));
 

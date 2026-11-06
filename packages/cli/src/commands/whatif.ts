@@ -1,0 +1,121 @@
+import { runPipeline } from '../pipeline.js';
+import { calculateImpact } from '@timebomb/graph';
+
+export interface WhatIfCommandOptions {
+  repoPath: string;
+  target?: string;
+  date?: string;
+  now?: string;
+  configPath?: string;
+}
+
+export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> {
+  const result = await runPipeline({
+    repoPath: options.repoPath,
+    now: options.now,
+    configPath: options.configPath,
+  });
+
+  const lines: string[] = [];
+
+  if (options.date) {
+    const targetDate = new Date(options.date).getTime();
+    const detonatingFindings = result.report.findings.filter((f) => {
+      if (!f.detonatesAt) return false;
+      return new Date(f.detonatesAt).getTime() <= targetDate;
+    });
+
+    lines.push(`⚡ What-If Simulation: All Failures by Date ${options.date}`);
+    lines.push(`--------------------------------------------------`);
+    lines.push(`• Detonating Findings: ${detonatingFindings.length}`);
+
+    if (detonatingFindings.length === 0) {
+      lines.push(`No latent timebombs detonate on or before ${options.date}.`);
+      return lines.join('\n');
+    }
+
+    const unionHardNodes = new Set<string>();
+    const unionDegradedNodes = new Set<string>();
+    const unionEntryPoints = new Map<string, string>();
+
+    for (const f of detonatingFindings) {
+      const impact = calculateImpact(f.nodeId, result.graphStore);
+      for (const epId of impact.entryPoints) {
+        const epNode = result.graphStore.getNode(epId);
+        unionEntryPoints.set(epId, `[${epNode?.type ?? 'entrypoint'}] ${epNode?.label ?? epId}`);
+      }
+      for (const p of impact.paths) {
+        for (const e of p.edges) {
+          if (e.kind === 'requires') {
+            unionHardNodes.add(e.to);
+          } else if (e.kind === 'optional') {
+            unionDegradedNodes.add(e.to);
+          }
+        }
+      }
+    }
+
+    lines.push(`• Union Hard Reach:     ${unionHardNodes.size} node(s) completely fail`);
+    lines.push(`• Union Degraded Reach: ${unionDegradedNodes.size} node(s) degraded`);
+    lines.push(`• Impacted Entrypoints: ${unionEntryPoints.size}`);
+
+    if (unionEntryPoints.size > 0) {
+      lines.push(`\n🚨 Entrypoints Affected:`);
+      for (const [id, label] of unionEntryPoints.entries()) {
+        lines.push(`  - ${label} (${id})`);
+      }
+    }
+
+    lines.push(`\n💣 Detonating Items:`);
+    for (const f of detonatingFindings) {
+      lines.push(`  - [${f.severity.toUpperCase()}] ${f.detectorId} (${f.detonatesAt}): ${f.id}`);
+    }
+
+    return lines.join('\n');
+  }
+
+  if (!options.target) {
+    throw new Error('Either a target node ID/label or a --date flag must be specified.');
+  }
+
+  // Find target node
+  const allNodes = result.graphStore.getAllNodes();
+  const targetNode =
+    result.graphStore.getNode(options.target) ||
+    allNodes.find(
+      (n) =>
+        n.id.startsWith(options.target!) ||
+        n.label.toLowerCase().includes(options.target!.toLowerCase()),
+    );
+
+  if (!targetNode) {
+    throw new Error(`Node matching '${options.target}' was not found in the repository graph.`);
+  }
+
+  const impact = calculateImpact(targetNode.id, result.graphStore);
+
+  lines.push(`⚡ What-If Simulation: Simulated Failure of Node`);
+  lines.push(`--------------------------------------------------`);
+  lines.push(`• Node ID:  ${targetNode.id}`);
+  lines.push(`• Type:     ${targetNode.type}`);
+  lines.push(`• Label:    ${targetNode.label}`);
+  lines.push(
+    `• Location: ${targetNode.location.file}:${targetNode.location.startLine}-${targetNode.location.endLine}`,
+  );
+  lines.push(`\n💥 Cascading Blast Radius:`);
+  lines.push(`• Hard Reach (requires):    ${impact.hardReach} node(s)`);
+  lines.push(`• Degraded Reach (optional): ${impact.degradedReach} node(s)`);
+  lines.push(`• Entrypoints Compromised:   ${impact.entryPoints.length}`);
+
+  if (impact.entryPoints.length > 0) {
+    lines.push(`\n🚨 Impacted Entrypoints:`);
+    for (const epId of impact.entryPoints) {
+      const epNode = result.graphStore.getNode(epId);
+      lines.push(
+        `  - [${epNode?.type ?? 'entrypoint'}] ${epNode?.label ?? epId} (${epNode?.location.file ?? 'unknown'})`,
+      );
+    }
+  }
+
+  return lines.join('\n');
+}

@@ -38,7 +38,13 @@ export class HelmK8sExtractor implements Extractor {
           const kind = manifest.kind;
           const name = manifest.metadata.name;
           const nodeType =
-            kind === 'Service' ? 'service' : kind === 'Deployment' ? 'service' : kind === 'Secret' ? 'key' : 'external';
+            kind === 'Service'
+              ? 'service'
+              : kind === 'Deployment'
+                ? 'service'
+                : kind === 'Secret'
+                  ? 'key'
+                  : 'external';
 
           const manifestNodeId = createNodeId(nodeType, file.path, 1, `${kind}:${name}`);
           nodes.push({

@@ -21,11 +21,7 @@ export interface ScoreBreakdown {
  * Computes a transparent, reproducible multi-factor score for a finding:
  * Score = Reach × Criticality × FailureMode (with time urgency as a separate factor)
  */
-export function scoreFinding(
-  finding: Finding,
-  impact: Impact,
-  node: Node,
-): ScoreBreakdown {
+export function scoreFinding(finding: Finding, impact: Impact, node: Node): ScoreBreakdown {
   // 1. Reach factor: 1.0 per hard reachable node + 0.4 per degraded node (base + 1)
   const reachRaw = impact.hardReach * 1.0 + impact.degradedReach * 0.4;
   const reachFactor = Math.max(1.0, reachRaw);

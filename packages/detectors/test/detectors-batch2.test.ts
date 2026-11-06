@@ -52,10 +52,7 @@ describe('Detectors Batch 2 (WP4) & Registry', () => {
 
   describe('TB-DST-001 (DST Sensitivity)', () => {
     it('detects fixed 24h millisecond arithmetic on dates', () => {
-      const code = parseFile(
-        'date-util.ts',
-        'const tomorrow = new Date(timestamp + 86400000);\n',
-      );
+      const code = parseFile('date-util.ts', 'const tomorrow = new Date(timestamp + 86400000);\n');
       const detector = new DstSensitivityDetector();
       const findings = detector.detect(baseContext([code]));
 
@@ -66,10 +63,7 @@ describe('Detectors Batch 2 (WP4) & Registry', () => {
 
   describe('TB-LEAP-001 (Leap Year Sensitivity)', () => {
     it('detects 365-day year constant arithmetic', () => {
-      const code = parseFile(
-        'calc.ts',
-        'const secondsInYear = 365 * 86400;\n',
-      );
+      const code = parseFile('calc.ts', 'const secondsInYear = 365 * 86400;\n');
       const detector = new LeapYearDetector();
       const findings = detector.detect(baseContext([code]));
 
@@ -82,7 +76,8 @@ describe('Detectors Batch 2 (WP4) & Registry', () => {
     it('detects embedded JWT with exp claim', () => {
       // JWT header: {"alg":"none","typ":"JWT"} -> eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0
       // JWT payload: {"sub":"test-user","exp":1798761600} (exp in 2027) -> eyJzdWIiOiJ0ZXN0LXVzZXIiLCJleHAiOjE3OTg3NjE2MDB9
-      const token = 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0LXVzZXIiLCJleHAiOjE3OTg3NjE2MDB9.sig';
+      const token =
+        'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ0ZXN0LXVzZXIiLCJleHAiOjE3OTg3NjE2MDB9.sig';
       const file = parseFile('config.json', `{"authToken": "${token}"}`);
 
       const detector = new KeyExpiryDetector();
@@ -96,10 +91,7 @@ describe('Detectors Batch 2 (WP4) & Registry', () => {
 
   describe('TB-LICENSE-001 (License Expiry in Config)', () => {
     it('detects license expiry markers in configs', () => {
-      const config = parseFile(
-        'license.yaml',
-        'license_expiry: "2026-12-15"\n',
-      );
+      const config = parseFile('license.yaml', 'license_expiry: "2026-12-15"\n');
       const detector = new LicenseExpiryDetector();
       const findings = detector.detect(baseContext([config]));
 

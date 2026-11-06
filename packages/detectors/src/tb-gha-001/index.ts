@@ -31,7 +31,13 @@ export class GhaDeprecationDetector implements Detector {
           if (dep) {
             const lineNum = i + 1;
             const nodeId = createNodeId('workflow', file.path, lineNum, actionRef);
-            const findingId = createFindingId(this.id, nodeId, file.path, lineNum, dep.deprecatedAt);
+            const findingId = createFindingId(
+              this.id,
+              nodeId,
+              file.path,
+              lineNum,
+              dep.deprecatedAt,
+            );
 
             const depDate = new Date(dep.deprecatedAt);
             const diffMs = depDate.getTime() - context.clock.nowMs();

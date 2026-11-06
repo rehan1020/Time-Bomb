@@ -26,10 +26,14 @@ export class EolDetector implements Detector {
               const product = image.split('/').pop()?.toLowerCase() ?? '';
               const eolInfo = lookupRuntimeEol(product, tag, context.clock.nowIso());
 
-              if (eolInfo && (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))) {
+              if (
+                eolInfo &&
+                (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))
+              ) {
                 const lineNum = i + 1;
                 const nodeId = createNodeId('image', file.path, lineNum, `${image}:${tag}`);
-                const detonatesAt = typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
+                const detonatesAt =
+                  typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
                 const findingId = createFindingId(this.id, nodeId, file.path, lineNum, detonatesAt);
 
                 findings.push({
@@ -66,9 +70,13 @@ export class EolDetector implements Detector {
       if (file.path.endsWith('.nvmrc') || file.path.endsWith('.node-version')) {
         const version = file.content.trim();
         const eolInfo = lookupRuntimeEol('nodejs', version, context.clock.nowIso());
-        if (eolInfo && (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))) {
+        if (
+          eolInfo &&
+          (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))
+        ) {
           const nodeId = createNodeId('dependency', file.path, 1, `node:${version}`);
-          const detonatesAt = typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
+          const detonatesAt =
+            typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
           const findingId = createFindingId(this.id, nodeId, file.path, 1, detonatesAt);
 
           findings.push({
@@ -105,9 +113,13 @@ export class EolDetector implements Detector {
           if (pkg.engines?.node) {
             const nodeReq = pkg.engines.node;
             const eolInfo = lookupRuntimeEol('nodejs', nodeReq, context.clock.nowIso());
-            if (eolInfo && (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))) {
+            if (
+              eolInfo &&
+              (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))
+            ) {
               const nodeId = createNodeId('dependency', file.path, 1, `engines.node:${nodeReq}`);
-              const detonatesAt = typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
+              const detonatesAt =
+                typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
               const findingId = createFindingId(this.id, nodeId, file.path, 1, detonatesAt);
 
               findings.push({

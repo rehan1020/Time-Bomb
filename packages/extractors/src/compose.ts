@@ -21,7 +21,11 @@ export class ComposeExtractor implements Extractor {
     const edges: Edge[] = [];
 
     for (const file of context.files) {
-      if (!file.path.includes('docker-compose') && !file.path.includes('compose.yaml') && !file.path.includes('compose.yml')) {
+      if (
+        !file.path.includes('docker-compose') &&
+        !file.path.includes('compose.yaml') &&
+        !file.path.includes('compose.yml')
+      ) {
         continue;
       }
 

@@ -10,7 +10,8 @@ export class Y2038Detector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     // Matches SQL INT timestamp columns, Prisma Int timestamps, or C int32 epoch
-    const y2038Regex = /(?:(\w+_at|\w+_time|timestamp|epoch|expires_at)\s+(?:INT|INTEGER|INT4)\b|@db\.Int\b.*?(?:timestamp|expires_at))/i;
+    const y2038Regex =
+      /(?:(\w+_at|\w+_time|timestamp|epoch|expires_at)\s+(?:INT|INTEGER|INT4)\b|@db\.Int\b.*?(?:timestamp|expires_at))/i;
 
     const y2038Date = new Date(this.detonatesAt);
     const diffMs = y2038Date.getTime() - context.clock.nowMs();
@@ -47,7 +48,8 @@ export class Y2038Detector implements Detector {
               },
             ],
             remediation: {
-              suggestion: 'Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE.',
+              suggestion:
+                'Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE.',
               docsUrl: 'https://docs.timebomb.dev/detectors/TB-Y2038-001',
             },
           });

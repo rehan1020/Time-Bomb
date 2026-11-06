@@ -32,7 +32,42 @@ importers:
 
   packages/card: {}
 
-  packages/cli: {}
+  packages/cli:
+    dependencies:
+      '@timebomb/core':
+        specifier: workspace:*
+        version: link:../core
+      '@timebomb/detectors':
+        specifier: workspace:*
+        version: link:../detectors
+      '@timebomb/eol-data':
+        specifier: workspace:*
+        version: link:../eol-data
+      '@timebomb/extractors':
+        specifier: workspace:*
+        version: link:../extractors
+      '@timebomb/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@timebomb/parsers':
+        specifier: workspace:*
+        version: link:../parsers
+      '@timebomb/report':
+        specifier: workspace:*
+        version: link:../report
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@timebomb/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
   packages/core:
     dependencies:

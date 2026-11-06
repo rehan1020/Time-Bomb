@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import process from 'node:process';
+import { runScan } from '../commands/scan.js';
+import { runExplain } from '../commands/explain.js';
+import { runWhatIf } from '../commands/whatif.js';
+import { runWhyCritical } from '../commands/why-critical.js';
+import { runChokepoints } from '../commands/chokepoints.js';
+import { runDiff } from '../commands/diff.js';
+
+const HELP_TEXT = `
+💣 Timebomb - Static Analyzer for Latent Temporal Failures
+
+Usage:
+  timebomb <command> [options]
+
+Commands:
+  scan [path]              Scan repository, run detectors, compute reach and write report
+  explain <finding-id>     Trace blast radius and causal paths for a specific finding
+  whatif <node> [--date D] Simulate hypothetical failure of a node or all items expiring by date
+  why-critical <entry>     Reverse traversal: find ranked latent failure sources compromising an entry point
+  chokepoints [--top N]    Rank single points of failure (SPOFs) by downstream reach
+  diff <base> <head>       Compare two reports or scans and show failure/reach deltas
+
+Global Options:
+  --now <date>             Inject simulated clock (ISO 8601, e.g. 2026-03-01T00:00:00Z)
+  --format <fmt>           Output format: markdown, json, sarif, html (default: markdown)
+  --config <path>          Path to .timebomb.yml configuration file
+  --min-confidence <conf>  Minimum detector confidence: exact or heuristic
+  --fail-on <severity>     Exit code 1 if findings meet or exceed severity (critical, high, medium, low)
+  --output <file>          Write report to file instead of stdout
+  --help, -h               Show this help text
+  --version, -v            Show Timebomb version
+`;
+
+async function main() {
+  const rawArgs = process.argv.slice(2);
+
+  if (rawArgs.length === 0 || rawArgs.includes('-h') || rawArgs.includes('--help')) {
+    console.log(HELP_TEXT);
+    process.exit(0);
+  }
+
+  if (rawArgs.includes('-v') || rawArgs.includes('--version')) {
+    console.log('timebomb v1.0.0');
+    process.exit(0);
+  }
+
+  const { values, positionals } = parseArgs({
+    args: rawArgs,
+    options: {
+      now: { type: 'string' },
+      format: { type: 'string' },
+      config: { type: 'string' },
+      'min-confidence': { type: 'string' },
+      'fail-on': { type: 'string' },
+      output: { type: 'string' },
+      'output-graph': { type: 'string' },
+      date: { type: 'string' },
+      top: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
+    },
+    allowPositionals: true,
+    strict: false,
+  });
+
+  const command = positionals[0];
+
+  try {
+    switch (command) {
+      case 'scan': {
+        const repoPath = positionals[1] || '.';
+        const { exitCode, output } = await runScan({
+          repoPath,
+          now: values.now as string | undefined,
+          format: values.format as any,
+          configPath: values.config as string | undefined,
+          minConfidence: values['min-confidence'] as any,
+          failOn: values['fail-on'] as any,
+          output: values.output as string | undefined,
+          outputGraph: values['output-graph'] as string | undefined,
+        });
+        if (!values.output) {
+          console.log(output);
+        }
+        process.exit(exitCode);
+        break;
+      }
+
+      case 'explain': {
+        const findingId = positionals[1];
+        if (!findingId) {
+          console.error('Error: explain requires a <finding-id> argument.');
+          process.exit(1);
+        }
+        const output = await runExplain({
+          repoPath: '.',
+          findingId,
+          now: values.now as string | undefined,
+          configPath: values.config as string | undefined,
+        });
+        console.log(output);
+        break;
+      }
+
+      case 'whatif': {
+        const target = positionals[1];
+        const output = await runWhatIf({
+          repoPath: '.',
+          target,
+          date: values.date as string | undefined,
+          now: values.now as string | undefined,
+          configPath: values.config as string | undefined,
+        });
+        console.log(output);
+        break;
+      }
+
+      case 'why-critical': {
+        const entryPoint = positionals[1];
+        if (!entryPoint) {
+          console.error('Error: why-critical requires an <entry-point> argument.');
+          process.exit(1);
+        }
+        const output = await runWhyCritical({
+          repoPath: '.',
+          entryPoint,
+          now: values.now as string | undefined,
+          configPath: values.config as string | undefined,
+        });
+        console.log(output);
+        break;
+      }
+
+      case 'chokepoints': {
+        const top = values.top ? parseInt(values.top as string, 10) : 10;
+        const output = await runChokepoints({
+          repoPath: '.',
+          top,
+          now: values.now as string | undefined,
+          configPath: values.config as string | undefined,
+        });
+        console.log(output);
+        break;
+      }
+
+      case 'diff': {
+        const base = positionals[1];
+        const head = positionals[2];
+        if (!base || !head) {
+          console.error('Error: diff requires <base> and <head> arguments.');
+          process.exit(1);
+        }
+        const { formatted } = await runDiff({
+          base,
+          head,
+          format: values.format as any,
+          now: values.now as string | undefined,
+        });
+        console.log(formatted);
+        break;
+      }
+
+      default:
+        console.error(`Unknown command '${command}'. Run 'timebomb --help' for usage.`);
+        process.exit(1);
+    }
+  } catch (err: any) {
+    console.error(`Error: ${err.message || err}`);
+    process.exit(1);
+  }
+}
+
+main();

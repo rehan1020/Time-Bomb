@@ -9,10 +9,15 @@ export class DateCutoffDetector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     // Matches comparisons with hardcoded ISO dates: e.g. < new Date('2026-12-31') or > '2026-12-31'
-    const dateComparisonRegex = /(?:<|>|<=|>=)\s*(?:new\s+Date\s*\(\s*)?['"](\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]\s*\)?/g;
+    const dateComparisonRegex =
+      /(?:<|>|<=|>=)\s*(?:new\s+Date\s*\(\s*)?['"](\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]\s*\)?/g;
 
     for (const file of context.files) {
-      if (file.language !== 'typescript' && file.language !== 'javascript' && file.language !== 'python') {
+      if (
+        file.language !== 'typescript' &&
+        file.language !== 'javascript' &&
+        file.language !== 'python'
+      ) {
         continue;
       }
 
@@ -57,7 +62,8 @@ export class DateCutoffDetector implements Detector {
               },
             ],
             remediation: {
-              suggestion: 'Refactor hardcoded date cutoff to use a dynamic feature flag or configuration setting.',
+              suggestion:
+                'Refactor hardcoded date cutoff to use a dynamic feature flag or configuration setting.',
               docsUrl: 'https://docs.timebomb.dev/detectors/TB-DATE-001',
             },
           });

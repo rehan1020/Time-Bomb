@@ -27,7 +27,13 @@ export class CiExtractor implements Extractor {
         const doc = parseYaml(file.content) as WorkflowDoc;
         if (!doc?.jobs) continue;
 
-        const wfName = doc.name ?? file.path.split('/').pop()?.replace(/\.ya?ml$/, '') ?? 'workflow';
+        const wfName =
+          doc.name ??
+          file.path
+            .split('/')
+            .pop()
+            ?.replace(/\.ya?ml$/, '') ??
+          'workflow';
         const wfNodeId = createNodeId('workflow', file.path, 1, wfName);
 
         nodes.push({

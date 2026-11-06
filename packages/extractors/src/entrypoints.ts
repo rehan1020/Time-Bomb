@@ -11,7 +11,11 @@ export class EntrypointsExtractor implements Extractor {
     const pyRouteRegex = /@(?:app|router)\.(?:route|get|post)\s*\(\s*['"]([^'"]+)['"]/i;
 
     for (const file of context.files) {
-      if (file.language !== 'typescript' && file.language !== 'javascript' && file.language !== 'python') {
+      if (
+        file.language !== 'typescript' &&
+        file.language !== 'javascript' &&
+        file.language !== 'python'
+      ) {
         continue;
       }
 

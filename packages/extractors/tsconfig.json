@@ -9,9 +9,5 @@
   },
   "include": ["src/**/*"],
   "exclude": ["test/**/*", "dist/**/*"],
-  "references": [
-    { "path": "../schema" },
-    { "path": "../core" },
-    { "path": "../parsers" }
-  ]
+  "references": [{ "path": "../schema" }, { "path": "../core" }, { "path": "../parsers" }]
 }

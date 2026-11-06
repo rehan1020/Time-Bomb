@@ -28,7 +28,8 @@ export class ImportsExtractor implements Extractor {
       });
     }
 
-    const tsJsImportRegex = /(?:import\s+(?:[\w*\s{},]+from\s+)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\))/g;
+    const tsJsImportRegex =
+      /(?:import\s+(?:[\w*\s{},]+from\s+)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\))/g;
     const pyImportRegex = /(?:from\s+([a-zA-Z0-9_.]+)\s+import|import\s+([a-zA-Z0-9_.]+))/g;
 
     for (const file of context.files) {
@@ -53,7 +54,9 @@ export class ImportsExtractor implements Extractor {
             // Relative import
             if (importSpecifier.startsWith('.')) {
               const fileDir = path.dirname(fileRel);
-              const targetRel = path.normalize(path.join(fileDir, importSpecifier)).replace(/\\/g, '/');
+              const targetRel = path
+                .normalize(path.join(fileDir, importSpecifier))
+                .replace(/\\/g, '/');
               const targetNoExt = targetRel.replace(/\.[^/.]+$/, '');
 
               const targetNodeId = fileByRelPath.get(targetRel) || fileByRelPath.get(targetNoExt);

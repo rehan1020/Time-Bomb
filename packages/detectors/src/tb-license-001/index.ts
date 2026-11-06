@@ -9,7 +9,8 @@ export class LicenseExpiryDetector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     // Key/field names like license_expires, trial_end, valid_until, license_expiry
-    const licenseKeyRegex = /(?:license_expiry|license_expires|trial_end|valid_until|licenseExpiry|trialEnd)\s*[:=]\s*['"]?(\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]?/i;
+    const licenseKeyRegex =
+      /(?:license_expiry|license_expires|trial_end|valid_until|licenseExpiry|trialEnd)\s*[:=]\s*['"]?(\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]?/i;
 
     for (const file of context.files) {
       const lines = file.content.split('\n');

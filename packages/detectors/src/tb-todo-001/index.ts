@@ -9,7 +9,8 @@ export class TodoDetector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     // Matches TODO(YYYY-MM-DD), FIXME(YYYY-MM-DD), TODO(YYYY), FIXME(YYYY)
-    const todoRegex = /\b(?:TODO|FIXME)\s*\(\s*(\d{4}(?:-\d{2}(?:-\d{2})?)?)(?:\s*:\s*([^)]*))?\s*\)/i;
+    const todoRegex =
+      /\b(?:TODO|FIXME)\s*\(\s*(\d{4}(?:-\d{2}(?:-\d{2})?)?)(?:\s*:\s*([^)]*))?\s*\)/i;
 
     for (const file of context.files) {
       const lines = file.content.split('\n');

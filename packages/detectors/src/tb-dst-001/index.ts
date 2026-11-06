@@ -9,10 +9,15 @@ export class DstSensitivityDetector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     // Fixed 24h day arithmetic added to dates: 86400 * 1000, 86400000, 24 * 3600
-    const dstArithmeticRegex = /(?:\+\s*86400000|\+\s*\(?24\s*\*\s*60\s*\*\s*60\s*\*\s*1000\)?|\.addDays\s*\(\s*1\s*\))/;
+    const dstArithmeticRegex =
+      /(?:\+\s*86400000|\+\s*\(?24\s*\*\s*60\s*\*\s*60\s*\*\s*1000\)?|\.addDays\s*\(\s*1\s*\))/;
 
     for (const file of context.files) {
-      if (file.language !== 'typescript' && file.language !== 'javascript' && file.language !== 'python') {
+      if (
+        file.language !== 'typescript' &&
+        file.language !== 'javascript' &&
+        file.language !== 'python'
+      ) {
         continue;
       }
 
@@ -45,7 +50,8 @@ export class DstSensitivityDetector implements Detector {
               },
             ],
             remediation: {
-              suggestion: 'Use calendar-aware date arithmetic (e.g. Temporal, date-fns addDays, or luxon) instead of adding fixed milliseconds.',
+              suggestion:
+                'Use calendar-aware date arithmetic (e.g. Temporal, date-fns addDays, or luxon) instead of adding fixed milliseconds.',
               docsUrl: 'https://docs.timebomb.dev/detectors/TB-DST-001',
             },
           });

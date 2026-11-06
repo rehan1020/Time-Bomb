@@ -7,10 +7,15 @@ export class EnvExtractor implements Extractor {
   public extract(context: ExtractorContext): ExtractionResult {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
-    const envRegex = /\b(?:process\.env\.([A-Z0-9_]+)|os\.environ(?:\.get)?\(\s*['"]([A-Z0-9_]+)['"])/g;
+    const envRegex =
+      /\b(?:process\.env\.([A-Z0-9_]+)|os\.environ(?:\.get)?\(\s*['"]([A-Z0-9_]+)['"])/g;
 
     for (const file of context.files) {
-      if (file.language !== 'typescript' && file.language !== 'javascript' && file.language !== 'python') {
+      if (
+        file.language !== 'typescript' &&
+        file.language !== 'javascript' &&
+        file.language !== 'python'
+      ) {
         continue;
       }
 
