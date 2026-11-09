@@ -54,10 +54,11 @@ async function main() {
       config: { type: 'string' },
       'min-confidence': { type: 'string' },
       'fail-on': { type: 'string' },
-      output: { type: 'string' },
+      output: { type: 'string', short: 'o' },
       'output-graph': { type: 'string' },
       date: { type: 'string' },
       top: { type: 'string' },
+      path: { type: 'string', short: 'p' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
     },
@@ -94,8 +95,9 @@ async function main() {
           console.error('Error: explain requires a <finding-id> argument.');
           process.exit(1);
         }
+        const repoPath = (values.path as string) || positionals[2] || '.';
         const output = await runExplain({
-          repoPath: '.',
+          repoPath,
           findingId,
           now: values.now as string | undefined,
           configPath: values.config as string | undefined,
@@ -106,8 +108,9 @@ async function main() {
 
       case 'whatif': {
         const target = positionals[1];
+        const repoPath = (values.path as string) || positionals[2] || '.';
         const output = await runWhatIf({
-          repoPath: '.',
+          repoPath,
           target,
           date: values.date as string | undefined,
           now: values.now as string | undefined,
@@ -123,8 +126,9 @@ async function main() {
           console.error('Error: why-critical requires an <entry-point> argument.');
           process.exit(1);
         }
+        const repoPath = (values.path as string) || positionals[2] || '.';
         const output = await runWhyCritical({
-          repoPath: '.',
+          repoPath,
           entryPoint,
           now: values.now as string | undefined,
           configPath: values.config as string | undefined,
@@ -134,9 +138,10 @@ async function main() {
       }
 
       case 'chokepoints': {
+        const repoPath = (values.path as string) || positionals[1] || '.';
         const top = values.top ? parseInt(values.top as string, 10) : 10;
         const output = await runChokepoints({
-          repoPath: '.',
+          repoPath,
           top,
           now: values.now as string | undefined,
           configPath: values.config as string | undefined,
