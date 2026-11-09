@@ -81,7 +81,7 @@ export class DockerExtractor implements Extractor {
                   from: currentImageId,
                   to: targetNodeId,
                   kind: 'requires',
-                  confidence: 'static-exact',
+                  confidence: 'static-heuristic',
                   evidence: {
                     file: file.path,
                     line: lineNum,

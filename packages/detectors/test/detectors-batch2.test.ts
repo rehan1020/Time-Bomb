@@ -103,13 +103,11 @@ describe('Detectors Batch 2 (WP4) & Registry', () => {
 
   describe('Detector Registry & minConfidence Filtering', () => {
     it('filters out heuristic findings when minConfidence is exact', () => {
-      const code = parseFile(
-        'app.ts',
-        '// TODO(2026-12-01): exact finding\nif (new Date() < new Date("2026-12-31")) { return; }\n',
-      );
+      const code = parseFile('app.ts', 'if (new Date() < new Date("2026-12-31")) { return; }\n');
+      const pkgJson = parseFile('package.json', JSON.stringify({ engines: { node: '14.0.0' } }));
 
       const ctxExact = {
-        files: [code],
+        files: [code, pkgJson],
         clock,
         config: {
           ...DEFAULT_TIMEBOMB_CONFIG,
@@ -121,9 +119,9 @@ describe('Detectors Batch 2 (WP4) & Registry', () => {
       };
 
       const findings = runAllDetectors(ctxExact);
-      // Only TB-TODO-001 (exact) should remain, TB-DATE-001 (heuristic) filtered out
+      // Only TB-EOL-001 (exact) should remain, TB-DATE-001 (heuristic) filtered out
       expect(findings.every((f) => f.confidence === 'exact')).toBe(true);
-      expect(findings.some((f) => f.detectorId === 'TB-TODO-001')).toBe(true);
+      expect(findings.some((f) => f.detectorId === 'TB-EOL-001')).toBe(true);
       expect(findings.some((f) => f.detectorId === 'TB-DATE-001')).toBe(false);
     });
 

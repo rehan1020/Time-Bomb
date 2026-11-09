@@ -46,7 +46,7 @@ export class EnvExtractor implements Extractor {
             from: moduleNodeId,
             to: envNodeId,
             kind: 'requires',
-            confidence: 'static-exact',
+            confidence: 'static-heuristic',
             evidence: {
               file: file.path,
               line: lineNum,

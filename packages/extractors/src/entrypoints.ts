@@ -48,7 +48,7 @@ export class EntrypointsExtractor implements Extractor {
             from: endpointNodeId,
             to: moduleNodeId,
             kind: 'requires',
-            confidence: 'static-exact',
+            confidence: 'static-heuristic',
             evidence: {
               file: file.path,
               line: lineNum,

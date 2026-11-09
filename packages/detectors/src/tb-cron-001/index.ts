@@ -4,12 +4,12 @@ import { Detector, DetectorContext } from '../types.js';
 export class CronDetector implements Detector {
   public readonly id = 'TB-CRON-001';
   public readonly name = 'Nonexistent Scheduled Date in Cron';
-  public readonly defaultConfidence = 'exact' as const;
+  public readonly defaultConfidence = 'heuristic' as const;
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     const cronRegex =
-      /(?:cron|schedule):\s*['"]?([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)['"]?/gi;
+      /(?:cron|schedule)(?::|\.schedule\(|\.cron\()?\s*['"]?([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)['"]?/gi;
 
     for (const file of context.files) {
       const lines = file.content.split('\n');

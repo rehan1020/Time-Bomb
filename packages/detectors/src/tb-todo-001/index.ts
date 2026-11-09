@@ -4,7 +4,7 @@ import { Detector, DetectorContext } from '../types.js';
 export class TodoDetector implements Detector {
   public readonly id = 'TB-TODO-001';
   public readonly name = 'Temporal Comment Marker';
-  public readonly defaultConfidence = 'exact' as const;
+  public readonly defaultConfidence = 'heuristic' as const;
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];

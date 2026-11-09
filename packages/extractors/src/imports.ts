@@ -65,7 +65,7 @@ export class ImportsExtractor implements Extractor {
                   from: fromModuleId,
                   to: targetNodeId,
                   kind: 'requires',
-                  confidence: 'static-exact',
+                  confidence: 'static-heuristic',
                   evidence: {
                     file: file.path,
                     line: lineNum,
@@ -94,7 +94,7 @@ export class ImportsExtractor implements Extractor {
                 from: fromModuleId,
                 to: depNodeId,
                 kind: 'requires',
-                confidence: 'static-exact',
+                confidence: 'static-heuristic',
                 evidence: {
                   file: file.path,
                   line: lineNum,
@@ -130,7 +130,7 @@ export class ImportsExtractor implements Extractor {
               from: fromModuleId,
               to: depNodeId,
               kind: 'requires',
-              confidence: 'static-exact',
+              confidence: 'static-heuristic',
               evidence: {
                 file: file.path,
                 line: lineNum,
