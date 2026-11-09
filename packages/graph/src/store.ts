@@ -65,16 +65,21 @@ export class GraphStore {
     return count;
   }
 
-  public toGraph(metadata?: Record<string, unknown>): TimebombGraph {
-    return {
+  public toGraph(metadata?: Record<string, unknown>, createdAt?: string): TimebombGraph {
+    const graph: TimebombGraph = {
       schemaVersion: CURRENT_SCHEMA_VERSION,
-      createdAt: new Date().toISOString(),
       nodes: this.getAllNodes().sort((a, b) => a.id.localeCompare(b.id)),
-      edges: this.getAllEdges().sort((a, b) =>
-        `${a.from}->${a.to}`.localeCompare(`${b.from}->${b.to}`),
-      ),
+      edges: this.getAllEdges().sort((a, b) => {
+        const keyA = `${a.from}->${a.to}:${a.kind}`;
+        const keyB = `${b.from}->${b.to}:${b.kind}`;
+        return keyA.localeCompare(keyB);
+      }),
       metadata,
     };
+    if (createdAt) {
+      graph.createdAt = createdAt;
+    }
+    return graph;
   }
 
   public load(graph: TimebombGraph): void {

@@ -22,8 +22,8 @@ export function createNodeId(
   startLine: number,
   label?: string,
 ): string {
-  // Normalize file path separators to forward slash for cross-platform determinism
-  const normalizedFile = file.replace(/\\/g, '/');
+  // Normalize file path separators to forward slash and strip leading ./ for cross-platform determinism
+  const normalizedFile = file.replace(/\\/g, '/').replace(/^\.\//, '');
   const hash = computeStableHash(type, normalizedFile, startLine, label ?? '');
   return `node_${hash}`;
 }
@@ -39,7 +39,7 @@ export function createEdgeId(
   evidenceFile: string,
   evidenceLine: number,
 ): string {
-  const normalizedFile = evidenceFile.replace(/\\/g, '/');
+  const normalizedFile = evidenceFile.replace(/\\/g, '/').replace(/^\.\//, '');
   const hash = computeStableHash(from, to, kind, normalizedFile, evidenceLine);
   return `edge_${hash}`;
 }
@@ -55,7 +55,7 @@ export function createFindingId(
   evidenceLine: number,
   detonatesAt?: string | null,
 ): string {
-  const normalizedFile = evidenceFile.replace(/\\/g, '/');
+  const normalizedFile = evidenceFile.replace(/\\/g, '/').replace(/^\.\//, '');
   const hash = computeStableHash(
     detectorId,
     nodeId,

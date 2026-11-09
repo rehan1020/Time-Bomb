@@ -82,11 +82,14 @@ export async function walkRepository(
 
     for (const entry of entries) {
       const fullPath = path.join(currentDir, entry.name);
-      const relPath = path.relative(resolvedRoot, fullPath).replace(/\\/g, '/');
+      const relPath = path
+        .relative(resolvedRoot, fullPath)
+        .replace(/\\/g, '/')
+        .replace(/^\.\//, '');
 
       // Check ignore
       if (isIgnored(relPath, config.ignore)) {
-        skipped.push({ path: fullPath, reason: 'ignored' });
+        skipped.push({ path: relPath, reason: 'ignored' });
         continue;
       }
 
@@ -94,13 +97,16 @@ export async function walkRepository(
       if (entry.isSymbolicLink()) {
         try {
           const realTarget = fs.realpathSync(fullPath);
-          const relToRoot = path.relative(resolvedRoot, realTarget);
+          const relToRoot = path
+            .relative(resolvedRoot, realTarget)
+            .replace(/\\/g, '/')
+            .replace(/^\.\//, '');
           if (relToRoot.startsWith('..') || path.isAbsolute(relToRoot)) {
-            skipped.push({ path: fullPath, reason: 'symlink_outside_root' });
+            skipped.push({ path: relPath, reason: 'symlink_outside_root' });
             continue;
           }
         } catch {
-          skipped.push({ path: fullPath, reason: 'symlink_outside_root' });
+          skipped.push({ path: relPath, reason: 'symlink_outside_root' });
           continue;
         }
       }
@@ -117,15 +123,20 @@ export async function walkRepository(
 
   // Sort collected files lexicographically by relative path for cross-platform determinism
   allEntries.sort((a, b) => {
-    const relA = path.relative(resolvedRoot, a).replace(/\\/g, '/');
-    const relB = path.relative(resolvedRoot, b).replace(/\\/g, '/');
+    const relA = path.relative(resolvedRoot, a).replace(/\\/g, '/').replace(/^\.\//, '');
+    const relB = path.relative(resolvedRoot, b).replace(/\\/g, '/').replace(/^\.\//, '');
     return relA.localeCompare(relB);
   });
 
   for (const filePath of allEntries) {
+    const relativePath = path
+      .relative(resolvedRoot, filePath)
+      .replace(/\\/g, '/')
+      .replace(/^\.\//, '');
+
     if (files.length >= config.limits.maxFiles) {
       skipped.push({
-        path: filePath,
+        path: relativePath,
         reason: 'max_files_reached',
         details: `Exceeded maxFiles limit of ${config.limits.maxFiles}`,
       });
@@ -136,7 +147,7 @@ export async function walkRepository(
       const stat = fs.statSync(filePath);
       if (stat.size > maxBytes) {
         skipped.push({
-          path: filePath,
+          path: relativePath,
           reason: 'size_exceeded',
           details: `Size ${stat.size}B exceeds cap ${maxBytes}B`,
         });
@@ -145,13 +156,12 @@ export async function walkRepository(
 
       const buffer = fs.readFileSync(filePath);
       if (isBinaryBuffer(buffer)) {
-        skipped.push({ path: filePath, reason: 'binary_file' });
+        skipped.push({ path: relativePath, reason: 'binary_file' });
         continue;
       }
 
       const content = buffer.toString('utf-8');
       const contentHash = createHash('sha256').update(content).digest('hex');
-      const relativePath = path.relative(resolvedRoot, filePath).replace(/\\/g, '/');
 
       files.push({
         path: filePath,
@@ -162,12 +172,14 @@ export async function walkRepository(
       });
     } catch (err) {
       skipped.push({
-        path: filePath,
+        path: relativePath,
         reason: 'binary_file',
         details: `Read failed: ${String(err)}`,
       });
     }
   }
+
+  skipped.sort((a, b) => a.path.localeCompare(b.path));
 
   return { files, skipped };
 }

@@ -91,9 +91,11 @@ export function parseFile(filePath: string, content: string, options?: ParseOpti
     });
   }
 
+  const relPath = (options?.relativePath ?? filePath).replace(/\\/g, '/').replace(/^\.\//, '');
+
   const parsedFile: ParsedFile = {
-    path: filePath,
-    relativePath: options?.relativePath ?? filePath.replace(/\\/g, '/'),
+    path: relPath,
+    relativePath: relPath,
     language,
     content,
     contentHash,

@@ -11,6 +11,7 @@ import { CURRENT_SCHEMA_VERSION, createNodeId } from '@timebomb/schema';
 
 export interface PipelineOptions {
   repoPath: string;
+  repoRef?: string;
   now?: string;
   configPath?: string;
   minConfidence?: 'exact' | 'heuristic';
@@ -141,6 +142,10 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     findingScores.set(finding.id, scoreResult.finalScore);
   }
 
+  impacts.sort((a, b) =>
+    (a.findingId ?? a.nodeId ?? '').localeCompare(b.findingId ?? b.nodeId ?? ''),
+  );
+
   // Deterministically sort findings: highest score first, tie-break by ID
   const sortedFindings = [...rawFindings].sort((a, b) => {
     const scoreA = findingScores.get(a.id) ?? 0;
@@ -159,7 +164,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   // Stage 8: Formulate Report
   const report: Report = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    repoRef: path.basename(repoPath) || repoPath,
+    repoRef: options.repoRef ?? 'repository',
     scannedAt: clock.nowIso(),
     clock: {
       now: clock.nowIso(),

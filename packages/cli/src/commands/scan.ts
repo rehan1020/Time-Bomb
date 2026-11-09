@@ -31,6 +31,7 @@ export async function runScan(options: ScanCommandOptions): Promise<{
 }> {
   const result = await runPipeline({
     repoPath: options.repoPath,
+    repoRef: options.repoRef,
     now: options.now,
     configPath: options.configPath,
     minConfidence: options.minConfidence,
@@ -53,7 +54,10 @@ export async function runScan(options: ScanCommandOptions): Promise<{
       formattedOutput = JSON.stringify(renderSarifReport(result.report), null, 2);
       break;
     case 'html':
-      formattedOutput = renderHtmlReport(result.report, result.graphStore.toGraph());
+      formattedOutput = renderHtmlReport(
+        result.report,
+        result.graphStore.toGraph(undefined, result.report.clock.now),
+      );
       break;
     case 'markdown':
     default:
@@ -63,7 +67,11 @@ export async function runScan(options: ScanCommandOptions): Promise<{
 
   // Write graph file
   const graphPath = options.outputGraph ?? path.join(options.repoPath, 'timebomb.graph.json');
-  fs.writeFileSync(graphPath, JSON.stringify(result.graphStore.toGraph(), null, 2), 'utf-8');
+  fs.writeFileSync(
+    graphPath,
+    JSON.stringify(result.graphStore.toGraph(undefined, result.report.clock.now), null, 2),
+    'utf-8',
+  );
 
   // Write or print output
   if (options.output) {

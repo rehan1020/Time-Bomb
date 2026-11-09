@@ -54,6 +54,8 @@ export function calculateImpact(
     }
   }
 
+  paths.sort((a, b) => a.nodes.join('->').localeCompare(b.nodes.join('->')));
+
   return {
     findingId: options?.findingId,
     nodeId: failedNodeId,

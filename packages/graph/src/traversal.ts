@@ -40,8 +40,10 @@ export function findPaths(
       continue;
     }
 
-    // Follow outgoing dependencies
-    const outgoing = store.getOutgoingEdges(item.currentNode);
+    // Follow outgoing dependencies deterministically
+    const outgoing = [...store.getOutgoingEdges(item.currentNode)].sort((a, b) =>
+      `${a.to}:${a.kind}`.localeCompare(`${b.to}:${b.kind}`),
+    );
 
     for (const edge of outgoing) {
       // "observes" edges never propagate
@@ -93,8 +95,10 @@ export function reverseTraverse(
 
   while (queue.length > 0) {
     const { nodeId, isHard } = queue.shift()!;
-    // Incoming edges point to nodes that depend on nodeId (caller -> callee)
-    const incoming = store.getIncomingEdges(nodeId);
+    // Incoming edges point to nodes that depend on nodeId (caller -> callee) - sort deterministically
+    const incoming = [...store.getIncomingEdges(nodeId)].sort((a, b) =>
+      `${a.from}:${a.kind}`.localeCompare(`${b.from}:${b.kind}`),
+    );
 
     for (const edge of incoming) {
       // observes never propagates

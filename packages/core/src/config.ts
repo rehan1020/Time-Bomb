@@ -46,6 +46,8 @@ export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
     '**/build/**',
     '**/*.min.js',
     '**/*.bundle.js',
+    '**/timebomb.graph.json',
+    '**/timebomb.sarif',
   ],
   detectors: {
     minConfidence: 'heuristic',

@@ -26,3 +26,15 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **WP13** | GitHub Action      | Completed | Lead Engineer | Action wrapper, PR reach delta commenter, and SARIF upload          |
 | **WP14** | Corpus Tooling     | Completed | Lead Engineer | Top-repo batch runner, opt-out enforcement, methodology doc         |
 | **WP15** | Hardening & Launch | Completed | Lead Engineer | Parser fuzzing, perf cache budget, zero-network security gate       |
+
+## Hardening Phases (R1 - R6)
+
+| Phase     | Description                                     | Status    | Scope                                                                          |
+| --------- | ----------------------------------------------- | --------- | ------------------------------------------------------------------------------ |
+| **R1**    | Identity and Determinism (DET-1, NET-1, EVID-1) | Completed | `schema`, `core`, `detectors`, `extractors`, `graph`, `cli`, `report`, `tests` |
+| **R2**    | Walker (`packages/core`)                        | Pending   | `packages/core`                                                                |
+| **R3**    | Graph Linkage (Cascade)                         | Pending   | `schema`, `detectors`, `extractors`, `graph`, `cli`, fixtures, tests           |
+| **R4**    | Honest Confidence & Parsing                     | Pending   | `parsers`, `detectors`, `extractors`, `docs`                                   |
+| **R5**    | Gates & CI                                      | Pending   | Root config, per-package vitest configs, `.github/workflows`, tests            |
+| **R6**    | Scoring Semantics                               | Pending   | `scoring`, `report`, `cli`, `docs`                                             |
+| **Final** | End-to-End Verification                         | Pending   | All packages                                                                   |

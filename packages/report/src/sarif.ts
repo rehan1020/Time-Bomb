@@ -73,7 +73,7 @@ export function renderSarifReport(report: Report): SarifLog {
 
     const locations = f.evidence.map((ev) => ({
       physicalLocation: {
-        artifactLocation: { uri: ev.file.replace(/\\/g, '/') },
+        artifactLocation: { uri: ev.file.replace(/\\/g, '/').replace(/^\.\//, '') },
         region: {
           startLine: ev.startLine,
           endLine: ev.endLine,
@@ -110,7 +110,7 @@ export function renderSarifReport(report: Report): SarifLog {
             name: 'Timebomb',
             version: '1.0.0',
             informationUri: 'https://github.com/timebomb-dev/timebomb',
-            rules: Array.from(ruleMap.values()),
+            rules: Array.from(ruleMap.values()).sort((a, b) => a.id.localeCompare(b.id)),
           },
         },
         results: sarifResults,
