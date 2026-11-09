@@ -24,13 +24,20 @@ detectors:
   disabled: []
 
 # Declared dependencies (edges that cannot be statically discovered)
+# Endpoints are either an exact node ID or a deterministic selector:
+#   <nodeType>:<repo-relative path>[#<label>]
+# Examples:
+#   service:docker-compose.yml#web
+#   service:docker-compose.yml#worker
+#   module:src/index.js
+#   cert:certs/server.crt
+# Direction: an edge from X to Y means "X requires/observes Y" (failure of Y reaches X).
 declaredEdges:
-  - from: 'service:payment-gateway'
-    to: 'cert:stripe-webhook-cert'
-    kind: requires
-    confidence: declared
+  - from: 'service:docker-compose.yml#worker'
+    to: 'service:docker-compose.yml#web'
+    kind: requires # "requires" | "optional" | "observes"
+    fallback: retry # "none" | "try-catch" | "circuit-breaker" | "flag-guard" | "retry"
     evidence:
       file: '.timebomb.yml'
-      line: 25
-      description: 'Manual binding of payment gateway to rotation cert'
-    fallback: retry
+      line: 35
+      description: 'Worker depends on web service via internal queue'

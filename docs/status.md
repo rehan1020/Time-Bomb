@@ -38,7 +38,7 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **R5**    | Gates & CI                                      | Completed | Root config, per-package vitest configs, `.github/workflows`, tests            |
 | **R6**    | Scoring Semantics                               | Completed | `scoring`, `report`, `cli`, `docs`                                             |
 | **R7a**   | Unified Node Identity for All Detectors (D1)    | Completed | `schema`, `detectors`, `extractors`, `cli/pipeline`, fixtures, tests           |
-| **R7b**   | Declared Edges (D2, T3, T4)                     | Pending   | `core`, `cli/pipeline`, `extractors`, `graph`, fixtures, docs                  |
+| **R7b**   | Declared Edges (D2, T3, T4)                     | Completed | `core`, `cli/pipeline`, `extractors`, `graph`, fixtures, docs                  |
 | **R7c**   | Honest Confidence and Diagnostics (D3, D4, D5)  | Pending   | `extractors`, `detectors`, `cli/pipeline`, `schema`, `report`                  |
 | **R7d**   | Test Integrity and Goldens (T1, T2, T5, D8)     | Pending   | tests, fixtures, `cli`, `report`, package scripts, docs                        |
 | **R7e**   | Lint, Gates, Status (D6, D7, D9)                | Pending   | root config, package scripts, `.github/workflows`, docs, `AGENTS.md`           |

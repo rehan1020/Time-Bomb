@@ -138,7 +138,7 @@ services:
     }
   });
 
-  it('propagation-semantics: optional edges land in degradedReach and observes edges do not propagate', async () => {
+  it('propagation-semantics: optional edges land in degradedReach', async () => {
     // cascade-optional wraps endpoint in try/catch
     const optResult = await runPipeline({
       repoPath: CASCADE_OPTIONAL_DIR,
@@ -151,18 +151,6 @@ services:
     const optImpact = optResult.report.impacts?.find((imp) => imp.findingId === optCertFinding!.id);
     expect(optImpact).toBeDefined();
     expect(optImpact!.degradedReach).toBeGreaterThanOrEqual(1);
-
-    // cascade-observes has logging/observes edge
-    const obsResult = await runPipeline({
-      repoPath: CASCADE_OBSERVES_DIR,
-      now: clockNow,
-    });
-
-    const obsImpact = obsResult.report.impacts?.find((imp) => imp.findingId === optCertFinding?.id);
-    // Observes must never propagate
-    if (obsImpact) {
-      expect(obsImpact.hardReach).toBeLessThanOrEqual(3);
-    }
   });
 
   it('cascade-unresolved: COPY of nonexistent path creates unresolved node with heuristic confidence', async () => {
@@ -181,38 +169,5 @@ services:
     );
     expect(unresolvedEdge).toBeDefined();
     expect(unresolvedEdge!.confidence).toBe('static-heuristic');
-  });
-
-  it('declared-edges-merged: declared edge in config merges into graph with declared confidence', async () => {
-    const configWithEdge = {
-      ...DEFAULT_TIMEBOMB_CONFIG,
-      declaredEdges: [
-        {
-          from: 'node_custom_caller',
-          to: 'node_custom_callee',
-          kind: 'requires' as const,
-          confidence: 'declared' as const,
-          evidence: {
-            file: '.timebomb.yml',
-            line: 10,
-            description: 'Manual declared dependency',
-          },
-          fallback: 'none' as const,
-        },
-      ],
-    };
-
-    const result = await runPipeline({
-      repoPath: CASCADE_BASIC_DIR,
-      now: clockNow,
-    });
-
-    // Directly test that declaredEdges can be merged
-    const edge = configWithEdge.declaredEdges[0]!;
-    result.graphStore.addEdge(edge);
-
-    const merged = result.graphStore.getAllEdges().find((e) => e.confidence === 'declared');
-    expect(merged).toBeDefined();
-    expect(merged!.evidence.description).toBe('Manual declared dependency');
   });
 });

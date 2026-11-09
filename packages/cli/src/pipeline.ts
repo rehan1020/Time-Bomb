@@ -6,7 +6,7 @@ import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
 import { checkDefaultSnapshotStaleness } from '@timebomb/eol-data';
-import type { Report, Impact, Node, NodeType } from '@timebomb/schema';
+import type { Report, Impact, Node, NodeType, Diagnostic } from '@timebomb/schema';
 import { CURRENT_SCHEMA_VERSION, createModuleNodeId } from '@timebomb/schema';
 
 export interface PipelineOptions {
@@ -23,6 +23,72 @@ export interface PipelineResult {
   staleSnapshot: boolean;
   findingScores: Map<string, number>;
   findingBreakdowns: Map<string, ScoreBreakdown>;
+  diagnostics: Diagnostic[];
+}
+
+export function resolveNodeSelector(
+  selector: string,
+  graphStore: GraphStore,
+): { id?: string; diagnostic?: Diagnostic } {
+  // 1. Exact node ID match
+  if (graphStore.getNode(selector)) {
+    return { id: selector };
+  }
+
+  // 2. Parse selector syntax: <nodeType>:<repo-relative-path>[#<label>]
+  const match = selector.match(/^([a-zA-Z0-9_-]+):([^#]+)(?:#(.*))?$/);
+  if (!match) {
+    return {
+      diagnostic: {
+        code: 'DECLARED_EDGE_INVALID_SELECTOR',
+        message: `Declared edge selector '${selector}' is not a valid node ID or selector syntax (<nodeType>:<repo-relative-path>[#<label>])`,
+        severity: 'error',
+      },
+    };
+  }
+
+  const nodeType = match[1]!;
+  const filePath = match[2]!;
+  const label = match[3];
+  const normalizedPath = filePath.replace(/\\/g, '/').replace(/^\.\//, '').trim();
+  const trimmedLabel = label !== undefined ? label.trim() : undefined;
+
+  const allNodes = graphStore.getAllNodes();
+  const candidates = allNodes.filter((node) => {
+    if (node.type !== nodeType) return false;
+    const nodeFile = (node.location.file ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
+    if (nodeFile !== normalizedPath) return false;
+    if (trimmedLabel !== undefined && trimmedLabel !== '') {
+      return node.label === trimmedLabel || node.meta?.serviceName === trimmedLabel;
+    }
+    return true;
+  });
+
+  if (candidates.length === 0) {
+    return {
+      diagnostic: {
+        code: 'DECLARED_EDGE_UNRESOLVED',
+        message: `Declared edge selector '${selector}' could not be resolved to any node in the graph`,
+        severity: 'warning',
+      },
+    };
+  }
+
+  // Deterministically sort candidates by node.id
+  candidates.sort((a, b) => a.id.localeCompare(b.id));
+
+  if (candidates.length > 1) {
+    return {
+      id: candidates[0]!.id,
+      diagnostic: {
+        code: 'DECLARED_EDGE_AMBIGUOUS',
+        message: `Declared edge selector '${selector}' is ambiguous, matched ${candidates.length} nodes (${candidates.map((c) => c.id).join(', ')}). Using first sorted ID.`,
+        severity: 'warning',
+      },
+    };
+  }
+
+  return { id: candidates[0]!.id };
 }
 
 function inferNodeType(detectorId: string): NodeType {
@@ -75,11 +141,77 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   // Stage 5: Link
   const graphStore = new GraphStore();
+  const diagnostics: Diagnostic[] = [];
+
   for (const node of extraction.nodes) {
     graphStore.addNode(node);
   }
   for (const edge of extraction.edges) {
     graphStore.addEdge(edge);
+  }
+
+  // Merge declared edges from config
+  if (config.declaredEdges && config.declaredEdges.length > 0) {
+    for (const declared of config.declaredEdges) {
+      const validKinds = ['requires', 'optional', 'observes'];
+      if (!validKinds.includes(declared.kind)) {
+        diagnostics.push({
+          code: 'DECLARED_EDGE_INVALID_KIND',
+          message: `Declared edge has invalid kind '${declared.kind}'. Must be 'requires', 'optional', or 'observes'.`,
+          file: declared.evidence?.file,
+          line: declared.evidence?.line,
+          severity: 'error',
+        });
+        continue;
+      }
+
+      const resolvedFrom = resolveNodeSelector(declared.from, graphStore);
+      if (resolvedFrom.diagnostic) {
+        diagnostics.push({
+          ...resolvedFrom.diagnostic,
+          file: declared.evidence?.file,
+          line: declared.evidence?.line,
+        });
+      }
+
+      const resolvedTo = resolveNodeSelector(declared.to, graphStore);
+      if (resolvedTo.diagnostic) {
+        diagnostics.push({
+          ...resolvedTo.diagnostic,
+          file: declared.evidence?.file,
+          line: declared.evidence?.line,
+        });
+      }
+
+      if (!resolvedFrom.id || !resolvedTo.id) {
+        continue;
+      }
+
+      if (resolvedFrom.id === resolvedTo.id) {
+        diagnostics.push({
+          code: 'DECLARED_EDGE_SELF_LOOP',
+          message: `Declared edge creates a self-loop on node '${resolvedFrom.id}'. Edge omitted.`,
+          file: declared.evidence?.file,
+          line: declared.evidence?.line,
+          severity: 'error',
+        });
+        continue;
+      }
+
+      graphStore.addEdge({
+        from: resolvedFrom.id,
+        to: resolvedTo.id,
+        kind: declared.kind,
+        confidence: 'declared',
+        evidence: {
+          file: declared.evidence?.file ?? '.timebomb.yml',
+          line: declared.evidence?.line ?? 1,
+          endLine: declared.evidence?.endLine,
+          description: declared.evidence?.description ?? 'Declared edge in configuration',
+        },
+        fallback: declared.fallback ?? 'none',
+      });
+    }
   }
 
   // Ensure all finding nodes exist in the graph
@@ -198,5 +330,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     staleSnapshot: staleness.isStale,
     findingScores,
     findingBreakdowns,
+    diagnostics,
   };
 }

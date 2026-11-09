@@ -1,0 +1,11 @@
+version: '1.0'
+declaredEdges:
+  - from: 'service:docker-compose.yml#worker'
+    to: 'service:docker-compose.yml#web'
+    kind: requires
+    confidence: declared
+    evidence:
+      file: '.timebomb.yml'
+      line: 3
+      description: 'Worker depends on web service'
+    fallback: none

@@ -66,3 +66,12 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Aligned findings to join extractor nodes: base-image EOL joins Docker image nodes, action deprecation joins CI workflow/action nodes, and code constructs attach to enclosing file module nodes.
 - Created `fixtures/linkage-all` and documented edge direction semantics in `docs/graph-semantics.md`.
 - Enforcing tests: `test/linkage.test.ts` (`no-raw-createNodeId`, `detector-node-linkage`, `eol-image-links-dockerfile`, `gha-links-workflow`).
+
+### Phase R7b: Declared Edges & Selector Resolution
+
+- Added deterministic node selector syntax `<nodeType>:<repo-relative-path>[#<label>]` and exact ID matching for `.timebomb.yml` declared edges.
+- Integrated selector resolution and edge merging into Stage 5 of the analysis pipeline with confidence `declared`, fallback, and YAML source line tracking.
+- Implemented diagnostic collection for unresolved endpoints, invalid kinds, ambiguity, and self-loops.
+- Created `fixtures/cascade-declared` and updated `fixtures/cascade-observes` with valid selectors.
+- Removed legacy unexercised `declared-edges-merged` and vacuous observes test.
+- Enforcing tests: `test/declared-edges.test.ts` (`declared-edge-pipeline`, `observes-never-propagates`, `declared-bad-selector`).

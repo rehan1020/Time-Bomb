@@ -1,7 +1,7 @@
 version: '1.0'
 declaredEdges:
-  - from: 'node_custom_logger'
-    to: 'node_custom_web'
+  - from: 'service:docker-compose.yml#logger'
+    to: 'service:docker-compose.yml#web'
     kind: 'observes'
     confidence: 'declared'
     evidence:

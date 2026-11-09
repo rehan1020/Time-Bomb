@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { parse as parseYaml } from 'yaml';
+import { parseDocument, LineCounter, isSeq, isMap } from 'yaml';
 import { EdgeKind, EdgeConfidence, EdgeFallback, EdgeEvidence } from '@timebomb/schema';
 
 export interface ScanLimits {
@@ -19,9 +19,9 @@ export interface DeclaredEdgeConfig {
   from: string;
   to: string;
   kind: EdgeKind;
-  confidence: EdgeConfidence;
-  evidence: EdgeEvidence;
-  fallback: EdgeFallback;
+  confidence?: EdgeConfidence;
+  evidence?: EdgeEvidence;
+  fallback?: EdgeFallback;
 }
 
 export interface TimebombConfig {
@@ -89,7 +89,58 @@ export function loadTimebombConfig(targetPath: string): TimebombConfig {
 
   try {
     const raw = fs.readFileSync(configFilePath, 'utf-8');
-    const parsed = parseYaml(raw) as Partial<TimebombConfig>;
+    const lc = new LineCounter();
+    const doc = parseDocument(raw, { lineCounter: lc });
+    const parsed = (doc.toJSON() ?? {}) as Partial<TimebombConfig>;
+
+    const declaredEdgesNode = doc.get('declaredEdges');
+    const declaredEdges: DeclaredEdgeConfig[] = [];
+
+    const targetDir =
+      fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()
+        ? targetPath
+        : path.dirname(targetPath);
+    const relConfigFile = path.isAbsolute(configFilePath)
+      ? path.relative(targetDir, configFilePath).replace(/\\/g, '/') ||
+        path.basename(configFilePath)
+      : configFilePath.replace(/\\/g, '/');
+
+    if (isSeq(declaredEdgesNode)) {
+      for (const item of declaredEdgesNode.items) {
+        if (isMap(item)) {
+          const startLine = item.range ? lc.linePos(item.range[0]).line : 1;
+          const json = item.toJSON() as DeclaredEdgeConfig;
+          declaredEdges.push({
+            ...json,
+            confidence: json.confidence ?? 'declared',
+            evidence: {
+              file: json.evidence?.file ?? relConfigFile,
+              line: json.evidence?.line ?? startLine,
+              endLine: json.evidence?.endLine,
+              description: json.evidence?.description ?? 'Declared dependency from configuration',
+            },
+            fallback: json.fallback ?? 'none',
+          });
+        }
+      }
+    }
+
+    const finalDeclaredEdges =
+      declaredEdges.length > 0
+        ? declaredEdges
+        : Array.isArray(parsed.declaredEdges)
+          ? (parsed.declaredEdges as DeclaredEdgeConfig[]).map((e) => ({
+              ...e,
+              confidence: e.confidence ?? 'declared',
+              evidence: {
+                file: e.evidence?.file ?? relConfigFile,
+                line: e.evidence?.line ?? 1,
+                endLine: e.evidence?.endLine,
+                description: e.evidence?.description ?? 'Declared dependency from configuration',
+              },
+              fallback: e.fallback ?? 'none',
+            }))
+          : DEFAULT_TIMEBOMB_CONFIG.declaredEdges;
 
     return {
       version: parsed.version ?? DEFAULT_TIMEBOMB_CONFIG.version,
@@ -104,9 +155,7 @@ export function loadTimebombConfig(targetPath: string): TimebombConfig {
         ...DEFAULT_TIMEBOMB_CONFIG.detectors,
         ...(parsed.detectors ?? {}),
       },
-      declaredEdges: Array.isArray(parsed.declaredEdges)
-        ? parsed.declaredEdges
-        : DEFAULT_TIMEBOMB_CONFIG.declaredEdges,
+      declaredEdges: finalDeclaredEdges,
     };
   } catch (err) {
     console.warn(`[Config] Failed to parse config file at ${configFilePath}, using defaults:`, err);

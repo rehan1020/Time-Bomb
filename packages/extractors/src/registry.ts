@@ -44,45 +44,6 @@ export function runAllExtractors(
     }
   }
 
-  // Ingest declared edges from config
-  if (context.config.declaredEdges) {
-    const labelToNodeId = new Map<string, string>();
-    for (const [id, node] of nodeMap.entries()) {
-      labelToNodeId.set(node.label, id);
-    }
-
-    for (const declared of context.config.declaredEdges) {
-      const resolveEndpoint = (ep: string): string => {
-        if (nodeMap.has(ep)) return ep;
-        if (labelToNodeId.has(ep)) return labelToNodeId.get(ep)!;
-        return ep;
-      };
-
-      const resolvedFrom = resolveEndpoint(declared.from);
-      const resolvedTo = resolveEndpoint(declared.to);
-
-      if (!nodeMap.has(resolvedFrom) && !labelToNodeId.has(declared.from)) {
-        console.warn(
-          `[Config] Declared edge 'from: ${declared.from}' not matched to existing node (fail soft).`,
-        );
-      }
-      if (!nodeMap.has(resolvedTo) && !labelToNodeId.has(declared.to)) {
-        console.warn(
-          `[Config] Declared edge 'to: ${declared.to}' not matched to existing node (fail soft).`,
-        );
-      }
-
-      allEdges.push({
-        from: resolvedFrom,
-        to: resolvedTo,
-        kind: declared.kind,
-        confidence: 'declared',
-        evidence: declared.evidence,
-        fallback: declared.fallback ?? 'none',
-      });
-    }
-  }
-
   // Apply fallback tagger
   allEdges = tagEdgeFallbacks(allEdges, context.files);
 

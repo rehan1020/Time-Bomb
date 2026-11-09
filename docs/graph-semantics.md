@@ -46,3 +46,30 @@ To maintain **DET-1** (Determinism) and **EVID-1** (Evidence Integrity), every n
 ## 3. Linkage Rules for Pure Temporal Detectors
 
 Code-construct detectors with no function-level call graph (such as `TB-DATE-001`, `TB-DST-001`, `TB-LEAP-001`, `TB-Y2038-001`, `TB-TODO-001`, `TB-LICENSE-001`, and inline API keys) attach directly to the enclosing file's `module` node via `createModuleNodeId(file.path)`. Exact line numbers and snippets are preserved in the finding's `evidence` records. Synthetic or disconnected "function" nodes are strictly prohibited.
+
+---
+
+## 4. Declared Dependencies & Deterministic Selectors
+
+When dependencies exist across service boundaries, queues, or runtime environments that cannot be statically discovered from AST scans, users declare them in `.timebomb.yml` under `declaredEdges`.
+
+### Selector Syntax
+
+Declared edge endpoints are either an exact canonical Node ID or a deterministic selector:
+
+```
+<nodeType>:<repo-relative-path>[#<label>]
+```
+
+- `<nodeType>`: A valid node type (`service`, `image`, `module`, `endpoint`, `cert`, `workflow`, `cron`, etc.).
+- `<repo-relative-path>`: Normalized forward-slash path relative to the repository root (e.g., `docker-compose.yml`, `src/server.js`).
+- `[#<label>]`: Optional label matching the service name, route, or resource label (e.g., `#web`, `#worker`).
+
+### Resolution & Diagnostic Semantics
+
+1. **Deterministic Selection**: Selectors are resolved against all extracted nodes. If multiple nodes match, candidate ties are broken deterministically by sorting by `node.id`, and an ambiguity diagnostic (`DECLARED_EDGE_AMBIGUOUS`) is recorded.
+2. **Failure Handling**:
+   - Unresolvable endpoints produce a diagnostic (`DECLARED_EDGE_UNRESOLVED`) and fail soft without crashing.
+   - Self-loops produce a diagnostic (`DECLARED_EDGE_SELF_LOOP`) and are omitted.
+   - Invalid edge kinds produce a diagnostic (`DECLARED_EDGE_INVALID_KIND`) and are omitted.
+3. **Pipeline Merging**: In Stage 5 of the analysis pipeline, resolved declared edges are merged into the `GraphStore` with confidence `declared`, evidence file/line pointing to the `.timebomb.yml` entry, and the declared `kind` and `fallback`.

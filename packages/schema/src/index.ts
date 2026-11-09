@@ -6,4 +6,5 @@ export * from './entities/finding.js';
 export * from './entities/impact.js';
 export * from './entities/report.js';
 export * from './entities/graph.js';
+export * from './entities/diagnostic.js';
 export * from './validators/index.js';
