@@ -1,6 +1,11 @@
-import { Report } from '@timebomb/schema';
+import { Report, Finding } from '@timebomb/schema';
+import { ScoreBreakdown, computeFailureModeFactor } from '@timebomb/scoring';
 
-export function renderMarkdownReport(report: Report): string {
+export interface MarkdownReportOptions {
+  breakdowns?: Map<string, ScoreBreakdown>;
+}
+
+export function renderMarkdownReport(report: Report, options?: MarkdownReportOptions): string {
   const lines: string[] = [];
 
   lines.push('# Timebomb Scan Report');
@@ -31,6 +36,7 @@ export function renderMarkdownReport(report: Report): string {
   if (report.findings.length === 0) {
     lines.push('No latent temporal hazards detected. Clean scan.');
   } else {
+    // 1. Overview Table
     lines.push(
       '| ID | Detector | Severity | Confidence | Detonates At | Days Remaining | Primary Location |',
     );
@@ -49,8 +55,131 @@ export function renderMarkdownReport(report: Report): string {
         `| \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | **${f.severity.toUpperCase()}** | ${f.confidence} | ${date} | ${days} | \`${loc}\` |`,
       );
     }
-
     lines.push('');
+
+    // Compute or retrieve score breakdowns for each finding
+    const breakdowns = new Map<string, ScoreBreakdown>();
+    for (const f of report.findings) {
+      if (options?.breakdowns?.has(f.id)) {
+        breakdowns.set(f.id, options.breakdowns.get(f.id)!);
+      } else {
+        const impact = report.impacts?.find((i) => i.findingId === f.id || i.nodeId === f.nodeId);
+        const hard = impact?.hardReach ?? 0;
+        const degraded = impact?.degradedReach ?? 0;
+        const reachRaw = hard * 1.0 + degraded * 0.4;
+        const reachFactor = Math.max(1.0, reachRaw);
+        const hasEntryPoints = (impact?.entryPoints?.length ?? 0) > 0;
+        const criticalityFactor = hasEntryPoints ? 1.0 : 0.8;
+        const failureModeFactor = impact ? computeFailureModeFactor(impact) : 1.0;
+
+        let urgencyFactor = 1.0;
+        if (f.daysRemaining !== null) {
+          if (f.daysRemaining <= 0) urgencyFactor = 2.0;
+          else if (f.daysRemaining <= 30) urgencyFactor = 1.5;
+          else if (f.daysRemaining <= 90) urgencyFactor = 1.2;
+        }
+
+        const finalScore =
+          Math.round(reachFactor * criticalityFactor * failureModeFactor * 100) / 100;
+        breakdowns.set(f.id, {
+          reachFactor: Math.round(reachFactor * 100) / 100,
+          criticalityFactor,
+          failureModeFactor,
+          urgencyFactor,
+          finalScore,
+        });
+      }
+    }
+
+    // 2. Score Breakdown Table (reach, criticality, failure-mode, time)
+    lines.push('### Score Breakdown (Reach, Criticality, Failure-Mode, Time)');
+    lines.push('');
+    lines.push(
+      '| Finding ID | Detector | Reach Factor | Criticality | Failure-Mode | Time Urgency | Rank Score | Detonation Date | Days Remaining |',
+    );
+    lines.push('|---|---|---|---|---|---|---|---|---|');
+
+    for (const f of report.findings) {
+      const bd = breakdowns.get(f.id)!;
+      const days =
+        f.daysRemaining !== null
+          ? f.daysRemaining <= 0
+            ? `**EXPIRED (${f.daysRemaining}d)**`
+            : `${f.daysRemaining}d`
+          : 'Indefinite';
+      const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
+      lines.push(
+        `| \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | ${bd.reachFactor.toFixed(2)} | ${bd.criticalityFactor.toFixed(2)} | ${bd.failureModeFactor.toFixed(2)} | ${bd.urgencyFactor.toFixed(2)}x | **${bd.finalScore.toFixed(2)}** | ${date} | ${days} |`,
+      );
+    }
+    lines.push('');
+
+    // 3. Two Orderings:
+    // a. Ordered by Rank (Blast Radius × Criticality)
+    const byRank: Finding[] = [...report.findings].sort((a, b) => {
+      const scoreA = breakdowns.get(a.id)?.finalScore ?? 0;
+      const scoreB = breakdowns.get(b.id)?.finalScore ?? 0;
+      const diff = scoreB - scoreA;
+      if (diff !== 0) return diff;
+      const timeA = a.daysRemaining ?? Number.MAX_SAFE_INTEGER;
+      const timeB = b.daysRemaining ?? Number.MAX_SAFE_INTEGER;
+      const timeDiff = timeA - timeB;
+      if (timeDiff !== 0) return timeDiff;
+      return a.id.localeCompare(b.id);
+    });
+
+    lines.push('### Findings Ordered by Rank (Blast Radius × Criticality)');
+    lines.push('');
+    lines.push(
+      '| Rank | Finding ID | Detector | Rank Score | Severity | Confidence | Primary Location |',
+    );
+    lines.push('|---|---|---|---|---|---|---|');
+
+    byRank.forEach((f, idx) => {
+      const bd = breakdowns.get(f.id)!;
+      const loc = f.evidence[0] ? `${f.evidence[0].file}:${f.evidence[0].startLine}` : 'unknown';
+      lines.push(
+        `| #${idx + 1} | \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | **${bd.finalScore.toFixed(2)}** | **${f.severity.toUpperCase()}** | ${f.confidence} | \`${loc}\` |`,
+      );
+    });
+    lines.push('');
+
+    // b. Ordered by Time (Detonation Urgency)
+    const byTime: Finding[] = [...report.findings].sort((a, b) => {
+      const timeA = a.daysRemaining ?? Number.MAX_SAFE_INTEGER;
+      const timeB = b.daysRemaining ?? Number.MAX_SAFE_INTEGER;
+      const timeDiff = timeA - timeB;
+      if (timeDiff !== 0) return timeDiff;
+      const scoreA = breakdowns.get(a.id)?.finalScore ?? 0;
+      const scoreB = breakdowns.get(b.id)?.finalScore ?? 0;
+      const scoreDiff = scoreB - scoreA;
+      if (scoreDiff !== 0) return scoreDiff;
+      return a.id.localeCompare(b.id);
+    });
+
+    lines.push('### Findings Ordered by Time (Detonation Urgency)');
+    lines.push('');
+    lines.push(
+      '| Urgency Rank | Finding ID | Detector | Detonates At | Days Remaining | Rank Score | Primary Location |',
+    );
+    lines.push('|---|---|---|---|---|---|---|');
+
+    byTime.forEach((f, idx) => {
+      const bd = breakdowns.get(f.id)!;
+      const loc = f.evidence[0] ? `${f.evidence[0].file}:${f.evidence[0].startLine}` : 'unknown';
+      const days =
+        f.daysRemaining !== null
+          ? f.daysRemaining <= 0
+            ? `**EXPIRED (${f.daysRemaining}d)**`
+            : `${f.daysRemaining}d`
+          : 'Indefinite';
+      const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
+      lines.push(
+        `| #${idx + 1} | \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | ${date} | **${days}** | ${bd.finalScore.toFixed(2)} | \`${loc}\` |`,
+      );
+    });
+    lines.push('');
+
     lines.push('### Finding Details & Remediation');
     lines.push('');
 

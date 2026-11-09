@@ -36,5 +36,5 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **R3**    | Graph Linkage (Cascade)                         | Completed | `schema`, `detectors`, `extractors`, `graph`, `cli`, fixtures, tests           |
 | **R4**    | Honest Confidence & Parsing                     | Completed | `parsers`, `detectors`, `extractors`, `docs`                                   |
 | **R5**    | Gates & CI                                      | Completed | Root config, per-package vitest configs, `.github/workflows`, tests            |
-| **R6**    | Scoring Semantics                               | Pending   | `scoring`, `report`, `cli`, `docs`                                             |
+| **R6**    | Scoring Semantics                               | Completed | `scoring`, `report`, `cli`, `docs`                                             |
 | **Final** | End-to-End Verification                         | Pending   | All packages                                                                   |

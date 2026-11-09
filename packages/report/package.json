@@ -20,7 +20,8 @@
   "dependencies": {
     "@timebomb/core": "workspace:*",
     "@timebomb/graph": "workspace:*",
-    "@timebomb/schema": "workspace:*"
+    "@timebomb/schema": "workspace:*",
+    "@timebomb/scoring": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

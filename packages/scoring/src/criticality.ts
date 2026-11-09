@@ -24,14 +24,27 @@ const TYPE_WEIGHTS: Record<NodeType, number> = {
   function: 0.5,
 };
 
+export interface CriticalityOptions {
+  isEntryPoint?: boolean;
+  reachesEntryPoint?: boolean;
+}
+
 /**
  * Calculates a normalized criticality score [0.0 - 1.0] for a graph node.
+ * Evaluates environment (prod vs dev/test) and entry-point tagging.
  */
-export function calculateNodeCriticality(node: Node): number {
+export function calculateNodeCriticality(node: Node, options?: CriticalityOptions): number {
   const envWeight = ENV_WEIGHTS[node.env] ?? 0.5;
-  const typeWeight = TYPE_WEIGHTS[node.type] ?? 0.5;
+  let typeWeight = TYPE_WEIGHTS[node.type] ?? 0.5;
 
-  // Composite criticality = 60% type importance + 40% environment
+  if (
+    (options?.isEntryPoint || options?.reachesEntryPoint || node.type === 'endpoint') &&
+    typeWeight < 0.9
+  ) {
+    typeWeight = Math.max(typeWeight, 0.85);
+  }
+
+  // Composite criticality = 60% type/entrypoint importance + 40% environment
   const score = typeWeight * 0.6 + envWeight * 0.4;
   return Math.round(score * 100) / 100;
 }

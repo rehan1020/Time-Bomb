@@ -61,7 +61,9 @@ export async function runScan(options: ScanCommandOptions): Promise<{
       break;
     case 'markdown':
     default:
-      formattedOutput = renderMarkdownReport(result.report);
+      formattedOutput = renderMarkdownReport(result.report, {
+        breakdowns: result.findingBreakdowns,
+      });
       break;
   }
 

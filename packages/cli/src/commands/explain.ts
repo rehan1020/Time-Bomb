@@ -29,6 +29,7 @@ export async function runExplain(options: ExplainCommandOptions): Promise<string
     result.report.impacts?.find((i) => i.findingId === finding.id) ??
     calculateImpact(finding.nodeId, result.graphStore);
   const score = result.findingScores.get(finding.id);
+  const bd = result.findingBreakdowns?.get(finding.id);
 
   const lines: string[] = [];
   lines.push(`🔍 Finding Explanation: ${finding.id}`);
@@ -41,7 +42,13 @@ export async function runExplain(options: ExplainCommandOptions): Promise<string
     `• Days Left:     ${finding.daysRemaining !== null ? `${finding.daysRemaining} days` : 'N/A'}`,
   );
   if (score !== undefined) {
-    lines.push(`• Risk Score:    ${score}`);
+    lines.push(`• Risk Score:    ${score.toFixed(2)}`);
+  }
+  if (bd) {
+    lines.push(`  - Reach Factor:        ${bd.reachFactor.toFixed(2)}`);
+    lines.push(`  - Criticality Factor:  ${bd.criticalityFactor.toFixed(2)}`);
+    lines.push(`  - Failure-Mode Factor: ${bd.failureModeFactor.toFixed(2)}`);
+    lines.push(`  - Urgency Multiplier:  ${bd.urgencyFactor.toFixed(2)}x`);
   }
 
   lines.push(`\n📍 Detonation Target:`);

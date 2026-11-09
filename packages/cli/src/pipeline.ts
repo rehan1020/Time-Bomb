@@ -4,7 +4,7 @@ import { parseFile, ParsedFile } from '@timebomb/parsers';
 import { runAllDetectors } from '@timebomb/detectors';
 import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
-import { scoreFinding, calculateChokepoints } from '@timebomb/scoring';
+import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
 import { checkDefaultSnapshotStaleness } from '@timebomb/eol-data';
 import type { Report, Impact, Node, NodeType } from '@timebomb/schema';
 import { CURRENT_SCHEMA_VERSION, createModuleNodeId } from '@timebomb/schema';
@@ -22,6 +22,7 @@ export interface PipelineResult {
   graphStore: GraphStore;
   staleSnapshot: boolean;
   findingScores: Map<string, number>;
+  findingBreakdowns: Map<string, ScoreBreakdown>;
 }
 
 function inferNodeType(detectorId: string): NodeType {
@@ -125,6 +126,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   // Stage 6: Propagate
   const impacts: Impact[] = [];
   const findingScores = new Map<string, number>();
+  const findingBreakdowns = new Map<string, ScoreBreakdown>();
 
   for (const finding of rawFindings) {
     const impact = calculateImpact(finding.nodeId, graphStore, { findingId: finding.id });
@@ -140,20 +142,28 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         env: 'unknown',
       } as Node);
 
-    const scoreResult = scoreFinding(finding, impact, node);
+    const scoreResult = scoreFinding(finding, impact, node, graphStore);
     findingScores.set(finding.id, scoreResult.finalScore);
+    findingBreakdowns.set(finding.id, scoreResult);
   }
 
   impacts.sort((a, b) =>
     (a.findingId ?? a.nodeId ?? '').localeCompare(b.findingId ?? b.nodeId ?? ''),
   );
 
-  // Deterministically sort findings: highest score first, tie-break by ID
+  // Deterministically sort findings by rank:
+  // Primary: highest score first
+  // Secondary: daysRemaining ascending (earliest detonation first, indefinite/null last)
+  // Tertiary: deterministic finding ID
   const sortedFindings = [...rawFindings].sort((a, b) => {
     const scoreA = findingScores.get(a.id) ?? 0;
     const scoreB = findingScores.get(b.id) ?? 0;
     const diff = scoreB - scoreA;
     if (diff !== 0) return diff;
+    const timeA = a.daysRemaining ?? Number.MAX_SAFE_INTEGER;
+    const timeB = b.daysRemaining ?? Number.MAX_SAFE_INTEGER;
+    const timeDiff = timeA - timeB;
+    if (timeDiff !== 0) return timeDiff;
     return a.id.localeCompare(b.id);
   });
 
@@ -186,5 +196,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     graphStore,
     staleSnapshot: staleness.isStale,
     findingScores,
+    findingBreakdowns,
   };
 }

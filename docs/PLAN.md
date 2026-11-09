@@ -52,5 +52,10 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 
 ### Phase R6: Scoring Semantics & Rank Decoupling
 
-- Decouple time urgency from numeric rank: time is solely a secondary sort axis (`daysRemaining` ascending).
-- Redefine multi-factor rank model: Reach (hard vs degraded weight), Criticality (env + entrypoint), and FailureMode (path edge kinds).
+- Decoupled time urgency (`daysRemaining`) and display severity from numeric rank: time is solely a secondary sort axis (`daysRemaining` ascending, nulls last) exposed in every output.
+- Redefined multi-factor rank model: `Score = Reach × Criticality × FailureMode`
+  - **Reach**: `hardReach * 1.0 + degradedReach * 0.4` (floor = 1.0).
+  - **Criticality**: evaluated from environment (`prod` vs `dev`/`test`) and entry-point tagging (`endpoint` types and blast radius reaching entry points).
+  - **FailureMode**: evaluated from edge kinds along blast radius paths (`all-hard` paths = 1.0, any fallback-guarded or optional edge lowers toward 0.5).
+- Added per-finding score breakdown table (`Reach`, `Criticality`, `FailureMode`, `Time Urgency`, `Rank Score`) and two distinct deterministic orderings (by rank, by time) to reports.
+- Enforcing tests: `packages/scoring/test/scoring-semantics.test.ts` (`rank-no-double-count`, `rank-failure-mode`, `rank-stability`).

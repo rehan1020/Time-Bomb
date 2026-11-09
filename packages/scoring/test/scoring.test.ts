@@ -59,7 +59,7 @@ describe('Scoring, Rank Model, and Chokepoints (WP9 Acceptance Criteria)', () =>
     expect(breakdown1.criticalityFactor).toBe(1.0);
     expect(breakdown1.failureModeFactor).toBe(1.0);
     expect(breakdown1.urgencyFactor).toBe(1.5);
-    expect(breakdown1.finalScore).toBe(8.7); // 5.8 * 1.0 * 1.0 * 1.5
+    expect(breakdown1.finalScore).toBe(5.8); // 5.8 * 1.0 * 1.0 (urgency factor not multiplied into rank)
 
     // Stability across runs invariant
     expect(breakdown1).toEqual(breakdown2);
