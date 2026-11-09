@@ -43,7 +43,7 @@ packages/
 
 ## 3. Standard Quality Gates
 
-Before committing any change, ensure all five gates pass cleanly:
+Before committing any change, ensure all standard gates pass cleanly:
 
 ```bash
 pnpm build            # Compiles all 14 workspace packages (tsc -b)
@@ -51,4 +51,11 @@ pnpm typecheck        # Strict TypeScript type check across monorepo
 pnpm lint             # Lint verification
 pnpm format:check     # Prettier formatting verification
 pnpm test             # Full Vitest suite with network guard active
+npx vitest run test/  # Root integration, determinism, and golden tests
+```
+
+To update stored test goldens after intentional schema or emitter changes:
+
+```bash
+pnpm golden:update    # Regenerates stored fixture goldens with pinned clock
 ```

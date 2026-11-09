@@ -97,3 +97,15 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Hardened `optional-endpoint-degraded-only` test (Fact T5), proving that endpoints in `cascade-optional` are strictly excluded from `hardReach`, present only in `degradedReach`, and that their failure-mode factor strictly lowers rank score.
 - Enforced per-package NetworkGuard tests across all 14 workspace packages and apps.
 - Enforcing tests: `test/goldens.test.ts`, `test/determinism.test.ts`, `test/cascade.test.ts`, `packages/core/test/walker-glob.test.ts`, and per-package `network-guard.test.ts`.
+
+### Phase R7e: Lint Strategy, CI Hardening, and Documentation (D6, D7, D9)
+
+- Recorded ADR 002 (`docs/decisions/002-eslint-setup.md`) evaluating and adopting Option 2 (TypeScript strict mode compiler verification + Prettier + invariant test gates, avoiding heavy ESLint dependency bloat).
+- Updated `.github/workflows/ci.yml` with:
+  - Wall-clock prohibition grep extended to audit `apps/*/src/**` as well as `packages/*/src/**`.
+  - Dirty working tree check after build (`git diff --exit-code`).
+  - Automated fixture goldens diff verification gate (`pnpm golden:update && git diff --exit-code fixtures/`).
+- Authored `docs/required-checks.md` detailing all required CI status checks, local reproduction commands, and branch protection policies.
+- Cleaned up `docs/status.md` WP2 description to accurately reflect line-based heuristic scanners per ADR 001.
+- Updated `AGENTS.md` operational guide with `golden:update` and integration test commands.
+- Enforcing tests: `test/ci-gates.test.ts` (`lint-bans-wallclock`, `ci-required-checks-listed`).

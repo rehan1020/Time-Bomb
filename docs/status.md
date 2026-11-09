@@ -8,24 +8,24 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 
 ## Work Package Tracking
 
-| WP       | Name               | Status    | Owner         | Notes                                                               |
-| -------- | ------------------ | --------- | ------------- | ------------------------------------------------------------------- |
-| **WP0**  | Scaffold           | Completed | Lead Engineer | Workspaces, tooling, governance, CI, network guard                  |
-| **WP1**  | Schema Package     | Completed | Lead Engineer | Domain entities, Zod validators, doc generator, golden fixtures     |
-| **WP2**  | Core + Parsers     | Completed | Lead Engineer | File walker, deterministic clock, 6-language AST parsers, cache     |
-| **WP3**  | Detectors Batch 1  | Completed | Lead Engineer | CERT, EOL, CRON, TODO, GHA pure detectors                           |
-| **WP4**  | Detectors Batch 2  | Completed | Lead Engineer | DATE, Y2038, DST, LEAP, KEY, LICENSE pure detectors                 |
-| **WP5**  | EOL Data           | Completed | Lead Engineer | Vendored endoflife.date snapshot, staleness warning > 30 days       |
-| **WP6**  | Extractors Batch 1 | Completed | Lead Engineer | docker, compose, helm, ci, env extractors                           |
-| **WP7**  | Extractors Batch 2 | Completed | Lead Engineer | imports (TS/Py), entrypoints, fallback tagger                       |
-| **WP8**  | Graph Package      | Completed | Lead Engineer | GraphStore, reach propagation (hard/soft), cycle termination        |
-| **WP9**  | Scoring Package    | Completed | Lead Engineer | Criticality tagging, multi-factor rank model, chokepoints ranking   |
-| **WP10** | Report + CLI       | Completed | Lead Engineer | Emitters (Markdown, JSON, SARIF, HTML) & 6 commands (scan, diff...) |
-| **WP11** | Card + Edge App    | Completed | Lead Engineer | 1200x630 OG countdown card, badge endpoint, URL-swap edge handler   |
-| **WP12** | Web App            | Completed | Lead Engineer | Static concentric cascade graph viewer with reach sizing            |
-| **WP13** | GitHub Action      | Completed | Lead Engineer | Action wrapper, PR reach delta commenter, and SARIF upload          |
-| **WP14** | Corpus Tooling     | Completed | Lead Engineer | Top-repo batch runner, opt-out enforcement, methodology doc         |
-| **WP15** | Hardening & Launch | Completed | Lead Engineer | Parser fuzzing, perf cache budget, zero-network security gate       |
+| WP       | Name               | Status    | Owner         | Notes                                                                            |
+| -------- | ------------------ | --------- | ------------- | -------------------------------------------------------------------------------- |
+| **WP0**  | Scaffold           | Completed | Lead Engineer | Workspaces, tooling, governance, CI, network guard                               |
+| **WP1**  | Schema Package     | Completed | Lead Engineer | Domain entities, Zod validators, doc generator, golden fixtures                  |
+| **WP2**  | Core + Parsers     | Completed | Lead Engineer | File walker, deterministic clock, line-based heuristic scanners (ADR 001), cache |
+| **WP3**  | Detectors Batch 1  | Completed | Lead Engineer | CERT, EOL, CRON, TODO, GHA pure detectors                                        |
+| **WP4**  | Detectors Batch 2  | Completed | Lead Engineer | DATE, Y2038, DST, LEAP, KEY, LICENSE pure detectors                              |
+| **WP5**  | EOL Data           | Completed | Lead Engineer | Vendored endoflife.date snapshot, staleness warning > 30 days                    |
+| **WP6**  | Extractors Batch 1 | Completed | Lead Engineer | docker, compose, helm, ci, env extractors                                        |
+| **WP7**  | Extractors Batch 2 | Completed | Lead Engineer | imports (TS/Py), entrypoints, fallback tagger                                    |
+| **WP8**  | Graph Package      | Completed | Lead Engineer | GraphStore, reach propagation (hard/soft), cycle termination                     |
+| **WP9**  | Scoring Package    | Completed | Lead Engineer | Criticality tagging, multi-factor rank model, chokepoints ranking                |
+| **WP10** | Report + CLI       | Completed | Lead Engineer | Emitters (Markdown, JSON, SARIF, HTML) & 6 commands (scan, diff...)              |
+| **WP11** | Card + Edge App    | Completed | Lead Engineer | 1200x630 OG countdown card, badge endpoint, URL-swap edge handler                |
+| **WP12** | Web App            | Completed | Lead Engineer | Static concentric cascade graph viewer with reach sizing                         |
+| **WP13** | GitHub Action      | Completed | Lead Engineer | Action wrapper, PR reach delta commenter, and SARIF upload                       |
+| **WP14** | Corpus Tooling     | Completed | Lead Engineer | Top-repo batch runner, opt-out enforcement, methodology doc                      |
+| **WP15** | Hardening & Launch | Completed | Lead Engineer | Parser fuzzing, perf cache budget, zero-network security gate                    |
 
 ## Hardening Phases (R1 - R7)
 
@@ -41,5 +41,5 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **R7b**   | Declared Edges (D2, T3, T4)                     | Completed | `core`, `cli/pipeline`, `extractors`, `graph`, fixtures, docs                  |
 | **R7c**   | Honest Confidence and Diagnostics (D3, D4, D5)  | Completed | `extractors`, `detectors`, `cli/pipeline`, `schema`, `report`                  |
 | **R7d**   | Test Integrity and Goldens (T1, T2, T5, D8)     | Completed | tests, fixtures, `cli`, `report`, package scripts, docs                        |
-| **R7e**   | Lint, Gates, Status (D6, D7, D9)                | Pending   | root config, package scripts, `.github/workflows`, docs, `AGENTS.md`           |
+| **R7e**   | Lint, Gates, Status (D6, D7, D9)                | Completed | root config, package scripts, `.github/workflows`, docs, `AGENTS.md`           |
 | **Final** | End-to-End Verification                         | Pending   | All packages                                                                   |
