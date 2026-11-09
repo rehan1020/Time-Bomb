@@ -6,25 +6,29 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  test:
-    name: Build, Lint & Test
+  gate:
+    name: Build, Lint & Typecheck
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         node-version: [20.x, 22.x]
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v3
+        uses: pnpm/action-setup@a3252b78c470c02df07e9d792dbb42d7ccf92fa1 # v3.0.0
         with:
           version: 10.20.0
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1 # v4.1.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'pnpm'
@@ -32,13 +36,63 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build packages
+        run: pnpm build
+
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Lint & Formatting
-        run: |
-          pnpm lint
-          pnpm format:check
+      - name: Lint
+        run: pnpm lint
 
-      - name: Run Tests (zero network)
+      - name: Format Check
+        run: pnpm format:check
+
+      - name: Run Tests (zero network enforced)
         run: pnpm test
+
+      - name: Integration & Acceptance Tests
+        run: npx vitest run test/determinism.test.ts test/cascade.test.ts test/confidence.test.ts test/dependency-cycle.test.ts
+
+  determinism:
+    name: Cross-Path Determinism & Architecture Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@a3252b78c470c02df07e9d792dbb42d7ccf92fa1 # v3.0.0
+        with:
+          version: 10.20.0
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1 # v4.1.0
+        with:
+          node-version: 22.x
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: 'Architecture Gate: Dependency Cycle Check'
+        run: npx vitest run test/dependency-cycle.test.ts
+
+      - name: 'Determinism Gate: Wall-Clock Prohibition Audit'
+        run: |
+          echo "Auditing shipped code for forbidden Date.now() and new Date() calls..."
+          FORBIDDEN=$(git grep -n -E '\bDate\.now\(\)|\bnew Date\(\)' -- 'packages/*/src/**' ':!packages/core/src/clock.ts' || true)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "ERROR: Found forbidden wall-clock Date calls in shipped code:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "OK: Zero forbidden wall-clock Date calls found."
+
+      - name: 'Determinism Gate: Cross-Path Determinism Check'
+        run: npx vitest run test/determinism.test.ts
