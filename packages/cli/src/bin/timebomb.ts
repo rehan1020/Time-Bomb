@@ -28,7 +28,8 @@ Global Options:
   --config <path>          Path to .timebomb.yml configuration file
   --min-confidence <conf>  Minimum detector confidence: exact or heuristic
   --fail-on <severity>     Exit code 1 if findings meet or exceed severity (critical, high, medium, low)
-  --output <file>          Write report to file instead of stdout
+  --output, -o <file>      Write report to file instead of stdout
+  --graph-out <file>       Write dependency graph JSON to file (opt-in)
   --help, -h               Show this help text
   --version, -v            Show Timebomb version
 `;
@@ -42,7 +43,7 @@ async function main() {
   }
 
   if (rawArgs.includes('-v') || rawArgs.includes('--version')) {
-    console.log('timebomb v1.0.0');
+    console.log('timebomb v1.1.0');
     process.exit(0);
   }
 
@@ -55,6 +56,7 @@ async function main() {
       'min-confidence': { type: 'string' },
       'fail-on': { type: 'string' },
       output: { type: 'string', short: 'o' },
+      'graph-out': { type: 'string' },
       'output-graph': { type: 'string' },
       date: { type: 'string' },
       top: { type: 'string' },
@@ -80,7 +82,7 @@ async function main() {
           minConfidence: values['min-confidence'] as any,
           failOn: values['fail-on'] as any,
           output: values.output as string | undefined,
-          outputGraph: values['output-graph'] as string | undefined,
+          outputGraph: (values['graph-out'] ?? values['output-graph']) as string | undefined,
         });
         if (!values.output) {
           console.log(output);

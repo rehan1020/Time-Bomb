@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "1.1.0",
+  "nodes": [
+    {
+      "id": "node_0fdb677981766663eeb4e515f8a8c499797ee289cd42e9db432bf33539cc95fa",
+      "type": "service",
+      "label": "logger",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 5,
+        "endLine": 5
+      },
+      "env": "prod",
+      "meta": {
+        "serviceName": "logger"
+      }
+    },
+    {
+      "id": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "type": "cert",
+      "label": "certs/server.crt",
+      "location": {
+        "file": "certs/server.crt",
+        "startLine": 1,
+        "endLine": 20
+      },
+      "env": "prod",
+      "meta": {
+        "copiedTo": "/etc/ssl/certs/server.crt"
+      }
+    },
+    {
+      "id": "node_5e61cca7d24f367249e9d7711fc35f80aae5df0403d3160aaba734627e522638",
+      "type": "module",
+      "label": "docker-compose.yml",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 1,
+        "endLine": 7
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_63f44f3c0e8499fd65c58443310c89d17327dcce1646399b4197ad03325025ee",
+      "type": "module",
+      "label": ".timebomb.yml",
+      "location": {
+        "file": ".timebomb.yml",
+        "startLine": 1,
+        "endLine": 12
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+      "type": "service",
+      "label": "web",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 3,
+        "endLine": 3
+      },
+      "env": "prod",
+      "meta": {
+        "serviceName": "web"
+      }
+    },
+    {
+      "id": "node_a740342296a172ca793306513e8a5204d211d639b26d6e3aa923e0faa971eb39",
+      "type": "image",
+      "label": "fluentd:latest",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 6,
+        "endLine": 6
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "type": "module",
+      "label": "package.json",
+      "location": {
+        "file": "package.json",
+        "startLine": 1,
+        "endLine": 5
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_dfba020d7a19d28968387c5dee4ecb465205a712cb2748c19d96114fab28867b",
+      "type": "module",
+      "label": "certs/server.crt",
+      "location": {
+        "file": "certs/server.crt",
+        "startLine": 1,
+        "endLine": 20
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_f32573b7a22df15fdcb0d4361c2e7ca7b104cbbb898d2e2ba661cfce246bcb60",
+      "type": "module",
+      "label": "Dockerfile",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 5
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "type": "image",
+      "label": "node:20-alpine",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "prod",
+      "meta": {
+        "rawInstruction": "FROM node:20-alpine"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "node_0fdb677981766663eeb4e515f8a8c499797ee289cd42e9db432bf33539cc95fa",
+      "to": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+      "kind": "observes",
+      "confidence": "declared",
+      "evidence": {
+        "file": ".timebomb.yml",
+        "line": 3,
+        "description": "Logger observes web service metrics"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_0fdb677981766663eeb4e515f8a8c499797ee289cd42e9db432bf33539cc95fa",
+      "to": "node_a740342296a172ca793306513e8a5204d211d639b26d6e3aa923e0faa971eb39",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 6,
+        "snippetRef": "image: fluentd:latest",
+        "description": "Compose service logger runs image fluentd:latest"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+      "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 4,
+        "snippetRef": "build: .",
+        "description": "Compose service web builds image from Dockerfile"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "Dockerfile",
+        "line": 3,
+        "snippetRef": "COPY certs/server.crt /etc/ssl/certs/server.crt",
+        "description": "Dockerfile copies certificate asset certs/server.crt into image"
+      },
+      "fallback": "none"
+    }
+  ],
+  "metadata": "cascade-observes",
+  "createdAt": "2026-12-10T00:00:00.000Z"
+}

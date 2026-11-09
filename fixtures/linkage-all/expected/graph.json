@@ -1,0 +1,263 @@
+{
+  "schemaVersion": "1.1.0",
+  "nodes": [
+    {
+      "id": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "type": "cert",
+      "label": "certs/server.crt",
+      "location": {
+        "file": "certs/server.crt",
+        "startLine": 1,
+        "endLine": 20
+      },
+      "env": "prod",
+      "meta": {
+        "copiedTo": "/app/certs/server.crt"
+      }
+    },
+    {
+      "id": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
+      "type": "job",
+      "label": "build",
+      "location": {
+        "file": ".github/workflows/ci.yml",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "test"
+    },
+    {
+      "id": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
+      "type": "cron",
+      "label": "0 0 31 2 *",
+      "location": {
+        "file": ".github/workflows/ci.yml",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "test"
+    },
+    {
+      "id": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
+      "type": "dependency",
+      "label": "node (>=20.0.0)",
+      "location": {
+        "file": "package.json",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_5e61cca7d24f367249e9d7711fc35f80aae5df0403d3160aaba734627e522638",
+      "type": "module",
+      "label": "docker-compose.yml",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 1,
+        "endLine": 5
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_79d2586c2625db93279e7a492d266228ca9cb6600879d1b120e7fa5cadadeaa5",
+      "type": "module",
+      "label": ".github/workflows/ci.yml",
+      "location": {
+        "file": ".github/workflows/ci.yml",
+        "startLine": 1,
+        "endLine": 10
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+      "type": "service",
+      "label": "web",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 3,
+        "endLine": 3
+      },
+      "env": "prod",
+      "meta": {
+        "serviceName": "web"
+      }
+    },
+    {
+      "id": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "type": "module",
+      "label": "package.json",
+      "location": {
+        "file": "package.json",
+        "startLine": 1,
+        "endLine": 9
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "type": "module",
+      "label": "src/index.js",
+      "location": {
+        "file": "src/index.js",
+        "startLine": 1,
+        "endLine": 28
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
+      "type": "workflow",
+      "label": "actions/checkout@v2",
+      "location": {
+        "file": ".github/workflows/ci.yml",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "test"
+    },
+    {
+      "id": "node_dfba020d7a19d28968387c5dee4ecb465205a712cb2748c19d96114fab28867b",
+      "type": "module",
+      "label": "certs/server.crt",
+      "location": {
+        "file": "certs/server.crt",
+        "startLine": 1,
+        "endLine": 20
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
+      "type": "workflow",
+      "label": "CI",
+      "location": {
+        "file": ".github/workflows/ci.yml",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "test"
+    },
+    {
+      "id": "node_f32573b7a22df15fdcb0d4361c2e7ca7b104cbbb898d2e2ba661cfce246bcb60",
+      "type": "module",
+      "label": "Dockerfile",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 4
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "type": "image",
+      "label": "node:20-alpine",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "prod",
+      "meta": {
+        "rawInstruction": "FROM node:20-alpine"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
+      "to": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": ".github/workflows/ci.yml",
+        "line": 1,
+        "snippetRef": "uses: actions/checkout@v2",
+        "description": "Job build invokes action actions/checkout@v2"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+      "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 4,
+        "snippetRef": "build: .",
+        "description": "Compose service web builds image from Dockerfile"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "to": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": "package.json",
+        "line": 1,
+        "snippetRef": "\"node\": \">=20.0.0\"",
+        "description": "Package requires Node.js runtime >=20.0.0"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "Dockerfile",
+        "line": 3,
+        "snippetRef": "COPY src/ /app/src/",
+        "description": "Module src/index.js is copied into container image node:20-alpine"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
+      "to": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": ".github/workflows/ci.yml",
+        "line": 1,
+        "snippetRef": "job: build",
+        "description": "Workflow CI executes job build"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
+      "to": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": ".github/workflows/ci.yml",
+        "line": 1,
+        "snippetRef": "cron: 0 0 31 2 *",
+        "description": "Workflow CI is scheduled via cron \"0 0 31 2 *\""
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "Dockerfile",
+        "line": 2,
+        "snippetRef": "COPY certs/server.crt /app/certs/server.crt",
+        "description": "Dockerfile copies certificate asset certs/server.crt into image"
+      },
+      "fallback": "none"
+    }
+  ],
+  "metadata": "linkage-all",
+  "createdAt": "2026-12-10T00:00:00.000Z"
+}

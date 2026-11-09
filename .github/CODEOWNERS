@@ -1,0 +1,4 @@
+# CODEOWNERS for Timebomb monorepo
+# Protect stored goldens from accidental edits without security/maintainer review
+
+fixtures/**/expected/** @timebomb/maintainers

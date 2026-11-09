@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.1.0",
+  "nodes": [
+    {
+      "id": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "type": "module",
+      "label": "package.json",
+      "location": {
+        "file": "package.json",
+        "startLine": 1,
+        "endLine": 5
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_aaf20ed153e486c28d2c40f681c336288b760686236a3dc0a38d521d67069cd3",
+      "type": "cert",
+      "label": "nonexistent/cert.pem",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 3,
+        "endLine": 3
+      },
+      "env": "prod",
+      "meta": {
+        "copiedTo": "/etc/ssl/certs/cert.pem",
+        "unresolved": true
+      }
+    },
+    {
+      "id": "node_f32573b7a22df15fdcb0d4361c2e7ca7b104cbbb898d2e2ba661cfce246bcb60",
+      "type": "module",
+      "label": "Dockerfile",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 5
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "type": "image",
+      "label": "node:20-alpine",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "prod",
+      "meta": {
+        "rawInstruction": "FROM node:20-alpine"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "to": "node_aaf20ed153e486c28d2c40f681c336288b760686236a3dc0a38d521d67069cd3",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "Dockerfile",
+        "line": 3,
+        "snippetRef": "COPY nonexistent/cert.pem /etc/ssl/certs/cert.pem",
+        "description": "Dockerfile references unresolved certificate asset nonexistent/cert.pem"
+      },
+      "fallback": "none"
+    }
+  ],
+  "metadata": "cascade-unresolved",
+  "createdAt": "2026-12-10T00:00:00.000Z"
+}

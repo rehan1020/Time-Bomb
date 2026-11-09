@@ -85,3 +85,15 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Surfaced diagnostics across emitters: JSON report (`diagnostics`), markdown (`## Diagnostics` section), and SARIF (`toolExecutionNotifications` and results).
 - Documented schema version bump in `docs/schema-changes.md`.
 - Enforcing tests: `test/compose-resolution.test.ts`, `test/diagnostics-and-confidence.test.ts`.
+
+### Phase R7d: Stored Goldens, Non-Invasive Scanning & Determinism Hardening
+
+- Removed automatic writing of `timebomb.graph.json` to scanned repository root by default; added explicit `--graph-out <path>` CLI option (Fact D8).
+- Generated stored golden files (`report.json`, `graph.json`, `report.md`, `report.sarif`) for all six primary fixtures (`cascade-basic`, `cascade-optional`, `cascade-observes`, `cascade-unresolved`, `cascade-declared`, `linkage-all`).
+- Created `scripts/update-goldens.mjs` and npm script `pnpm golden:update` for reproducible regeneration with pinned `--now`.
+- Added `.github/CODEOWNERS` rule protecting stored goldens (`fixtures/**/expected/**`).
+- Added `**/expected/**` to default ignore list so golden files never pollute repository scan results.
+- Hardened cross-path determinism and ID stability tests against `cascade-basic` and `linkage-all`, including file timestamp mutation testing.
+- Hardened `optional-endpoint-degraded-only` test (Fact T5), proving that endpoints in `cascade-optional` are strictly excluded from `hardReach`, present only in `degradedReach`, and that their failure-mode factor strictly lowers rank score.
+- Enforced per-package NetworkGuard tests across all 14 workspace packages and apps.
+- Enforcing tests: `test/goldens.test.ts`, `test/determinism.test.ts`, `test/cascade.test.ts`, `packages/core/test/walker-glob.test.ts`, and per-package `network-guard.test.ts`.

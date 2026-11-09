@@ -7,6 +7,7 @@ import { ComposeExtractor } from '../packages/extractors/src/compose.js';
 import { parseFile } from '../packages/parsers/src/parse.js';
 import { TimebombClock } from '../packages/core/src/clock.js';
 import { DEFAULT_TIMEBOMB_CONFIG } from '../packages/core/src/config.js';
+import { scoreFinding } from '../packages/scoring/src/index.js';
 import {
   createCertNodeId,
   createImageNodeId,
@@ -138,19 +139,51 @@ services:
     }
   });
 
-  it('propagation-semantics: optional edges land in degradedReach', async () => {
-    // cascade-optional wraps endpoint in try/catch
+  it('optional-endpoint-degraded-only: endpoint is strictly in degradedReach, excluded from hardReach, and failure-mode factor strictly lowers rank score', async () => {
+    // 1. Run pipeline on cascade-basic (unguarded)
+    const basicResult = await runPipeline({
+      repoPath: CASCADE_BASIC_DIR,
+      now: clockNow,
+    });
+    const basicCertFinding = basicResult.report.findings.find(
+      (f) => f.detectorId === 'TB-CERT-001',
+    )!;
+    const basicImpact = basicResult.report.impacts?.find(
+      (imp) => imp.findingId === basicCertFinding.id,
+    )!;
+    const basicNode = basicResult.graphStore.getNode(basicCertFinding.nodeId)!;
+    const basicScore = scoreFinding(
+      basicCertFinding,
+      basicImpact,
+      basicNode,
+      basicResult.graphStore,
+    );
+
+    // 2. Run pipeline on cascade-optional (guarded with try/catch)
     const optResult = await runPipeline({
       repoPath: CASCADE_OPTIONAL_DIR,
       now: clockNow,
     });
+    const optCertFinding = optResult.report.findings.find((f) => f.detectorId === 'TB-CERT-001')!;
+    const optImpact = optResult.report.impacts?.find((imp) => imp.findingId === optCertFinding.id)!;
+    const optNode = optResult.graphStore.getNode(optCertFinding.nodeId)!;
+    const optScore = scoreFinding(optCertFinding, optImpact, optNode, optResult.graphStore);
 
-    const optCertFinding = optResult.report.findings.find((f) => f.detectorId === 'TB-CERT-001');
-    expect(optCertFinding).toBeDefined();
+    // 3. Verify degraded reach semantics (LOWER-1)
+    expect(optImpact.degradedReach).toBe(1);
+    expect(optImpact.hardReach).toBe(3); // 3 nodes (cert, image, module), endpoint excluded from hardReach
+    expect(basicImpact.hardReach).toBe(4); // 4 nodes including endpoint
 
-    const optImpact = optResult.report.impacts?.find((imp) => imp.findingId === optCertFinding!.id);
-    expect(optImpact).toBeDefined();
-    expect(optImpact!.degradedReach).toBeGreaterThanOrEqual(1);
+    // Endpoint is present in optImpact.entryPoints reachable only via optional edge
+    expect(optImpact.entryPoints.length).toBe(1);
+    const optEndpointNode = optResult.graphStore.getNode(optImpact.entryPoints[0]!);
+    expect(optEndpointNode?.type).toBe('endpoint');
+
+    // 4. Verify failure-mode factor strictly lowers rank score below unguarded finding (CONF-1 / R6 / Fact T5)
+    expect(optScore.failureModeFactor).toBe(0.5);
+    expect(basicScore.failureModeFactor).toBe(1.0);
+    expect(optScore.failureModeFactor).toBeLessThan(basicScore.failureModeFactor);
+    expect(optScore.finalScore).toBeLessThan(basicScore.finalScore);
   });
 
   it('cascade-unresolved: COPY of nonexistent path creates unresolved node with heuristic confidence', async () => {

@@ -1,0 +1,62 @@
+import { describe, it, expect } from 'vitest';
+import path from 'node:path';
+import fs from 'node:fs';
+import { runPipeline } from '../packages/cli/src/pipeline.js';
+import {
+  renderJsonReport,
+  renderMarkdownReport,
+  renderSarifReport,
+} from '../packages/report/src/index.js';
+
+const PINNED_NOW = '2026-12-10T00:00:00.000Z';
+const FIXTURES = [
+  'cascade-basic',
+  'cascade-optional',
+  'cascade-observes',
+  'cascade-unresolved',
+  'cascade-declared',
+  'linkage-all',
+] as const;
+
+describe('Phase R7d Acceptance: Stored Goldens Verification', () => {
+  for (const name of FIXTURES) {
+    it(`golden-${name}: scanned output matches stored goldens byte-for-byte`, async () => {
+      const fixtureDir = path.resolve(__dirname, `../fixtures/${name}`);
+      const expectedDir = path.join(fixtureDir, 'expected');
+
+      expect(fs.existsSync(expectedDir), `expected/ folder must exist for fixture ${name}`).toBe(
+        true,
+      );
+
+      const expectedReportJson = fs.readFileSync(path.join(expectedDir, 'report.json'), 'utf-8');
+      const expectedGraphJson = fs.readFileSync(path.join(expectedDir, 'graph.json'), 'utf-8');
+      const expectedReportMd = fs.readFileSync(path.join(expectedDir, 'report.md'), 'utf-8');
+      const expectedSarif = fs.readFileSync(path.join(expectedDir, 'report.sarif'), 'utf-8');
+
+      const result = await runPipeline({
+        repoPath: fixtureDir,
+        repoRef: name,
+        now: PINNED_NOW,
+      });
+
+      const actualReportJson = renderJsonReport(result.report);
+      const actualGraphJson =
+        JSON.stringify(result.graphStore.toGraph(name, result.report.clock.now), null, 2) + '\n';
+      const actualReportMd =
+        renderMarkdownReport(result.report, { breakdowns: result.findingBreakdowns }) + '\n';
+      const actualSarif = JSON.stringify(renderSarifReport(result.report), null, 2) + '\n';
+
+      // 1. Report JSON must match byte-for-byte
+      expect(actualReportJson).toBe(expectedReportJson);
+
+      // 2. Graph JSON must match byte-for-byte
+      expect(actualGraphJson).toBe(expectedGraphJson);
+
+      // 3. Markdown Report must match byte-for-byte
+      expect(actualReportMd).toBe(expectedReportMd);
+
+      // 4. SARIF must match byte-for-byte
+      expect(actualSarif).toBe(expectedSarif);
+    });
+  }
+});

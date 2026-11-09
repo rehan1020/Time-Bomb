@@ -54,11 +54,14 @@ describe('Walker Glob Matching (Phase R2)', () => {
     expect(skippedIgnored.filter((p) => p.startsWith('.github'))).toEqual([]);
   });
 
-  it('ignore-lookalikes: distribution/, rebuild/, scripts/build-image.sh are walked; dist/, build/, node_modules/, .git/ are skipped', async () => {
+  it('ignore-lookalikes: distribution/, rebuild/, scripts/build-image.sh, not-dist/file.js, build-utils.ts, .github/workflows/ci.yml are walked; dist/, build/, node_modules/, .git/ are skipped', async () => {
     createFixtureTree(tmpDir, [
       'distribution/x.ts',
       'rebuild/x.ts',
       'scripts/build-image.sh',
+      'not-dist/file.js',
+      'build-utils.ts',
+      '.github/workflows/ci.yml',
       'dist/x.js',
       'packages/a/build/y.js',
       'node_modules/z/index.js',
@@ -75,6 +78,9 @@ describe('Walker Glob Matching (Phase R2)', () => {
     expect(walked).toContain('distribution/x.ts');
     expect(walked).toContain('rebuild/x.ts');
     expect(walked).toContain('scripts/build-image.sh');
+    expect(walked).toContain('not-dist/file.js');
+    expect(walked).toContain('build-utils.ts');
+    expect(walked).toContain('.github/workflows/ci.yml');
 
     // These MUST be ignored
     expect(walked).not.toContain('dist/x.js');

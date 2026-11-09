@@ -1,0 +1,65 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runPipeline } from '../packages/cli/dist/pipeline.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+import {
+  renderJsonReport,
+  renderMarkdownReport,
+  renderSarifReport,
+} from '../packages/report/dist/index.js';
+
+const PINNED_NOW = '2026-12-10T00:00:00.000Z';
+const FIXTURES = [
+  'cascade-basic',
+  'cascade-optional',
+  'cascade-observes',
+  'cascade-unresolved',
+  'cascade-declared',
+  'linkage-all',
+];
+
+async function updateGoldens() {
+  const rootDir = path.resolve(__dirname, '..');
+
+  for (const name of FIXTURES) {
+    const fixtureDir = path.join(rootDir, 'fixtures', name);
+    if (!fs.existsSync(fixtureDir)) {
+      console.warn(`Fixture directory ${fixtureDir} does not exist, skipping.`);
+      continue;
+    }
+
+    const expectedDir = path.join(fixtureDir, 'expected');
+    if (!fs.existsSync(expectedDir)) {
+      fs.mkdirSync(expectedDir, { recursive: true });
+    }
+
+    console.log(`Generating goldens for ${name}...`);
+    const result = await runPipeline({
+      repoPath: fixtureDir,
+      repoRef: name,
+      now: PINNED_NOW,
+    });
+
+    const reportJson = renderJsonReport(result.report);
+    const graphJson =
+      JSON.stringify(result.graphStore.toGraph(name, result.report.clock.now), null, 2) + '\n';
+    const reportMd =
+      renderMarkdownReport(result.report, { breakdowns: result.findingBreakdowns }) + '\n';
+    const reportSarif = JSON.stringify(renderSarifReport(result.report), null, 2) + '\n';
+
+    fs.writeFileSync(path.join(expectedDir, 'report.json'), reportJson, 'utf-8');
+    fs.writeFileSync(path.join(expectedDir, 'graph.json'), graphJson, 'utf-8');
+    fs.writeFileSync(path.join(expectedDir, 'report.md'), reportMd, 'utf-8');
+    fs.writeFileSync(path.join(expectedDir, 'report.sarif'), reportSarif, 'utf-8');
+  }
+
+  console.log('All goldens successfully updated.');
+}
+
+updateGoldens().catch((err) => {
+  console.error('Failed to update goldens:', err);
+  process.exit(1);
+});

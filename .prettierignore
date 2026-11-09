@@ -7,3 +7,4 @@ pnpm-lock.yaml
 fixtures/**/invalid*
 fixtures/**/malformed*
 fixtures/**/stale*
+fixtures/**/expected/**

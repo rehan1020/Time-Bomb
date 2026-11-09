@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import { runPipeline, PipelineOptions } from '../pipeline.js';
 import {
   renderMarkdownReport,
@@ -67,13 +66,14 @@ export async function runScan(options: ScanCommandOptions): Promise<{
       break;
   }
 
-  // Write graph file
-  const graphPath = options.outputGraph ?? path.join(options.repoPath, 'timebomb.graph.json');
-  fs.writeFileSync(
-    graphPath,
-    JSON.stringify(result.graphStore.toGraph(undefined, result.report.clock.now), null, 2),
-    'utf-8',
-  );
+  // Write graph file only when explicitly requested via outputGraph / --graph-out
+  if (options.outputGraph) {
+    fs.writeFileSync(
+      options.outputGraph,
+      JSON.stringify(result.graphStore.toGraph(undefined, result.report.clock.now), null, 2),
+      'utf-8',
+    );
+  }
 
   // Write or print output
   if (options.output) {

@@ -95,14 +95,19 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
       copyDirRecursive(FIXTURE_DIR, dirA);
       copyDirRecursive(FIXTURE_DIR, dirB);
 
+      const graphOutA = path.join(dirA, 'timebomb.graph.json');
+      const graphOutB = path.join(dirB, 'timebomb.graph.json');
+
       const resA = await runScan({
         repoPath: dirA,
         now: SIMULATED_NOW,
+        outputGraph: graphOutA,
       });
 
       const resB = await runScan({
         repoPath: dirB,
         now: SIMULATED_NOW,
+        outputGraph: graphOutB,
       });
 
       // 1. Report JSON must be byte-identical
@@ -121,8 +126,8 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
       expect(sarifA).toBe(sarifB);
 
       // 4. Graph files must be byte-identical
-      const graphA = fs.readFileSync(path.join(dirA, 'timebomb.graph.json'), 'utf-8');
-      const graphB = fs.readFileSync(path.join(dirB, 'timebomb.graph.json'), 'utf-8');
+      const graphA = fs.readFileSync(graphOutA, 'utf-8');
+      const graphB = fs.readFileSync(graphOutB, 'utf-8');
       expect(graphA).toBe(graphB);
     } finally {
       fs.rmSync(tempBase, { recursive: true, force: true });
@@ -136,13 +141,15 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
     try {
       copyDirRecursive(FIXTURE_DIR, checkoutDir);
 
+      const graphOut = path.join(checkoutDir, 'timebomb.graph.json');
       const result = await runScan({
         repoPath: checkoutDir,
         now: SIMULATED_NOW,
+        outputGraph: graphOut,
       });
 
       const reportJson = renderJsonReport(result.report);
-      const graphJson = fs.readFileSync(path.join(checkoutDir, 'timebomb.graph.json'), 'utf-8');
+      const graphJson = fs.readFileSync(graphOut, 'utf-8');
       const sarifJson = JSON.stringify(renderSarifReport(result.report));
       const markdown = renderMarkdownReport(result.report);
 
@@ -182,6 +189,40 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
     }
   });
 
+  it('graph-not-written-by-default: scan without --graph-out leaves directory untouched', async () => {
+    const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-r7d-default-'));
+    const checkoutDir = path.join(tempBase, 'my-repo');
+
+    try {
+      copyDirRecursive(FIXTURE_DIR, checkoutDir);
+
+      // 1. Scan without outputGraph
+      await runScan({
+        repoPath: checkoutDir,
+        now: SIMULATED_NOW,
+      });
+
+      // Assert timebomb.graph.json is NOT created by default
+      const defaultGraphFile = path.join(checkoutDir, 'timebomb.graph.json');
+      expect(fs.existsSync(defaultGraphFile)).toBe(false);
+
+      // 2. Scan with outputGraph
+      const customGraphFile = path.join(tempBase, 'custom.graph.json');
+      await runScan({
+        repoPath: checkoutDir,
+        now: SIMULATED_NOW,
+        outputGraph: customGraphFile,
+      });
+
+      expect(fs.existsSync(customGraphFile)).toBe(true);
+      const parsed = JSON.parse(fs.readFileSync(customGraphFile, 'utf-8'));
+      expect(parsed.nodes.length).toBeGreaterThan(0);
+      expect(parsed.edges.length).toBeGreaterThan(0);
+    } finally {
+      fs.rmSync(tempBase, { recursive: true, force: true });
+    }
+  });
+
   it('id-stability: node and finding IDs for the fixture are stable across directories', async () => {
     const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-r1-ids-'));
     const dir1 = path.join(tempBase, 'run-1');
@@ -191,15 +232,18 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
       copyDirRecursive(FIXTURE_DIR, dir1);
       copyDirRecursive(FIXTURE_DIR, dir2);
 
-      const res1 = await runScan({ repoPath: dir1, now: SIMULATED_NOW });
-      const res2 = await runScan({ repoPath: dir2, now: SIMULATED_NOW });
+      const graphOut1 = path.join(dir1, 'timebomb.graph.json');
+      const graphOut2 = path.join(dir2, 'timebomb.graph.json');
+
+      const res1 = await runScan({ repoPath: dir1, now: SIMULATED_NOW, outputGraph: graphOut1 });
+      const res2 = await runScan({ repoPath: dir2, now: SIMULATED_NOW, outputGraph: graphOut2 });
 
       const findingIds1 = res1.report.findings.map((f) => f.id);
       const findingIds2 = res2.report.findings.map((f) => f.id);
       expect(findingIds1).toEqual(findingIds2);
 
-      const graph1 = JSON.parse(fs.readFileSync(path.join(dir1, 'timebomb.graph.json'), 'utf-8'));
-      const graph2 = JSON.parse(fs.readFileSync(path.join(dir2, 'timebomb.graph.json'), 'utf-8'));
+      const graph1 = JSON.parse(fs.readFileSync(graphOut1, 'utf-8'));
+      const graph2 = JSON.parse(fs.readFileSync(graphOut2, 'utf-8'));
 
       const nodeIds1 = graph1.nodes.map((n: any) => n.id);
       const nodeIds2 = graph2.nodes.map((n: any) => n.id);
@@ -208,6 +252,112 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
       const edgeIds1 = graph1.edges.map((e: any) => `${e.from}->${e.to}`);
       const edgeIds2 = graph2.edges.map((e: any) => `${e.from}->${e.to}`);
       expect(edgeIds1).toEqual(edgeIds2);
+    } finally {
+      fs.rmSync(tempBase, { recursive: true, force: true });
+    }
+  });
+
+  it('determinism-cross-path-cascade: cross-path determinism holds for cascade-basic and linkage-all', async () => {
+    const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-r7d-cascade-'));
+    const cascadeFixtureDir = path.resolve(__dirname, '../fixtures/cascade-basic');
+    const linkageFixtureDir = path.resolve(__dirname, '../fixtures/linkage-all');
+    const cascadeNow = '2026-12-10T00:00:00.000Z';
+
+    try {
+      // 1. Test cascade-basic
+      const basicA = path.join(tempBase, 'basic-a');
+      const basicB = path.join(tempBase, 'basic-b');
+      copyDirRecursive(cascadeFixtureDir, basicA);
+      copyDirRecursive(cascadeFixtureDir, basicB);
+
+      const resBasicA = await runScan({
+        repoPath: basicA,
+        now: cascadeNow,
+        outputGraph: path.join(basicA, 'g.json'),
+      });
+      const resBasicB = await runScan({
+        repoPath: basicB,
+        now: cascadeNow,
+        outputGraph: path.join(basicB, 'g.json'),
+      });
+
+      expect(renderJsonReport(resBasicA.report)).toBe(renderJsonReport(resBasicB.report));
+      expect(renderMarkdownReport(resBasicA.report)).toBe(renderMarkdownReport(resBasicB.report));
+      expect(JSON.stringify(renderSarifReport(resBasicA.report), null, 2)).toBe(
+        JSON.stringify(renderSarifReport(resBasicB.report), null, 2),
+      );
+      expect(fs.readFileSync(path.join(basicA, 'g.json'), 'utf-8')).toBe(
+        fs.readFileSync(path.join(basicB, 'g.json'), 'utf-8'),
+      );
+
+      // 2. Test linkage-all
+      const linkageA = path.join(tempBase, 'linkage-a');
+      const linkageB = path.join(tempBase, 'linkage-b');
+      copyDirRecursive(linkageFixtureDir, linkageA);
+      copyDirRecursive(linkageFixtureDir, linkageB);
+
+      const resLinkageA = await runScan({
+        repoPath: linkageA,
+        now: cascadeNow,
+        outputGraph: path.join(linkageA, 'g.json'),
+      });
+      const resLinkageB = await runScan({
+        repoPath: linkageB,
+        now: cascadeNow,
+        outputGraph: path.join(linkageB, 'g.json'),
+      });
+
+      expect(renderJsonReport(resLinkageA.report)).toBe(renderJsonReport(resLinkageB.report));
+      expect(renderMarkdownReport(resLinkageA.report)).toBe(
+        renderMarkdownReport(resLinkageB.report),
+      );
+      expect(JSON.stringify(renderSarifReport(resLinkageA.report), null, 2)).toBe(
+        JSON.stringify(renderSarifReport(resLinkageB.report), null, 2),
+      );
+      expect(fs.readFileSync(path.join(linkageA, 'g.json'), 'utf-8')).toBe(
+        fs.readFileSync(path.join(linkageB, 'g.json'), 'utf-8'),
+      );
+    } finally {
+      fs.rmSync(tempBase, { recursive: true, force: true });
+    }
+  });
+
+  it('id-stability-cascade: mutating file timestamps and creation order does not alter IDs or report', async () => {
+    const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-r7d-mtimes-'));
+    const cascadeFixtureDir = path.resolve(__dirname, '../fixtures/cascade-basic');
+    const cascadeNow = '2026-12-10T00:00:00.000Z';
+    const dir1 = path.join(tempBase, 'dir-original');
+    const dir2 = path.join(tempBase, 'dir-mutated');
+
+    try {
+      copyDirRecursive(cascadeFixtureDir, dir1);
+      copyDirRecursive(cascadeFixtureDir, dir2);
+
+      // Mutate mtimes and atimes of all files in dir2
+      function mutateTimestamps(dir: string): void {
+        const entries = fs.readdirSync(dir, { withFileTypes: true });
+        for (const entry of entries) {
+          const fullPath = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            mutateTimestamps(fullPath);
+          } else {
+            // Set arbitrary past time
+            const pastTime = new Date('2020-01-01T12:00:00.000Z');
+            fs.utimesSync(fullPath, pastTime, pastTime);
+          }
+        }
+      }
+      mutateTimestamps(dir2);
+
+      const res1 = await runScan({ repoPath: dir1, now: cascadeNow });
+      const res2 = await runScan({ repoPath: dir2, now: cascadeNow });
+
+      // Byte-identical report JSON despite timestamp modifications
+      expect(renderJsonReport(res1.report)).toBe(renderJsonReport(res2.report));
+
+      const findingIds1 = res1.report.findings.map((f) => f.id);
+      const findingIds2 = res2.report.findings.map((f) => f.id);
+      expect(findingIds1).toEqual(findingIds2);
     } finally {
       fs.rmSync(tempBase, { recursive: true, force: true });
     }

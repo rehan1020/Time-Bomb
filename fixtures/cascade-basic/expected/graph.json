@@ -1,0 +1,197 @@
+{
+  "schemaVersion": "1.1.0",
+  "nodes": [
+    {
+      "id": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "type": "cert",
+      "label": "certs/server.crt",
+      "location": {
+        "file": "certs/server.crt",
+        "startLine": 1,
+        "endLine": 20
+      },
+      "env": "prod",
+      "meta": {
+        "copiedTo": "/etc/ssl/certs/server.crt"
+      }
+    },
+    {
+      "id": "node_19a54277f69e91796ba49445a021da4620947f6553c8658da5bfbb1b80fd6648",
+      "type": "dependency",
+      "label": "express",
+      "location": {
+        "file": "src/server.js",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_5e61cca7d24f367249e9d7711fc35f80aae5df0403d3160aaba734627e522638",
+      "type": "module",
+      "label": "docker-compose.yml",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 1,
+        "endLine": 7
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_8f70d28e167728809552192c1b9c760fa80807157e8947e475c14589b414c9a7",
+      "type": "endpoint",
+      "label": "GET /api/v1/users",
+      "location": {
+        "file": "src/server.js",
+        "startLine": 4,
+        "endLine": 4
+      },
+      "env": "prod",
+      "meta": {
+        "method": "GET",
+        "route": "/api/v1/users"
+      }
+    },
+    {
+      "id": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+      "type": "service",
+      "label": "web",
+      "location": {
+        "file": "docker-compose.yml",
+        "startLine": 3,
+        "endLine": 3
+      },
+      "env": "prod",
+      "meta": {
+        "serviceName": "web"
+      }
+    },
+    {
+      "id": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
+      "type": "module",
+      "label": "src/server.js",
+      "location": {
+        "file": "src/server.js",
+        "startLine": 1,
+        "endLine": 9
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "type": "module",
+      "label": "package.json",
+      "location": {
+        "file": "package.json",
+        "startLine": 1,
+        "endLine": 8
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_dfba020d7a19d28968387c5dee4ecb465205a712cb2748c19d96114fab28867b",
+      "type": "module",
+      "label": "certs/server.crt",
+      "location": {
+        "file": "certs/server.crt",
+        "startLine": 1,
+        "endLine": 20
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_f32573b7a22df15fdcb0d4361c2e7ca7b104cbbb898d2e2ba661cfce246bcb60",
+      "type": "module",
+      "label": "Dockerfile",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 7
+      },
+      "env": "prod"
+    },
+    {
+      "id": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "type": "image",
+      "label": "node:20-alpine",
+      "location": {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "env": "prod",
+      "meta": {
+        "rawInstruction": "FROM node:20-alpine"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "node_8f70d28e167728809552192c1b9c760fa80807157e8947e475c14589b414c9a7",
+      "to": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "src/server.js",
+        "line": 4,
+        "snippetRef": "app.get('/api/v1/users'",
+        "description": "HTTP endpoint GET /api/v1/users handled by src/server.js"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+      "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "kind": "requires",
+      "confidence": "static-exact",
+      "evidence": {
+        "file": "docker-compose.yml",
+        "line": 4,
+        "snippetRef": "build: .",
+        "description": "Compose service web builds image from Dockerfile"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
+      "to": "node_19a54277f69e91796ba49445a021da4620947f6553c8658da5bfbb1b80fd6648",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "src/server.js",
+        "line": 1,
+        "snippetRef": "require('express')",
+        "description": "Module imports external dependency express"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
+      "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "Dockerfile",
+        "line": 5,
+        "snippetRef": "COPY src/ ./src/",
+        "description": "Module src/server.js is copied into container image node:20-alpine"
+      },
+      "fallback": "none"
+    },
+    {
+      "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "kind": "requires",
+      "confidence": "static-heuristic",
+      "evidence": {
+        "file": "Dockerfile",
+        "line": 3,
+        "snippetRef": "COPY certs/server.crt /etc/ssl/certs/server.crt",
+        "description": "Dockerfile copies certificate asset certs/server.crt into image"
+      },
+      "fallback": "none"
+    }
+  ],
+  "metadata": "cascade-basic",
+  "createdAt": "2026-12-10T00:00:00.000Z"
+}
