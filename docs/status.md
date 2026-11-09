@@ -32,7 +32,7 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | Phase     | Description                                     | Status    | Scope                                                                          |
 | --------- | ----------------------------------------------- | --------- | ------------------------------------------------------------------------------ |
 | **R1**    | Identity and Determinism (DET-1, NET-1, EVID-1) | Completed | `schema`, `core`, `detectors`, `extractors`, `graph`, `cli`, `report`, `tests` |
-| **R2**    | Walker (`packages/core`)                        | Pending   | `packages/core`                                                                |
+| **R2**    | Walker (`packages/core`)                        | Completed | `packages/core`                                                                |
 | **R3**    | Graph Linkage (Cascade)                         | Pending   | `schema`, `detectors`, `extractors`, `graph`, `cli`, fixtures, tests           |
 | **R4**    | Honest Confidence & Parsing                     | Pending   | `parsers`, `detectors`, `extractors`, `docs`                                   |
 | **R5**    | Gates & CI                                      | Pending   | Root config, per-package vitest configs, `.github/workflows`, tests            |

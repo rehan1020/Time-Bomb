@@ -39,17 +39,87 @@ export function isBinaryBuffer(buffer: Buffer): boolean {
 }
 
 /**
- * Checks if a relative path matches simple ignore patterns.
+ * Converts a glob pattern to a RegExp for path-segment-aware matching.
+ *
+ * Supported glob features:
+ * - Double-star matches zero or more path segments (including separators)
+ * - Single star matches any characters within a single path segment (no slash)
+ * - `?` matches exactly one non-separator character
+ * - Literal characters are escaped for safe regex use
+ *
+ * The pattern is always anchored (full path match).
+ */
+function globToRegex(pattern: string): RegExp {
+  const normalized = pattern.replace(/\\/g, '/');
+
+  let regexStr = '';
+  let i = 0;
+
+  while (i < normalized.length) {
+    const ch = normalized[i]!;
+
+    if (ch === '*') {
+      if (normalized[i + 1] === '*') {
+        // Double-star: match zero or more path segments
+        if (normalized[i + 2] === '/') {
+          // Double-star-slash: zero or more segments then separator
+          regexStr += '(?:.+/)?';
+          i += 3;
+        } else if (i + 2 === normalized.length) {
+          // Double-star at end: match everything remaining
+          regexStr += '.*';
+          i += 2;
+        } else {
+          // Double-star followed by something other than slash or end
+          regexStr += '[^/]*';
+          i += 2;
+        }
+      } else {
+        // Single star: match within one segment (no slash)
+        regexStr += '[^/]*';
+        i += 1;
+      }
+    } else if (ch === '?') {
+      regexStr += '[^/]';
+      i += 1;
+    } else if ('.+^${}()|[]\\'.includes(ch)) {
+      // Escape regex special characters
+      regexStr += '\\' + ch;
+      i += 1;
+    } else {
+      regexStr += ch;
+      i += 1;
+    }
+  }
+
+  return new RegExp('^' + regexStr + '$');
+}
+
+// Cache compiled regexes to avoid re-compilation on every file
+const regexCache = new Map<string, RegExp>();
+
+function getGlobRegex(pattern: string): RegExp {
+  let re = regexCache.get(pattern);
+  if (!re) {
+    re = globToRegex(pattern);
+    regexCache.set(pattern, re);
+  }
+  return re;
+}
+
+/**
+ * Checks if a relative path matches any of the ignore patterns.
+ *
+ * Patterns follow gitignore-like glob semantics:
+ * - Double-star-slash-dir-slash-double-star matches dir as exact segment at any depth
+ * - Double-star-slash-star-dot-ext matches files ending in .ext at any depth
+ * - dir/sub matches that exact relative path
  */
 function isIgnored(relPath: string, ignorePatterns: string[]): boolean {
   const normalized = relPath.replace(/\\/g, '/');
   for (const pattern of ignorePatterns) {
-    // Basic glob matcher for **/<name>/** or *.<ext>
-    const cleanPattern = pattern.replace(/^\*\*\//, '').replace(/\/\*\*$/, '');
-    if (normalized.includes(cleanPattern)) {
-      return true;
-    }
-    if (pattern.startsWith('*.') && normalized.endsWith(pattern.slice(1))) {
+    const re = getGlobRegex(pattern);
+    if (re.test(normalized)) {
       return true;
     }
   }
