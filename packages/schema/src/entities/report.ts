@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { SUPPORTED_SCHEMA_VERSIONS, SupportedSchemaVersion } from '../version.js';
 import { FindingSchema, Finding } from './finding.js';
 import { ImpactSchema, Impact } from './impact.js';
+import { DiagnosticSchema, Diagnostic } from './diagnostic.js';
 
 export interface ClockInfo {
   now: string;
@@ -50,6 +51,7 @@ export interface Report {
   graphStats: GraphStats;
   chokepoints: Chokepoint[];
   impacts?: Impact[];
+  diagnostics?: Diagnostic[];
 }
 
 export const ReportSchema: z.ZodType<Report> = z.object({
@@ -65,4 +67,5 @@ export const ReportSchema: z.ZodType<Report> = z.object({
   graphStats: GraphStatsSchema,
   chokepoints: z.array(ChokepointSchema),
   impacts: z.array(ImpactSchema).optional(),
+  diagnostics: z.array(DiagnosticSchema).optional(),
 });

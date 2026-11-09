@@ -1,5 +1,12 @@
 import path from 'node:path';
-import { Node, Edge, createImageNodeId, createCertNodeId, createKeyNodeId } from '@timebomb/schema';
+import {
+  Node,
+  Edge,
+  Diagnostic,
+  createImageNodeId,
+  createCertNodeId,
+  createKeyNodeId,
+} from '@timebomb/schema';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 export class DockerExtractor implements Extractor {
@@ -8,6 +15,7 @@ export class DockerExtractor implements Extractor {
   public extract(context: ExtractorContext): ExtractionResult {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
+    const diagnostics: Diagnostic[] = [];
 
     for (const file of context.files) {
       if (file.language !== 'dockerfile') continue;
@@ -105,6 +113,14 @@ export class DockerExtractor implements Extractor {
                   meta: { copiedTo: match[2], unresolved: true },
                 });
 
+                diagnostics.push({
+                  code: 'EXTRACTOR_UNRESOLVED_ASSET',
+                  message: `Dockerfile references unresolved certificate asset ${srcPath}`,
+                  file: file.path,
+                  line: lineNum,
+                  severity: 'warning',
+                });
+
                 edges.push({
                   from: currentImageId,
                   to: unresolvedNodeId,
@@ -125,6 +141,6 @@ export class DockerExtractor implements Extractor {
       }
     }
 
-    return { nodes, edges };
+    return { nodes, edges, diagnostics };
   }
 }

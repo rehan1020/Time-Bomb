@@ -2,6 +2,7 @@ import path from 'node:path';
 import {
   Node,
   Edge,
+  Diagnostic,
   createServiceNodeId,
   createImageNodeId,
   createCertNodeId,
@@ -32,6 +33,7 @@ export class ComposeExtractor implements Extractor {
   public extract(context: ExtractorContext): ExtractionResult {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
+    const diagnostics: Diagnostic[] = [];
 
     for (const file of context.files) {
       if (
@@ -149,12 +151,10 @@ export class ComposeExtractor implements Extractor {
                 contextDir === '.' ? dockerfileName : path.posix.join(contextDir, dockerfileName),
               );
 
-              // Find matching Dockerfile in context
+              // Find matching Dockerfile strictly within context
               const matchedDockerfile = context.files.find(
                 (f) =>
-                  f.path === dockerfilePath ||
-                  f.path === dockerfileName ||
-                  f.language === 'dockerfile',
+                  f.path === dockerfilePath || (contextDir === '.' && f.path === dockerfileName),
               );
 
               if (matchedDockerfile) {
@@ -178,35 +178,157 @@ export class ComposeExtractor implements Extractor {
                   },
                   fallback: 'none',
                 });
-              }
 
-              // Connect modules inside build context to this service
-              for (const codeFile of context.files) {
-                if (
-                  codeFile.language === 'javascript' ||
-                  codeFile.language === 'typescript' ||
-                  codeFile.language === 'python'
-                ) {
-                  const inContext =
-                    contextDir === '.' ||
-                    contextDir === '' ||
-                    codeFile.path.startsWith(contextDir + '/');
+                // Parse COPY/ADD instructions from Dockerfile
+                interface CopyRule {
+                  sources: string[];
+                  destination: string;
+                  line: number;
+                  raw: string;
+                }
+                const copyRules: CopyRule[] = [];
+                const dockerLines = matchedDockerfile.content.split('\n');
+                for (let idx = 0; idx < dockerLines.length; idx++) {
+                  const dLine = dockerLines[idx]!.trim();
+                  const dLineNum = idx + 1;
+                  const copyMatch = dLine.match(
+                    /^(?:COPY|ADD)\s+(?:--[a-z0-9_-]+=[^\s]+\s+)*(.*)$/i,
+                  );
+                  if (copyMatch && copyMatch[1]) {
+                    const rest = copyMatch[1].trim();
+                    if (rest.startsWith('[') && rest.endsWith(']')) {
+                      try {
+                        const parts = JSON.parse(rest) as string[];
+                        if (parts.length >= 2) {
+                          copyRules.push({
+                            sources: parts.slice(0, -1),
+                            destination: parts[parts.length - 1]!,
+                            line: dLineNum,
+                            raw: dLine,
+                          });
+                        }
+                      } catch {
+                        // ignore malformed JSON COPY syntax
+                      }
+                    } else {
+                      const parts = rest.split(/\s+/);
+                      if (parts.length >= 2) {
+                        copyRules.push({
+                          sources: parts.slice(0, -1),
+                          destination: parts[parts.length - 1]!,
+                          line: dLineNum,
+                          raw: dLine,
+                        });
+                      }
+                    }
+                  }
+                }
 
-                  if (inContext) {
-                    const modNodeId = createModuleNodeId(codeFile.path);
-                    edges.push({
-                      from: modNodeId,
-                      to: svcNodeId,
-                      kind: 'requires',
-                      confidence: 'static-exact',
-                      evidence: {
-                        file: codeFile.path,
-                        line: 1,
-                        snippetRef: `service: ${svcName}`,
-                        description: `Module ${codeFile.path} is built and hosted in compose service ${svcName}`,
-                      },
-                      fallback: 'none',
+                // Check for .dockerignore
+                const dockerignorePath =
+                  contextDir === '.'
+                    ? '.dockerignore'
+                    : path.posix.join(contextDir, '.dockerignore');
+                const dockerignoreFile = context.files.find((f) => f.path === dockerignorePath);
+                const ignorePatterns = dockerignoreFile
+                  ? dockerignoreFile.content
+                      .split('\n')
+                      .map((l) => l.trim())
+                      .filter((l) => l && !l.startsWith('#'))
+                  : [];
+
+                // Connect only modules inside copied paths to dockerImgNodeId (module -> image requires)
+                for (const codeFile of context.files) {
+                  if (
+                    codeFile.language === 'javascript' ||
+                    codeFile.language === 'typescript' ||
+                    codeFile.language === 'python'
+                  ) {
+                    const inContext =
+                      contextDir === '.' ||
+                      contextDir === '' ||
+                      codeFile.path.startsWith(contextDir + '/');
+
+                    if (!inContext) continue;
+
+                    const relToContext =
+                      contextDir === '.' || contextDir === ''
+                        ? codeFile.path
+                        : codeFile.path.slice(contextDir.length + 1);
+
+                    const isIgnored = ignorePatterns.some((pattern) => {
+                      const cleanPat = pattern.replace(/^\.\//, '').replace(/\/$/, '');
+                      return (
+                        relToContext === cleanPat ||
+                        relToContext.startsWith(cleanPat + '/') ||
+                        relToContext.endsWith(cleanPat)
+                      );
                     });
+                    if (isIgnored) continue;
+
+                    let matchedRule: CopyRule | undefined;
+                    for (const rule of copyRules) {
+                      for (const src of rule.sources) {
+                        const cleanSrc = src.replace(/^\.\//, '').replace(/\/$/, '');
+                        if (cleanSrc === '' || cleanSrc === '.') {
+                          matchedRule = rule;
+                          break;
+                        }
+                        if (relToContext === cleanSrc || relToContext.startsWith(cleanSrc + '/')) {
+                          matchedRule = rule;
+                          break;
+                        }
+                      }
+                      if (matchedRule) break;
+                    }
+
+                    if (matchedRule) {
+                      const modNodeId = createModuleNodeId(codeFile.path);
+                      edges.push({
+                        from: modNodeId,
+                        to: dockerImgNodeId,
+                        kind: 'requires',
+                        confidence: 'static-heuristic',
+                        evidence: {
+                          file: matchedDockerfile.path,
+                          line: matchedRule.line,
+                          snippetRef: matchedRule.raw,
+                          description: `Module ${codeFile.path} is copied into container image ${imageName}`,
+                        },
+                        fallback: 'none',
+                      });
+                    }
+                  }
+                }
+              } else {
+                // No Dockerfile resolved; fall back to context-wide edges with static-heuristic
+                for (const codeFile of context.files) {
+                  if (
+                    codeFile.language === 'javascript' ||
+                    codeFile.language === 'typescript' ||
+                    codeFile.language === 'python'
+                  ) {
+                    const inContext =
+                      contextDir === '.' ||
+                      contextDir === '' ||
+                      codeFile.path.startsWith(contextDir + '/');
+
+                    if (inContext) {
+                      const modNodeId = createModuleNodeId(codeFile.path);
+                      edges.push({
+                        from: modNodeId,
+                        to: svcNodeId,
+                        kind: 'requires',
+                        confidence: 'static-heuristic',
+                        evidence: {
+                          file: file.path,
+                          line: propLine,
+                          snippetRef: `build: ${buildContext}`,
+                          description: 'no Dockerfile resolved; assumed full build context',
+                        },
+                        fallback: 'none',
+                      });
+                    }
                   }
                 }
               }
@@ -244,7 +366,7 @@ export class ComposeExtractor implements Extractor {
                     from: svcNodeId,
                     to: certNodeId,
                     kind: 'requires',
-                    confidence: matchedFile ? 'static-exact' : 'static-heuristic',
+                    confidence: 'static-heuristic',
                     evidence: {
                       file: file.path,
                       line: volLine,
@@ -333,11 +455,16 @@ export class ComposeExtractor implements Extractor {
             }
           }
         }
-      } catch {
-        // Skip malformed compose softly
+      } catch (err) {
+        diagnostics.push({
+          code: 'EXTRACTOR_SKIPPED_FILE',
+          message: `Compose extractor failed to parse ${file.path}: ${err instanceof Error ? err.message : String(err)}`,
+          file: file.path,
+          severity: 'warning',
+        });
       }
     }
 
-    return { nodes, edges };
+    return { nodes, edges, diagnostics };
   }
 }

@@ -19,6 +19,17 @@ export interface SarifResult {
   }>;
 }
 
+export interface SarifNotification {
+  message: { text: string };
+  level: 'error' | 'warning' | 'note';
+  descriptor?: { id: string };
+}
+
+export interface SarifInvocation {
+  executionSuccessful: boolean;
+  toolExecutionNotifications?: SarifNotification[];
+}
+
 export interface SarifLog {
   $schema: string;
   version: string;
@@ -36,6 +47,7 @@ export interface SarifLog {
         }>;
       };
     };
+    invocations?: SarifInvocation[];
     results: SarifResult[];
   }>;
 }
@@ -99,6 +111,38 @@ export function renderSarifReport(report: Report): SarifLog {
     });
   }
 
+  // Include diagnostics in SARIF results & notifications
+  if (report.diagnostics) {
+    for (const d of report.diagnostics) {
+      if (!ruleMap.has(d.code)) {
+        ruleMap.set(d.code, {
+          id: d.code,
+          name: d.code,
+          shortDescription: { text: `Timebomb diagnostic ${d.code}` },
+        });
+      }
+
+      sarifResults.push({
+        ruleId: d.code,
+        level: d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'note',
+        message: { text: d.message },
+        locations: d.file
+          ? [
+              {
+                physicalLocation: {
+                  artifactLocation: { uri: d.file.replace(/\\/g, '/').replace(/^\.\//, '') },
+                  region: {
+                    startLine: d.line ?? 1,
+                    endLine: d.line ?? 1,
+                  },
+                },
+              },
+            ]
+          : [],
+      });
+    }
+  }
+
   return {
     $schema:
       'https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json',
@@ -108,11 +152,22 @@ export function renderSarifReport(report: Report): SarifLog {
         tool: {
           driver: {
             name: 'Timebomb',
-            version: '1.0.0',
+            version: '1.1.0',
             informationUri: 'https://github.com/timebomb-dev/timebomb',
             rules: Array.from(ruleMap.values()).sort((a, b) => a.id.localeCompare(b.id)),
           },
         },
+        invocations: [
+          {
+            executionSuccessful: true,
+            toolExecutionNotifications: (report.diagnostics ?? []).map((d) => ({
+              message: { text: d.message },
+              level:
+                d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'note',
+              descriptor: { id: d.code },
+            })),
+          },
+        ],
         results: sarifResults,
       },
     ],

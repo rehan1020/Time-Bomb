@@ -222,5 +222,19 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
     lines.push('');
   }
 
+  // Diagnostics Section
+  if (report.diagnostics && report.diagnostics.length > 0) {
+    lines.push('## Diagnostics');
+    lines.push('');
+    lines.push('| Severity | Code | Location | Message |');
+    lines.push('|---|---|---|---|');
+    for (const d of report.diagnostics) {
+      const loc = d.file ? (d.line ? `${d.file}:${d.line}` : d.file) : 'global';
+      const sev = (d.severity ?? 'warning').toUpperCase();
+      lines.push(`| **${sev}** | \`${d.code}\` | \`${loc}\` | ${d.message} |`);
+    }
+    lines.push('');
+  }
+
   return lines.join('\n');
 }

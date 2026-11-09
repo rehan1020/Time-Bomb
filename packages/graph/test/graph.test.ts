@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Node, Edge, createNodeId } from '@timebomb/schema';
+import { CURRENT_SCHEMA_VERSION } from '@timebomb/schema';
 import { GraphStore, calculateImpact, findPaths } from '../src/index.js';
 
 describe('Graph Store & Impact Propagation (WP8 Acceptance Criteria)', () => {
@@ -128,7 +129,7 @@ describe('Graph Store & Impact Propagation (WP8 Acceptance Criteria)', () => {
     store.addEdge(makeEdge('test_node', 'test_node', 'requires'));
 
     const graph = store.toGraph({ repo: 'sample' });
-    expect(graph.schemaVersion).toBe('1.0.0');
+    expect(graph.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(graph.nodes.length).toBe(1);
 
     const reloaded = new GraphStore(graph);

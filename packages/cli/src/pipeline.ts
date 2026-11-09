@@ -142,6 +142,9 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   // Stage 5: Link
   const graphStore = new GraphStore();
   const diagnostics: Diagnostic[] = [];
+  if (extraction.diagnostics) {
+    diagnostics.push(...extraction.diagnostics);
+  }
 
   for (const node of extraction.nodes) {
     graphStore.addNode(node);
@@ -220,6 +223,13 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     if (!graphStore.getNode(finding.nodeId)) {
       unresolvedFindingsCount++;
       const ev = finding.evidence[0];
+      diagnostics.push({
+        code: 'PIPELINE_UNRESOLVED_FINDING',
+        message: `Finding ${finding.id} (${finding.detectorId}) references node ${finding.nodeId} which was not modeled by an extractor`,
+        file: ev?.file,
+        line: ev?.startLine,
+        severity: 'warning',
+      });
       const virtualNode: Node = {
         id: finding.nodeId,
         type: inferNodeType(finding.detectorId),
@@ -322,6 +332,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     },
     chokepoints,
     impacts,
+    diagnostics: diagnostics.length > 0 ? diagnostics : undefined,
   };
 
   return {

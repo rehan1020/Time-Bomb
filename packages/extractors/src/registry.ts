@@ -1,4 +1,4 @@
-import { Node, Edge } from '@timebomb/schema';
+import { Node, Edge, Diagnostic } from '@timebomb/schema';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 import { DockerExtractor } from './docker.js';
 import { ComposeExtractor } from './compose.js';
@@ -29,6 +29,7 @@ export function runAllExtractors(
 ): ExtractionResult {
   const nodeMap = new Map<string, Node>();
   let allEdges: Edge[] = [];
+  const diagnostics: Diagnostic[] = [];
 
   for (const extractor of extractors) {
     try {
@@ -39,8 +40,16 @@ export function runAllExtractors(
         }
       }
       allEdges.push(...res.edges);
+      if (res.diagnostics) {
+        diagnostics.push(...res.diagnostics);
+      }
     } catch (err) {
       console.warn(`[Extractor ${extractor.name}] Error:`, err);
+      diagnostics.push({
+        code: 'EXTRACTOR_ERROR',
+        message: `Extractor ${extractor.name} failed: ${err instanceof Error ? err.message : String(err)}`,
+        severity: 'warning',
+      });
     }
   }
 
@@ -65,5 +74,5 @@ export function runAllExtractors(
     `${a.from}->${a.to}`.localeCompare(`${b.from}->${b.to}`),
   );
 
-  return { nodes: sortedNodes, edges: sortedEdges };
+  return { nodes: sortedNodes, edges: sortedEdges, diagnostics };
 }

@@ -75,3 +75,13 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Created `fixtures/cascade-declared` and updated `fixtures/cascade-observes` with valid selectors.
 - Removed legacy unexercised `declared-edges-merged` and vacuous observes test.
 - Enforcing tests: `test/declared-edges.test.ts` (`declared-edge-pipeline`, `observes-never-propagates`, `declared-bad-selector`).
+
+### Phase R7c: Honest Confidence, Dockerfile COPY Resolution & Diagnostics
+
+- Replaced naive build context path prefix matching in `compose.ts` with Dockerfile COPY/ADD parsing, `.dockerignore` filtering, and `module -> image` requires edges (`static-heuristic`).
+- Added context-wide fallback (`static-heuristic` with `"no Dockerfile resolved; assumed full build context"`) when no Dockerfile is found.
+- Tagged compose volumes mounts as `static-heuristic`.
+- Added additive `diagnostics?: Diagnostic[]` to `Report` (version 1.0.0 -> 1.1.0) with backward compatibility.
+- Surfaced diagnostics across emitters: JSON report (`diagnostics`), markdown (`## Diagnostics` section), and SARIF (`toolExecutionNotifications` and results).
+- Documented schema version bump in `docs/schema-changes.md`.
+- Enforcing tests: `test/compose-resolution.test.ts`, `test/diagnostics-and-confidence.test.ts`.

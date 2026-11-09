@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
+import { CURRENT_SCHEMA_VERSION } from '@timebomb/schema';
 import {
   runPipeline,
   runScan,
@@ -52,7 +53,7 @@ describe('@timebomb/cli full pipeline & commands', () => {
       format: 'json',
     });
     const parsed = JSON.parse(jsonResult.output);
-    expect(parsed.schemaVersion).toBe('1.0.0');
+    expect(parsed.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(parsed.findings).toBeInstanceOf(Array);
 
     // SARIF

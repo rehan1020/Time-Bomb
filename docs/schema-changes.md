@@ -2,6 +2,13 @@
 
 This file tracks all changes to the Timebomb domain schema (`packages/schema`).
 
+## Version 1.1.0 (Hardening Phase R7c)
+
+- **Additive Changes**:
+  - `Diagnostic`: Added entity schema with `code`, `message`, optional `file`, `line`, and `severity` (`'error' | 'warning' | 'info'`).
+  - `Report`: Added optional `diagnostics?: Diagnostic[]` field.
+  - Backward compatibility: Version 1.1.0 validator accepts both `1.0.0` and `1.1.0` reports (`SUPPORTED_SCHEMA_VERSIONS = ['1.0.0', '1.1.0']`). Stored 1.0.0 reports remain valid without migration.
+
 ## Version 1.0.0 (Initial Release)
 
 - Defined core entities:
