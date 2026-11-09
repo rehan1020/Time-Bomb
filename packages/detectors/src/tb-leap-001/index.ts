@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class LeapYearDetector implements Detector {
@@ -28,7 +28,7 @@ export class LeapYearDetector implements Detector {
 
         if (match) {
           const lineNum = i + 1;
-          const nodeId = createNodeId('function', file.path, lineNum, 'leap-sensitivity');
+          const nodeId = createModuleNodeId(file.path);
           const findingId = createFindingId(this.id, nodeId, file.path, lineNum);
 
           findings.push({

@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class Y2038Detector implements Detector {
@@ -27,7 +27,7 @@ export class Y2038Detector implements Detector {
         if (match) {
           const lineNum = i + 1;
           const matchedToken = match[0];
-          const nodeId = createNodeId('external', file.path, lineNum, `y2038:${matchedToken}`);
+          const nodeId = createModuleNodeId(file.path);
           const findingId = createFindingId(this.id, nodeId, file.path, lineNum, this.detonatesAt);
 
           findings.push({

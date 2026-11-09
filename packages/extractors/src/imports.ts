@@ -26,6 +26,42 @@ export class ImportsExtractor implements Extractor {
         location: { file: file.path, startLine: 1, endLine: file.content.split('\n').length },
         env: file.path.includes('test') ? 'test' : 'prod',
       });
+
+      // Extract package.json runtime and dependencies
+      if (file.path.endsWith('package.json')) {
+        try {
+          const pkg = JSON.parse(file.content) as {
+            engines?: { node?: string };
+            dependencies?: Record<string, string>;
+            devDependencies?: Record<string, string>;
+          };
+          if (pkg.engines?.node) {
+            const depNodeId = createDependencyNodeId('node', file.path);
+            nodes.push({
+              id: depNodeId,
+              type: 'dependency',
+              label: `node (${pkg.engines.node})`,
+              location: { file: file.path, startLine: 1, endLine: 1 },
+              env: 'prod',
+            });
+            edges.push({
+              from: modNodeId,
+              to: depNodeId,
+              kind: 'requires',
+              confidence: 'static-exact',
+              evidence: {
+                file: file.path,
+                line: 1,
+                snippetRef: `"node": "${pkg.engines.node}"`,
+                description: `Package requires Node.js runtime ${pkg.engines.node}`,
+              },
+              fallback: 'none',
+            });
+          }
+        } catch {
+          // Ignore JSON parse errors softly
+        }
+      }
     }
 
     const tsJsImportRegex =

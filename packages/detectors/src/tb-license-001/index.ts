@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class LicenseExpiryDetector implements Detector {
@@ -33,7 +33,7 @@ export class LicenseExpiryDetector implements Detector {
           const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
           const isExpired = daysRemaining <= 0;
 
-          const nodeId = createNodeId('external', file.path, lineNum, `license:${rawDate}`);
+          const nodeId = createModuleNodeId(file.path);
           const findingId = createFindingId(this.id, nodeId, file.path, lineNum, targetIso);
 
           findings.push({

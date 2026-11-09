@@ -1,4 +1,11 @@
-import { Node, Edge, createNodeId } from '@timebomb/schema';
+import {
+  Node,
+  Edge,
+  createWorkflowNodeId,
+  createJobNodeId,
+  createActionNodeId,
+  createCronNodeId,
+} from '@timebomb/schema';
 import { parse as parseYaml } from 'yaml';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
@@ -10,6 +17,10 @@ interface WorkflowJob {
 
 interface WorkflowDoc {
   name?: string;
+  on?: {
+    schedule?: Array<{ cron?: string }>;
+    [key: string]: unknown;
+  };
   jobs?: Record<string, WorkflowJob>;
 }
 
@@ -34,7 +45,7 @@ export class CiExtractor implements Extractor {
             .pop()
             ?.replace(/\.ya?ml$/, '') ??
           'workflow';
-        const wfNodeId = createNodeId('workflow', file.path, 1, wfName);
+        const wfNodeId = createWorkflowNodeId(file.path, wfName);
 
         nodes.push({
           id: wfNodeId,
@@ -44,10 +55,40 @@ export class CiExtractor implements Extractor {
           env: 'test',
         });
 
+        // Cron schedules in workflow triggers
+        if (doc.on?.schedule && Array.isArray(doc.on.schedule)) {
+          for (const s of doc.on.schedule) {
+            if (s?.cron) {
+              const cronNodeId = createCronNodeId(file.path, s.cron);
+              nodes.push({
+                id: cronNodeId,
+                type: 'cron',
+                label: s.cron,
+                location: { file: file.path, startLine: 1, endLine: 1 },
+                env: 'test',
+              });
+
+              edges.push({
+                from: wfNodeId,
+                to: cronNodeId,
+                kind: 'requires',
+                confidence: 'static-exact',
+                evidence: {
+                  file: file.path,
+                  line: 1,
+                  snippetRef: `cron: ${s.cron}`,
+                  description: `Workflow ${wfName} is scheduled via cron "${s.cron}"`,
+                },
+                fallback: 'none',
+              });
+            }
+          }
+        }
+
         const jobNodeMap = new Map<string, string>();
 
         for (const [jobId, jobConfig] of Object.entries(doc.jobs)) {
-          const jobNodeId = createNodeId('job', file.path, 1, `${wfName}:${jobId}`);
+          const jobNodeId = createJobNodeId(file.path, `${wfName}:${jobId}`);
           jobNodeMap.set(jobId, jobNodeId);
 
           nodes.push({
@@ -77,10 +118,10 @@ export class CiExtractor implements Extractor {
           if (jobConfig.steps) {
             for (const step of jobConfig.steps) {
               if (step.uses) {
-                const actionNodeId = createNodeId('external', file.path, 1, step.uses);
+                const actionNodeId = createActionNodeId(step.uses, file.path);
                 nodes.push({
                   id: actionNodeId,
-                  type: 'external',
+                  type: 'workflow',
                   label: step.uses,
                   location: { file: file.path, startLine: 1, endLine: 1 },
                   env: 'test',

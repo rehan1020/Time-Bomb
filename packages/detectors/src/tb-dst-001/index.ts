@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class DstSensitivityDetector implements Detector {
@@ -29,7 +29,7 @@ export class DstSensitivityDetector implements Detector {
 
         if (match) {
           const lineNum = i + 1;
-          const nodeId = createNodeId('function', file.path, lineNum, 'dst-arithmetic');
+          const nodeId = createModuleNodeId(file.path);
           const findingId = createFindingId(this.id, nodeId, file.path, lineNum);
 
           findings.push({

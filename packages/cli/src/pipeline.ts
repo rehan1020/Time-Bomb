@@ -102,7 +102,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       };
       graphStore.addNode(virtualNode);
 
-      // Connect to module node if exists for file
+      // Connect to module node if exists for file with honest static-heuristic confidence
       if (ev?.file) {
         const fileNodeId = createModuleNodeId(ev.file);
         if (graphStore.getNode(fileNodeId)) {
@@ -110,11 +110,12 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
             from: fileNodeId,
             to: virtualNode.id,
             kind: 'requires',
-            confidence: 'static-exact',
+            confidence: 'static-heuristic',
             evidence: {
               file: ev.file,
               line: ev.startLine,
               endLine: ev.endLine,
+              description: 'finding attached to enclosing module; node not modeled by an extractor',
             },
             fallback: 'none',
           });

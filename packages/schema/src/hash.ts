@@ -131,3 +131,46 @@ export function createDependencyNodeId(
   const normFile = normalizePath(declaringFile);
   return createNodeId('dependency', normFile, 1, pkgName.trim());
 }
+
+export function createActionNodeId(actionRef: string, declaringFile: string): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId('workflow', normFile, 1, actionRef.trim());
+}
+
+export function createCronNodeId(declaringFile: string, cronExpr: string): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId('cron', normFile, 1, cronExpr.trim());
+}
+
+export function createExternalNodeId(externalRef: string, declaringFile: string): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId('external', normFile, 1, externalRef.trim());
+}
+
+export function createK8sManifestNodeId(
+  nodeType: string,
+  declaringFile: string,
+  startLine: number,
+  name: string,
+): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId(nodeType, normFile, startLine, name.trim());
+}
+
+export function createSecretNodeId(
+  secretName: string,
+  declaringFile: string,
+  line: number = 1,
+): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId('key', normFile, line, secretName.trim());
+}
+
+export function createConfigMapNodeId(
+  cmName: string,
+  declaringFile: string,
+  line: number = 1,
+): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId('key', normFile, line, cmName.trim());
+}

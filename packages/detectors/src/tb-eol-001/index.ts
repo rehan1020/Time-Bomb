@@ -1,4 +1,9 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import {
+  Finding,
+  createFindingId,
+  createImageNodeId,
+  createDependencyNodeId,
+} from '@timebomb/schema';
 import { lookupRuntimeEol } from '@timebomb/eol-data';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -31,7 +36,7 @@ export class EolDetector implements Detector {
                 (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))
               ) {
                 const lineNum = i + 1;
-                const nodeId = createNodeId('image', file.path, lineNum, `${image}:${tag}`);
+                const nodeId = createImageNodeId(`${image}:${tag}`, file.path);
                 const detonatesAt =
                   typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
                 const findingId = createFindingId(this.id, nodeId, file.path, lineNum, detonatesAt);
@@ -74,7 +79,7 @@ export class EolDetector implements Detector {
           eolInfo &&
           (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))
         ) {
-          const nodeId = createNodeId('dependency', file.path, 1, `node:${version}`);
+          const nodeId = createDependencyNodeId('node', file.path);
           const detonatesAt =
             typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
           const findingId = createFindingId(this.id, nodeId, file.path, 1, detonatesAt);
@@ -117,7 +122,7 @@ export class EolDetector implements Detector {
               eolInfo &&
               (eolInfo.isEol || (eolInfo.daysRemaining !== null && eolInfo.daysRemaining <= 90))
             ) {
-              const nodeId = createNodeId('dependency', file.path, 1, `engines.node:${nodeReq}`);
+              const nodeId = createDependencyNodeId('node', file.path);
               const detonatesAt =
                 typeof eolInfo.eolDate === 'string' ? `${eolInfo.eolDate}T00:00:00.000Z` : null;
               const findingId = createFindingId(this.id, nodeId, file.path, 1, detonatesAt);

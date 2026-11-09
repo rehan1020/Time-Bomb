@@ -59,3 +59,10 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
   - **FailureMode**: evaluated from edge kinds along blast radius paths (`all-hard` paths = 1.0, any fallback-guarded or optional edge lowers toward 0.5).
 - Added per-finding score breakdown table (`Reach`, `Criticality`, `FailureMode`, `Time Urgency`, `Rank Score`) and two distinct deterministic orderings (by rank, by time) to reports.
 - Enforcing tests: `packages/scoring/test/scoring-semantics.test.ts` (`rank-no-double-count`, `rank-failure-mode`, `rank-stability`).
+
+### Phase R7a: Unified Node Identity for All Detectors
+
+- Eliminated all raw `createNodeId` calls in detectors and extractors in favor of typed helpers in `@timebomb/schema`.
+- Aligned findings to join extractor nodes: base-image EOL joins Docker image nodes, action deprecation joins CI workflow/action nodes, and code constructs attach to enclosing file module nodes.
+- Created `fixtures/linkage-all` and documented edge direction semantics in `docs/graph-semantics.md`.
+- Enforcing tests: `test/linkage.test.ts` (`no-raw-createNodeId`, `detector-node-linkage`, `eol-image-links-dockerfile`, `gha-links-workflow`).

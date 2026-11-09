@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class DateCutoffDetector implements Detector {
@@ -41,7 +41,7 @@ export class DateCutoffDetector implements Detector {
           const diffMs = parsed.getTime() - context.clock.nowMs();
           const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-          const nodeId = createNodeId('function', file.path, lineNum, `date-cutoff:${rawDate}`);
+          const nodeId = createModuleNodeId(file.path);
           const findingId = createFindingId(this.id, nodeId, file.path, lineNum, targetIso);
 
           findings.push({

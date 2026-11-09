@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createCronNodeId, createModuleNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class CronDetector implements Detector {
@@ -31,7 +31,10 @@ export class CronDetector implements Detector {
           const isMonthWithout31 = non31Months.includes(mon ?? '');
 
           if (isFeb30or31 || (isDom31 && isMonthWithout31)) {
-            const nodeId = createNodeId('cron', file.path, lineNum, fullMatch);
+            const cronExpr = `${match[1]} ${match[2]} ${match[3]} ${match[4]} ${match[5]}`;
+            const nodeId = file.path.includes('.github/workflows')
+              ? createCronNodeId(file.path, cronExpr)
+              : createModuleNodeId(file.path);
             const findingId = createFindingId(this.id, nodeId, file.path, lineNum);
 
             findings.push({

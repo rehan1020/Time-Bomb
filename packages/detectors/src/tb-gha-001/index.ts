@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createActionNodeId } from '@timebomb/schema';
 import { lookupActionDeprecation } from '@timebomb/eol-data';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -30,7 +30,7 @@ export class GhaDeprecationDetector implements Detector {
 
           if (dep) {
             const lineNum = i + 1;
-            const nodeId = createNodeId('workflow', file.path, lineNum, actionRef);
+            const nodeId = createActionNodeId(actionRef, file.path);
             const findingId = createFindingId(
               this.id,
               nodeId,

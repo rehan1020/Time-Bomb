@@ -1,4 +1,4 @@
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createKeyNodeId, createModuleNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class KeyExpiryDetector implements Detector {
@@ -37,7 +37,13 @@ export class KeyExpiryDetector implements Detector {
               const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
               const isExpired = daysRemaining <= 0;
 
-              const nodeId = createNodeId('key', file.path, lineNum, payload.sub ?? 'jwt-token');
+              const isKeyFile =
+                file.path.endsWith('.key') ||
+                file.path.endsWith('.pem') ||
+                file.path.endsWith('.pub');
+              const nodeId = isKeyFile
+                ? createKeyNodeId(file.path, lineNum)
+                : createModuleNodeId(file.path);
               const findingId = createFindingId(this.id, nodeId, file.path, lineNum, expIso);
 
               findings.push({

@@ -1,4 +1,11 @@
-import { Node, Edge, createNodeId } from '@timebomb/schema';
+import {
+  Node,
+  Edge,
+  createK8sManifestNodeId,
+  createServiceNodeId,
+  createSecretNodeId,
+  createConfigMapNodeId,
+} from '@timebomb/schema';
 import { parseAllDocuments, LineCounter } from 'yaml';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
@@ -90,7 +97,12 @@ export class HelmK8sExtractor implements Extractor {
                     ? 'key'
                     : 'external';
 
-          const manifestNodeId = createNodeId(nodeType, file.path, docStartLine, `${kind}:${name}`);
+          const manifestNodeId = createK8sManifestNodeId(
+            nodeType,
+            file.path,
+            docStartLine,
+            `${kind}:${name}`,
+          );
 
           if (kind === 'Service') {
             serviceNodes.set(name, manifestNodeId);
@@ -116,7 +128,7 @@ export class HelmK8sExtractor implements Extractor {
                   if (targetSvc) {
                     const targetSvcNodeId =
                       serviceNodes.get(targetSvc) ??
-                      createNodeId('service', file.path, docStartLine, `Service:${targetSvc}`);
+                      createServiceNodeId(file.path, `Service:${targetSvc}`);
 
                     const line = findLineForText(targetSvc);
                     edges.push({
@@ -167,12 +179,7 @@ export class HelmK8sExtractor implements Extractor {
                   const secretRef = envVar.valueFrom?.secretKeyRef?.name;
                   if (secretRef) {
                     const line = findLineForText(secretRef);
-                    const secretNodeId = createNodeId(
-                      'key',
-                      file.path,
-                      line,
-                      `Secret:${secretRef}`,
-                    );
+                    const secretNodeId = createSecretNodeId(`Secret:${secretRef}`, file.path, line);
                     nodes.push({
                       id: secretNodeId,
                       type: 'key',
@@ -199,11 +206,10 @@ export class HelmK8sExtractor implements Extractor {
                   const configMapRef = envVar.valueFrom?.configMapKeyRef?.name;
                   if (configMapRef) {
                     const line = findLineForText(configMapRef);
-                    const cmNodeId = createNodeId(
-                      'key',
+                    const cmNodeId = createConfigMapNodeId(
+                      `ConfigMap:${configMapRef}`,
                       file.path,
                       line,
-                      `ConfigMap:${configMapRef}`,
                     );
                     nodes.push({
                       id: cmNodeId,
@@ -237,7 +243,7 @@ export class HelmK8sExtractor implements Extractor {
               if (vol.secret?.secretName) {
                 const sName = vol.secret.secretName;
                 const line = findLineForText(sName);
-                const secretNodeId = createNodeId('key', file.path, line, `Secret:${sName}`);
+                const secretNodeId = createSecretNodeId(`Secret:${sName}`, file.path, line);
                 nodes.push({
                   id: secretNodeId,
                   type: 'key',
@@ -264,7 +270,7 @@ export class HelmK8sExtractor implements Extractor {
               if (vol.configMap?.name) {
                 const cmName = vol.configMap.name;
                 const line = findLineForText(cmName);
-                const cmNodeId = createNodeId('key', file.path, line, `ConfigMap:${cmName}`);
+                const cmNodeId = createConfigMapNodeId(`ConfigMap:${cmName}`, file.path, line);
                 nodes.push({
                   id: cmNodeId,
                   type: 'key',
