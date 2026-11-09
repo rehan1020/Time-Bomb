@@ -1,5 +1,5 @@
 import { X509Certificate } from 'node:crypto';
-import { Finding, createFindingId, createNodeId } from '@timebomb/schema';
+import { Finding, createFindingId, createCertNodeId } from '@timebomb/schema';
 import { Detector, DetectorContext } from '../types.js';
 
 export class CertExpiryDetector implements Detector {
@@ -18,6 +18,7 @@ export class CertExpiryDetector implements Detector {
       }
 
       let match: RegExpExecArray | null;
+      let certIndex = 0;
       while ((match = pemRegex.exec(file.content)) !== null) {
         const pem = match[0];
         const matchIndex = match.index;
@@ -44,7 +45,8 @@ export class CertExpiryDetector implements Detector {
                   ? 'medium'
                   : 'low';
 
-          const nodeId = createNodeId('cert', file.path, startLine, cert.subject);
+          const nodeId = createCertNodeId(file.path, certIndex);
+          certIndex++;
           const findingId = createFindingId(this.id, nodeId, file.path, startLine, notAfterIso);
 
           findings.push({

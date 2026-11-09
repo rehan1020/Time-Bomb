@@ -1,4 +1,4 @@
-import { Node, Edge, createNodeId } from '@timebomb/schema';
+import { Node, Edge, createModuleNodeId, createDependencyNodeId } from '@timebomb/schema';
 import path from 'node:path';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
@@ -13,7 +13,7 @@ export class ImportsExtractor implements Extractor {
     // Index all source files
     for (const file of context.files) {
       const rel = file.relativePath ?? file.path;
-      const modNodeId = createNodeId('module', file.path, 1, rel);
+      const modNodeId = createModuleNodeId(file.path);
       fileByRelPath.set(rel, modNodeId);
       // Strip extensions for flexible matching
       const noExt = rel.replace(/\.[^/.]+$/, '');
@@ -81,7 +81,7 @@ export class ImportsExtractor implements Extractor {
                 ? importSpecifier.split('/').slice(0, 2).join('/')
                 : importSpecifier.split('/')[0]!;
 
-              const depNodeId = createNodeId('dependency', 'package.json', 1, pkgName);
+              const depNodeId = createDependencyNodeId(pkgName, 'package.json');
               nodes.push({
                 id: depNodeId,
                 type: 'dependency',
@@ -117,7 +117,7 @@ export class ImportsExtractor implements Extractor {
             if (!rawMod) continue;
 
             const lineNum = i + 1;
-            const depNodeId = createNodeId('dependency', 'requirements.txt', 1, rawMod);
+            const depNodeId = createDependencyNodeId(rawMod, 'requirements.txt');
             nodes.push({
               id: depNodeId,
               type: 'dependency',

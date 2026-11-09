@@ -1,0 +1,11 @@
+version: '1.0'
+declaredEdges:
+  - from: 'node_custom_logger'
+    to: 'node_custom_web'
+    kind: 'observes'
+    confidence: 'declared'
+    evidence:
+      file: '.timebomb.yml'
+      line: 3
+      description: 'Logger observes web service metrics'
+    fallback: 'none'

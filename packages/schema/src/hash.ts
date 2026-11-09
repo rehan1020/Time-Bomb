@@ -65,3 +65,69 @@ export function createFindingId(
   );
   return `find_${hash}`;
 }
+
+/**
+ * Normalizes a file path for deterministic cross-platform hashing.
+ */
+export function normalizePath(filePath: string): string {
+  return filePath.replace(/\\/g, '/').replace(/^\.\//, '');
+}
+
+/**
+ * Canonical Node ID helpers (Phase R3).
+ * Shared across detectors and extractors to prevent identity mismatches.
+ */
+
+export function createCertNodeId(relFile: string, index: number = 0): string {
+  const norm = normalizePath(relFile);
+  return createNodeId('cert', norm, index, norm);
+}
+
+export function createKeyNodeId(relFile: string, index: number = 0): string {
+  const norm = normalizePath(relFile);
+  return createNodeId('key', norm, index, norm);
+}
+
+export function createImageNodeId(imageRef: string, declaringFile: string): string {
+  const normFile = normalizePath(declaringFile);
+  const normRef = imageRef.trim();
+  return createNodeId('image', normFile, 1, normRef);
+}
+
+export function createModuleNodeId(relFile: string): string {
+  const norm = normalizePath(relFile);
+  return createNodeId('module', norm, 1, norm);
+}
+
+export function createServiceNodeId(composeFile: string, serviceName: string): string {
+  const normFile = normalizePath(composeFile);
+  return createNodeId('service', normFile, 1, serviceName.trim());
+}
+
+export function createEndpointNodeId(relFile: string, line: number, methodRoute: string): string {
+  const norm = normalizePath(relFile);
+  return createNodeId('endpoint', norm, line, methodRoute.trim());
+}
+
+export function createEnvNodeId(varName: string, declaringFile: string): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId('env', normFile, 1, varName.trim());
+}
+
+export function createWorkflowNodeId(file: string, workflowName: string): string {
+  const normFile = normalizePath(file);
+  return createNodeId('workflow', normFile, 1, workflowName.trim());
+}
+
+export function createJobNodeId(file: string, jobId: string): string {
+  const normFile = normalizePath(file);
+  return createNodeId('job', normFile, 1, jobId.trim());
+}
+
+export function createDependencyNodeId(
+  pkgName: string,
+  declaringFile: string = 'package.json',
+): string {
+  const normFile = normalizePath(declaringFile);
+  return createNodeId('dependency', normFile, 1, pkgName.trim());
+}

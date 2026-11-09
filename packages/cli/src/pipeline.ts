@@ -7,7 +7,7 @@ import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { scoreFinding, calculateChokepoints } from '@timebomb/scoring';
 import { checkDefaultSnapshotStaleness } from '@timebomb/eol-data';
 import type { Report, Impact, Node, NodeType } from '@timebomb/schema';
-import { CURRENT_SCHEMA_VERSION, createNodeId } from '@timebomb/schema';
+import { CURRENT_SCHEMA_VERSION, createModuleNodeId } from '@timebomb/schema';
 
 export interface PipelineOptions {
   repoPath: string;
@@ -82,8 +82,10 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
 
   // Ensure all finding nodes exist in the graph
+  let unresolvedFindingsCount = 0;
   for (const finding of rawFindings) {
     if (!graphStore.getNode(finding.nodeId)) {
+      unresolvedFindingsCount++;
       const ev = finding.evidence[0];
       const virtualNode: Node = {
         id: finding.nodeId,
@@ -95,13 +97,13 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
           endLine: ev?.endLine ?? 1,
         },
         env: 'unknown',
-        meta: { detectorId: finding.detectorId },
+        meta: { detectorId: finding.detectorId, unresolved: true },
       };
       graphStore.addNode(virtualNode);
 
       // Connect to module node if exists for file
       if (ev?.file) {
-        const fileNodeId = createNodeId('module', ev.file, 1, ev.file);
+        const fileNodeId = createModuleNodeId(ev.file);
         if (graphStore.getNode(fileNodeId)) {
           graphStore.addEdge({
             from: fileNodeId,

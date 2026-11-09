@@ -1,4 +1,4 @@
-import { Node, Edge, createNodeId } from '@timebomb/schema';
+import { Node, Edge, createEndpointNodeId, createModuleNodeId } from '@timebomb/schema';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 export class EntrypointsExtractor implements Extractor {
@@ -31,8 +31,8 @@ export class EntrypointsExtractor implements Extractor {
           const routePath = match[2] || match[1] || '/';
           const endpointLabel = `${method} ${routePath}`;
           const rel = file.relativePath ?? file.path;
-          const endpointNodeId = createNodeId('endpoint', file.path, lineNum, endpointLabel);
-          const moduleNodeId = createNodeId('module', file.path, 1, rel);
+          const endpointNodeId = createEndpointNodeId(file.path, lineNum, endpointLabel);
+          const moduleNodeId = createModuleNodeId(file.path);
 
           nodes.push({
             id: endpointNodeId,

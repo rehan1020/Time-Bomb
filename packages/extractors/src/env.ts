@@ -1,4 +1,4 @@
-import { Node, Edge, createNodeId } from '@timebomb/schema';
+import { Node, Edge, createEnvNodeId, createModuleNodeId } from '@timebomb/schema';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 export class EnvExtractor implements Extractor {
@@ -31,9 +31,8 @@ export class EnvExtractor implements Extractor {
           if (!varName) continue;
 
           const lineNum = i + 1;
-          const rel = file.relativePath ?? file.path;
-          const envNodeId = createNodeId('env', file.path, lineNum, varName);
-          const moduleNodeId = createNodeId('module', file.path, 1, rel);
+          const envNodeId = createEnvNodeId(varName, file.path);
+          const moduleNodeId = createModuleNodeId(file.path);
 
           nodes.push({
             id: envNodeId,

@@ -1,4 +1,5 @@
-import { Node, Edge, createNodeId } from '@timebomb/schema';
+import path from 'node:path';
+import { Node, Edge, createImageNodeId, createCertNodeId, createKeyNodeId } from '@timebomb/schema';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 export class DockerExtractor implements Extractor {
@@ -23,7 +24,7 @@ export class DockerExtractor implements Extractor {
           const match = line.match(/^FROM\s+([a-zA-Z0-9_\-./]+(?::[a-zA-Z0-9_\-.]+)?)/i);
           if (match && match[1]) {
             const imageName = match[1];
-            currentImageId = createNodeId('image', file.path, lineNum, imageName);
+            currentImageId = createImageNodeId(imageName, file.path);
 
             nodes.push({
               id: currentImageId,
@@ -36,37 +37,88 @@ export class DockerExtractor implements Extractor {
           }
         }
 
-        // COPY cert/key paths
-        if (line.toUpperCase().startsWith('COPY ') && currentImageId) {
-          const match = line.match(/^COPY\s+([^\s]+)\s+([^\s]+)/i);
+        // COPY or ADD cert/key paths
+        if (
+          (line.toUpperCase().startsWith('COPY ') || line.toUpperCase().startsWith('ADD ')) &&
+          currentImageId
+        ) {
+          const match = line.match(/^(?:COPY|ADD)\s+([^\s]+)\s+([^\s]+)/i);
           if (match && match[1]) {
             const srcPath = match[1];
-            const isCertOrKey = /(?:\.crt|\.pem|\.key|\.cert)$/i.test(srcPath);
+            const isCert = /(?:\.crt|\.pem|\.cert)$/i.test(srcPath);
+            const isKey = /\.key$/i.test(srcPath);
 
-            if (isCertOrKey) {
-              const certNodeId = createNodeId('cert', srcPath, 1, srcPath);
-              nodes.push({
-                id: certNodeId,
-                type: 'cert',
-                label: srcPath,
-                location: { file: file.path, startLine: lineNum, endLine: lineNum },
-                env: 'prod',
-                meta: { copiedTo: match[2] },
-              });
+            if (isCert || isKey) {
+              const dockerDir = path.posix.dirname(file.path);
+              const candidate1 = path.posix.normalize(
+                dockerDir === '.' ? srcPath : path.posix.join(dockerDir, srcPath),
+              );
+              const candidate2 = srcPath.replace(/^\.\//, '');
 
-              edges.push({
-                from: currentImageId,
-                to: certNodeId,
-                kind: 'requires',
-                confidence: 'static-exact',
-                evidence: {
-                  file: file.path,
-                  line: lineNum,
-                  snippetRef: line,
-                  description: `Dockerfile copies certificate asset ${srcPath} into image`,
-                },
-                fallback: 'none',
-              });
+              const matchedFile = context.files.find(
+                (f) => f.path === candidate1 || f.path === candidate2,
+              );
+
+              if (matchedFile) {
+                const targetNodeId = isCert
+                  ? createCertNodeId(matchedFile.path, 0)
+                  : createKeyNodeId(matchedFile.path, 0);
+
+                nodes.push({
+                  id: targetNodeId,
+                  type: isCert ? 'cert' : 'key',
+                  label: matchedFile.path,
+                  location: {
+                    file: matchedFile.path,
+                    startLine: 1,
+                    endLine: matchedFile.content.split('\n').length,
+                  },
+                  env: 'prod',
+                  meta: { copiedTo: match[2] },
+                });
+
+                edges.push({
+                  from: currentImageId,
+                  to: targetNodeId,
+                  kind: 'requires',
+                  confidence: 'static-exact',
+                  evidence: {
+                    file: file.path,
+                    line: lineNum,
+                    snippetRef: line,
+                    description: `Dockerfile copies certificate asset ${srcPath} into image`,
+                  },
+                  fallback: 'none',
+                });
+              } else {
+                // Cannot be resolved in repo files -> unresolved node with heuristic confidence
+                const unresolvedNodeId = isCert
+                  ? createCertNodeId(srcPath, 0)
+                  : createKeyNodeId(srcPath, 0);
+
+                nodes.push({
+                  id: unresolvedNodeId,
+                  type: isCert ? 'cert' : 'key',
+                  label: srcPath,
+                  location: { file: file.path, startLine: lineNum, endLine: lineNum },
+                  env: 'prod',
+                  meta: { copiedTo: match[2], unresolved: true },
+                });
+
+                edges.push({
+                  from: currentImageId,
+                  to: unresolvedNodeId,
+                  kind: 'requires',
+                  confidence: 'static-heuristic',
+                  evidence: {
+                    file: file.path,
+                    line: lineNum,
+                    snippetRef: line,
+                    description: `Dockerfile references unresolved certificate asset ${srcPath}`,
+                  },
+                  fallback: 'none',
+                });
+              }
             }
           }
         }
