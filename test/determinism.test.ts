@@ -4,6 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { runScan } from '@timebomb/cli';
 import { renderMarkdownReport, renderJsonReport, renderSarifReport } from '@timebomb/report';
+import {
+  computeSha256,
+  verifyEnvironment,
+  compareOutputs,
+} from '../scripts/determinism-hashes.mjs';
 
 const FIXTURE_DIR = path.resolve(__dirname, '../fixtures/wp2-parsers');
 const SIMULATED_NOW = '2026-03-01T00:00:00.000Z';
@@ -418,7 +423,7 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
     }
   });
 
-  it('determinism-tz-locale: cross-TZ and cross-locale scans produce byte-identical JSON, markdown, SARIF, and graph outputs', async () => {
+  it('determinism-tz-inprocess: in-process cross-TZ scans produce byte-identical JSON, markdown, SARIF, and graph outputs (varies TZ only; ICU locale is fixed at process start)', async () => {
     const cascadeFixtureDir = path.resolve(__dirname, '../fixtures/cascade-basic');
     const cascadeNow = '2026-12-10T00:00:00.000Z';
     const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-tz-locale-'));
@@ -465,7 +470,7 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
       const sarifB = JSON.stringify(renderSarifReport(resB.report), null, 2);
       const graphB = fs.readFileSync(graphOutB, 'utf-8');
 
-      // Run 3: Europe/Istanbul + Turkish locale (tests dotless-i and locale-sensitive collation resilience)
+      // Run 3: Europe/Istanbul + Turkish locale
       process.env.TZ = 'Europe/Istanbul';
       process.env.LANG = 'tr_TR.UTF-8';
       process.env.LC_ALL = 'tr_TR.UTF-8';
@@ -501,5 +506,69 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
       else delete process.env.LC_ALL;
       fs.rmSync(tempBase, { recursive: true, force: true });
     }
+  });
+
+  it('script-self-check: determinism-hashes pure helpers validate environment, hashing, and output comparison', () => {
+    // 1. computeSha256
+    const knownHash = computeSha256('hello');
+    expect(knownHash).toBe('2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');
+
+    // 2. verifyEnvironment - TZ
+    expect(
+      verifyEnvironment(
+        { TZ: 'America/Los_Angeles' },
+        { timeZone: 'America/Los_Angeles', locale: 'en-US' },
+      ).valid,
+    ).toBe(true);
+
+    expect(
+      verifyEnvironment(
+        { TZ: 'Bogus/Timezone' },
+        { timeZone: 'America/Los_Angeles', locale: 'en-US' },
+      ).valid,
+    ).toBe(false);
+
+    expect(
+      verifyEnvironment(
+        { TZ: 'America/New_York' },
+        { timeZone: 'America/Los_Angeles', locale: 'en-US' },
+      ).valid,
+    ).toBe(false);
+
+    // 3. verifyEnvironment - locale
+    expect(
+      verifyEnvironment({ LC_ALL: 'C' }, { timeZone: 'America/Los_Angeles', locale: 'en-US' })
+        .valid,
+    ).toBe(true);
+
+    expect(
+      verifyEnvironment({ LC_ALL: 'POSIX' }, { timeZone: 'America/Los_Angeles', locale: 'en-US' })
+        .valid,
+    ).toBe(true);
+
+    expect(
+      verifyEnvironment({ LANG: 'tr_TR.UTF-8' }, { timeZone: 'Europe/Istanbul', locale: 'tr-TR' })
+        .valid,
+    ).toBe(true);
+
+    expect(
+      verifyEnvironment({ LC_ALL: 'de_DE.UTF-8' }, { timeZone: 'UTC', locale: 'en-US' }).valid,
+    ).toBe(false);
+
+    // 4. compareOutputs
+    const identical = compareOutputs(
+      { 'a.json': 'content-1', 'b.md': 'content-2' },
+      { 'a.json': 'content-1', 'b.md': 'content-2' },
+    );
+    expect(identical.identical).toBe(true);
+    expect(identical.diffs).toEqual([]);
+
+    const differing = compareOutputs(
+      { 'a.json': 'content-1', 'b.md': 'content-2' },
+      { 'a.json': 'content-different', 'b.md': 'content-2' },
+    );
+    expect(differing.identical).toBe(false);
+    expect(differing.diffs.length).toBe(1);
+    expect(differing.diffs[0]).toContain('a.json');
   });
 });

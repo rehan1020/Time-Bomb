@@ -135,3 +135,165 @@ jobs:
 
       - name: 'Determinism Gate: Cross-Path Determinism Check'
         run: npx vitest run test/determinism.test.ts
+
+  determinism-matrix:
+    name: 'Process-Launch Determinism (${{ matrix.tz }}, ${{ matrix.locale }})'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - tz: 'Asia/Kolkata'
+            locale: 'C'
+            name: 'asia-kolkata-c'
+          - tz: 'America/Los_Angeles'
+            locale: 'en_US.UTF-8'
+            name: 'la-en-us'
+          - tz: 'Europe/Istanbul'
+            locale: 'tr_TR.UTF-8'
+            name: 'istanbul-tr-tr'
+          - tz: 'UTC'
+            locale: 'de_DE.UTF-8'
+            name: 'utc-de-de'
+
+    env:
+      TZ: ${{ matrix.tz }}
+      LC_ALL: ${{ matrix.locale }}
+      LANG: ${{ matrix.locale }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Install locales
+        run: |
+          if [ "${{ matrix.locale }}" != "C" ] && [ "${{ matrix.locale }}" != "POSIX" ]; then
+            sudo locale-gen ${{ matrix.locale }} || true
+            sudo update-locale || true
+          fi
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@a3252b78c470c02df07e9d792dbb42d7ccf92fa1 # v3.0.0
+        with:
+          version: 10.20.0
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1 # v4.1.0
+        with:
+          node-version: 22.x
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Generate determinism hashes
+        run: |
+          node scripts/determinism-hashes.mjs --out hashes-${{ matrix.name }}.txt
+
+      - name: Upload determinism hashes artifact
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2b6cb773ac77 # v4.4.3
+        with:
+          name: determinism-${{ matrix.name }}
+          path: hashes-${{ matrix.name }}.txt
+
+  determinism-matrix-compare:
+    name: 'Compare Process-Launch Determinism Artifacts & Goldens'
+    needs: determinism-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Download all determinism artifacts
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          pattern: determinism-*
+          path: artifacts/
+
+      - name: Verify matrix hashes against each other and stored goldens
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const crypto = require("node:crypto");
+
+            const FIXTURES = ["cascade-basic", "linkage-all"];
+            const OUTPUTS = ["report.json", "graph.json", "report.md", "report.sarif"];
+
+            // 1. Calculate golden hashes
+            const goldenHashes = {};
+            for (const fixture of FIXTURES) {
+              for (const output of OUTPUTS) {
+                const goldenPath = path.join("fixtures", fixture, "expected", output);
+                if (!fs.existsSync(goldenPath)) {
+                  console.error("Missing golden file:", goldenPath);
+                  process.exit(1);
+                }
+                const content = fs.readFileSync(goldenPath);
+                const hash = crypto.createHash("sha256").update(content).digest("hex");
+                goldenHashes[`${fixture}/${output}`] = hash;
+              }
+            }
+
+            console.log("Expected golden hashes:", goldenHashes);
+
+            // 2. Read artifacts from artifacts/
+            const artifactDirs = fs.readdirSync("artifacts");
+            if (artifactDirs.length === 0) {
+              console.error("No artifact directories found!");
+              process.exit(1);
+            }
+
+            const matrixResults = {};
+
+            for (const dir of artifactDirs) {
+              const dirPath = path.join("artifacts", dir);
+              const files = fs.readdirSync(dirPath);
+              const txtFile = files.find(f => f.endsWith(".txt"));
+              if (!txtFile) {
+                console.error("No .txt file found in", dirPath);
+                process.exit(1);
+              }
+              const content = fs.readFileSync(path.join(dirPath, txtFile), "utf-8");
+              const lines = content.split("\n");
+              const parsed = {};
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.startsWith("ENV:")) continue;
+                const [target, hash] = trimmed.split(" ");
+                if (target && hash) {
+                  parsed[target] = hash;
+                }
+              }
+              matrixResults[dir] = parsed;
+              console.log(`Parsed ${Object.keys(parsed).length} hashes from artifact ${dir}`);
+            }
+
+            // 3. Compare each artifact against golden hashes and across matrix
+            let failed = false;
+            for (const [artName, hashes] of Object.entries(matrixResults)) {
+              for (const [target, expectedHash] of Object.entries(goldenHashes)) {
+                const actualHash = hashes[target];
+                if (actualHash !== expectedHash) {
+                  console.error(`MISMATCH in ${artName} for ${target}: expected ${expectedHash}, got ${actualHash}`);
+                  failed = true;
+                }
+              }
+            }
+
+            if (failed) {
+              console.error("FAILED: Process-launch determinism matrix produced hash mismatches!");
+              process.exit(1);
+            }
+
+            console.log("SUCCESS: All process-launch matrix legs match each other and stored goldens byte-for-byte!");
+          '

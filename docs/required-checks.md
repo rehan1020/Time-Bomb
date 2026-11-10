@@ -18,6 +18,7 @@ All pull requests targeting `main` must pass the following automated GitHub Acti
 | **Dependency Cycle Check** | `npx vitest run test/dependency-cycle.test.ts`                           | Validates unidirectional topological dependencies between packages                          | Architecture       |
 | **Wall-Clock Audit**       | `git grep` audit (see command below)                                     | Prohibits un-injected wall clock usage in shipped package and app code                      | Clock Invariant    |
 | **Cross-Path Determinism** | `npx vitest run test/determinism.test.ts`                                | Verifies byte-identical output across distinct checkout directories and timestamp mutations | DET-1              |
+| **Process-Launch Matrix**  | `node scripts/determinism-hashes.mjs`                                    | Multi-environment process-launch hash validation against stored goldens                     | DET-1              |
 
 ## 2. Local Reproduction Commands
 
@@ -45,6 +46,12 @@ pnpm golden:update
 git diff --exit-code fixtures/
 ```
 
+To run process-launch determinism validation locally:
+
+```bash
+node scripts/determinism-hashes.mjs
+```
+
 To audit wall-clock calls across shipped code:
 
 ```bash
@@ -61,6 +68,11 @@ The `main` branch is protected by GitHub branch protection settings:
   - `Build, Typecheck & Format Check (20.x)`
   - `Build, Typecheck & Format Check (22.x)`
   - `Cross-Path Determinism & Architecture Gate`
+  - `Process-Launch Determinism (Asia/Kolkata, C)`
+  - `Process-Launch Determinism (America/Los_Angeles, en_US.UTF-8)`
+  - `Process-Launch Determinism (Europe/Istanbul, tr_TR.UTF-8)`
+  - `Process-Launch Determinism (UTC, de_DE.UTF-8)`
+  - `Compare Process-Launch Determinism Artifacts & Goldens`
 - **Require branches to be up to date before merging**.
 - **Require CODEOWNERS review for protected paths** (specifically `fixtures/**/expected/**` via `.github/CODEOWNERS`).
 - **Do not allow bypassing the above settings**.
@@ -75,5 +87,10 @@ The following organization and repository administration actions require human a
   - [ ] `Build, Typecheck & Format Check (20.x)`
   - [ ] `Build, Typecheck & Format Check (22.x)`
   - [ ] `Cross-Path Determinism & Architecture Gate`
+  - [ ] `Process-Launch Determinism (Asia/Kolkata, C)`
+  - [ ] `Process-Launch Determinism (America/Los_Angeles, en_US.UTF-8)`
+  - [ ] `Process-Launch Determinism (Europe/Istanbul, tr_TR.UTF-8)`
+  - [ ] `Process-Launch Determinism (UTC, de_DE.UTF-8)`
+  - [ ] `Compare Process-Launch Determinism Artifacts & Goldens`
 - [ ] Enable "Require review from Code Owners" for paths covered by `.github/CODEOWNERS` (`fixtures/**/expected/**`).
 - [ ] Require branches to be up to date before merging and disallow bypassing branch protection.

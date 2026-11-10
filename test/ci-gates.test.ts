@@ -125,6 +125,7 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
       'test/dependency-cycle.test.ts',
       'test/determinism.test.ts',
       'pnpm golden:update',
+      'scripts/determinism-hashes.mjs',
     ];
 
     for (const gate of criticalGates) {

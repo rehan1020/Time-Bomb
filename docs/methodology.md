@@ -33,6 +33,9 @@ Because temporal failures are time-dependent, static scanning must be completely
 - **Clock Injection (`--now`)**: The analysis engine accepts an explicit time instant:
   $$\text{Clock} = T_{\text{simulated}}$$
   For any given repo commit and fixed $T_{\text{simulated}}$, the scan output is strictly byte-identical.
+- **Process-Launch vs. In-Process Determinism**:
+  - The in-process test (`determinism-tz-inprocess` in `test/determinism.test.ts`) varies `process.env.TZ` across repeated scan invocations within a single process to verify time zone offset handling in-process (noting that Node's ICU locale is fixed at process start).
+  - Full cross-process locale and timezone isolation is enforced via process-launch matrix testing (`determinism-matrix` CI job and `scripts/determinism-hashes.mjs`), validating byte-identical outputs across diverse process environments (`Asia/Kolkata` + `C`, `America/Los_Angeles` + `en_US.UTF-8`, `Europe/Istanbul` + `tr_TR.UTF-8`, `UTC` + `de_DE.UTF-8`).
 - **Time Window Simulation**:
   To measure survival time, repositories are evaluated across temporal slices:
   - $T_0$: Scan baseline
