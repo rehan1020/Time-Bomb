@@ -13,7 +13,7 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
-    "lint": {
+    "typecheck:strict": {
       "outputs": []
     },
     "generate-docs": {

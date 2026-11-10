@@ -8,8 +8,8 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
-    "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
+    "typecheck:strict": "turbo run typecheck:strict",
     "generate-docs": "turbo run generate-docs",
     "golden:update": "node ./scripts/update-goldens.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",

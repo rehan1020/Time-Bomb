@@ -40,9 +40,8 @@ Thank you for your interest in contributing to Timebomb! Timebomb is an open-sou
    ```bash
    pnpm typecheck
    ```
-5. **Run Lint & Formatting**:
+5. **Run Formatting**:
    ```bash
-   pnpm lint
    pnpm format:check
    ```
 

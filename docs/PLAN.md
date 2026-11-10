@@ -108,4 +108,12 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Authored `docs/required-checks.md` detailing all required CI status checks, local reproduction commands, and branch protection policies.
 - Cleaned up `docs/status.md` WP2 description to accurately reflect line-based heuristic scanners per ADR 001.
 - Updated `AGENTS.md` operational guide with `golden:update` and integration test commands.
-- Enforcing tests: `test/ci-gates.test.ts` (`lint-bans-wallclock`, `ci-required-checks-listed`).
+- Enforcing tests: `test/ci-gates.test.ts` (`wall-clock-grep-covers-apps`, `ci-required-checks-listed`).
+
+### Phase R8a: Lint Honesty and Script Naming Correction (V1, V6)
+
+- Adopted ADR 003 superseding ADR 002: renamed nominal `lint` scripts to `typecheck:strict` across all 14 packages and root `package.json`.
+- Removed misleading "Lint" steps and claims from `.github/workflows/ci.yml`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/PLAN.md`, and `docs/required-checks.md`.
+- Fixed markdown table formatting in `docs/required-checks.md` by moving unescaped multi-pipe commands out of table cells.
+- Renamed and enhanced test `wall-clock-grep-covers-apps` and added `required-checks-table-wellformed`.
+- Enforcing tests: `test/ci-gates.test.ts` (`wall-clock-grep-covers-apps`, `required-checks-table-wellformed`, `ci-required-checks-listed`).

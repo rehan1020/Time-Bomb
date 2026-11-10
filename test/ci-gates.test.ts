@@ -7,7 +7,7 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
   const ciWorkflowPath = path.join(rootDir, '.github/workflows/ci.yml');
   const requiredChecksDocPath = path.join(rootDir, 'docs/required-checks.md');
 
-  it('lint-bans-wallclock: CI wall-clock prohibition audit covers apps/ and catches violations', () => {
+  it('wall-clock-grep-covers-apps: CI wall-clock prohibition audit covers apps/ and catches violations', () => {
     expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
     const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
 
@@ -19,11 +19,13 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
     const forbiddenPattern = /\bDate\.now\(\)|\bnew\s+Date\(\)/;
     const sampleViolation1 = 'const timestamp = Date.now();';
     const sampleViolation2 = 'const currentTime = new Date();';
-    const sampleAllowed = "const specificDate = new Date('2026-01-01');";
+    const sampleAllowed1 = "const specificDate = new Date('2026-01-01');";
+    const sampleAllowed2 = 'const dateFromVar = new Date(iso);';
 
     expect(forbiddenPattern.test(sampleViolation1)).toBe(true);
     expect(forbiddenPattern.test(sampleViolation2)).toBe(true);
-    expect(forbiddenPattern.test(sampleAllowed)).toBe(false);
+    expect(forbiddenPattern.test(sampleAllowed1)).toBe(false);
+    expect(forbiddenPattern.test(sampleAllowed2)).toBe(false);
 
     // 3. Scan existing apps/ code to verify zero violations exist today
     const appsDir = path.join(rootDir, 'apps');
@@ -60,6 +62,54 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
     ).toEqual([]);
   });
 
+  it('required-checks-table-wellformed: markdown tables in docs/required-checks.md have consistent column counts', () => {
+    expect(fs.existsSync(requiredChecksDocPath), 'required-checks.md must exist').toBe(true);
+    const docContent = fs.readFileSync(requiredChecksDocPath, 'utf-8');
+    const lines = docContent.split('\n');
+
+    let inTable = false;
+    let expectedCols = 0;
+    const tableErrors: string[] = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!.trim();
+      if (line.startsWith('|') && line.endsWith('|')) {
+        // Strip leading and trailing pipe, then split by unescaped pipe
+        // To be a valid markdown table cell, unescaped pipes delimit columns
+        const cells = line
+          .slice(1, -1)
+          .split(/(?<!\\)\|/)
+          .map((c) => c.trim());
+
+        if (!inTable) {
+          inTable = true;
+          expectedCols = cells.length;
+        } else if (cells.every((c) => /^:?-+:?$/.test(c))) {
+          // Separator row
+          if (cells.length !== expectedCols) {
+            tableErrors.push(
+              `Line ${i + 1}: separator row has ${cells.length} columns, expected ${expectedCols}`,
+            );
+          }
+        } else {
+          // Data row
+          if (cells.length !== expectedCols) {
+            tableErrors.push(
+              `Line ${i + 1}: data row has ${cells.length} columns, expected ${expectedCols} -> "${line}"`,
+            );
+          }
+        }
+      } else {
+        inTable = false;
+      }
+    }
+
+    expect(
+      tableErrors,
+      `Malformed markdown table rows found: ${JSON.stringify(tableErrors, null, 2)}`,
+    ).toEqual([]);
+  });
+
   it('ci-required-checks-listed: docs/required-checks.md accurately documents all CI workflow gates', () => {
     expect(fs.existsSync(requiredChecksDocPath), 'required-checks.md must exist').toBe(true);
     const docContent = fs.readFileSync(requiredChecksDocPath, 'utf-8');
@@ -70,7 +120,6 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
       'pnpm build',
       'git diff --exit-code',
       'pnpm typecheck',
-      'pnpm lint',
       'pnpm format:check',
       'pnpm test',
       'test/dependency-cycle.test.ts',

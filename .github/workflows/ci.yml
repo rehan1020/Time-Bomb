@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   gate:
-    name: Build, Lint & Typecheck
+    name: Build, Typecheck & Format Check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -44,9 +44,6 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
-
-      - name: Lint
-        run: pnpm lint
 
       - name: Format Check
         run: pnpm format:check

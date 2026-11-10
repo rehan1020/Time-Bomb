@@ -15,7 +15,7 @@
     "build": "tsc -b && node ./scripts/copy-assets.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
+    "typecheck:strict": "tsc --noEmit",
     "refresh": "node ./dist/scripts/refresh-eol.js"
   },
   "devDependencies": {

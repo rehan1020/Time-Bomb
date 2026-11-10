@@ -15,7 +15,7 @@
     "build": "tsc -b",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit"
+    "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
     "@timebomb/schema": "workspace:*"
