@@ -23,3 +23,9 @@ This document is the **Source of Truth** for detector IDs (`TB-*`), their signal
 1. **Pure Functions**: Detectors take `(parsed file set, clock, config)` and return a list of findings without side effects or I/O.
 2. **Evidence Guaranteed**: Every emitted finding MUST provide the source file and line range.
 3. **Precision First**: Target precision is ≥ 80% on labeled corpora. When in doubt, downgrade confidence to `heuristic` or omit.
+
+## Known False-Positive Patterns
+
+The following recurring false-positive patterns have been observed during repository scans:
+
+- **TB-DATE-001 in Code Comments / Regex Examples**: Single-line code comments explaining date matching patterns or containing illustrative dates (e.g. `// Matches comparisons with hardcoded ISO dates: e.g. < new Date('2026-12-31')`) match regex heuristics. These should be treated as `false-positive` until comment-stripping or AST-aware scanning is introduced.

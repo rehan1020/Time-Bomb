@@ -11,7 +11,8 @@ describe('Config Loader', () => {
 
   it('loads valid .timebomb.example.yml properly', () => {
     const rootDir = path.resolve(__dirname, '../../../');
-    const config = loadTimebombConfig(rootDir);
+    const examplePath = path.join(rootDir, '.timebomb.example.yml');
+    const config = loadTimebombConfig(examplePath);
 
     expect(config.version).toBe('1.0');
     expect(config.limits.maxFileSizeKb).toBe(1024);

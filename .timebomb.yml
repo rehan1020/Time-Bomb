@@ -1,0 +1,6 @@
+version: '1.0'
+ignore:
+  - 'fixtures/**'
+  - '**/expected/**'
+  - 'packages/*/test/**'
+  - 'test/**'
