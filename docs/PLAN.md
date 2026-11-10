@@ -117,3 +117,12 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Fixed markdown table formatting in `docs/required-checks.md` by moving unescaped multi-pipe commands out of table cells.
 - Renamed and enhanced test `wall-clock-grep-covers-apps` and added `required-checks-table-wellformed`.
 - Enforcing tests: `test/ci-gates.test.ts` (`wall-clock-grep-covers-apps`, `required-checks-table-wellformed`, `ci-required-checks-listed`).
+
+### Phase R8b: Test Identity and Reach Definition (V2, V4, V7)
+
+- Updated `test/linkage.test.ts` to parse files with `{ relativePath: f.relativePath }` matching the pipeline, eliminating drive-letter paths in node ID generation. Added `linkage-ids-are-relative` acceptance test (V2).
+- Confirmed that `calculateImpact` and `reverseTraverse` in `@timebomb/graph` strictly exclude the detonated origin node from `hardReach` and `degradedReach` (V4 recorded as "not reproduced"; fixed misleading comment in `test/cascade.test.ts`).
+- Added test `reach-excludes-origin` to `@timebomb/graph` and documented the formal reach contract in `docs/graph-semantics.md`.
+- Verified and enforced 5-point network guard test suite across all 14 workspace packages and apps (`fetch`, `http.request`, `net.connect`, `dns.lookup`, `child_process.spawn`).
+- Added `schema-1.0-compat` test validating stored schema 1.0.0 fixture against current schema 1.1.0 validators.
+- Enforcing tests: `test/linkage.test.ts` (`linkage-ids-are-relative`), `packages/graph/test/graph.test.ts` (`reach-excludes-origin`), `test/cascade.test.ts` (`optional-endpoint-degraded-only`), per-package `network-guard.test.ts`, `test/diagnostics-and-confidence.test.ts` (`schema-1.0-compat`).

@@ -45,6 +45,24 @@ describe('Graph Store & Impact Propagation (WP8 Acceptance Criteria)', () => {
     expect(impact.paths[0]?.edges[0]?.evidence).toBeDefined();
   });
 
+  it('reach-excludes-origin: a two-node chain cert <- image gives hardReach 1, not 2', () => {
+    const store = new GraphStore();
+    const image = makeNode('image_web', 'image');
+    const cert = makeNode('cert_ssl', 'cert');
+
+    store.addNode(image);
+    store.addNode(cert);
+
+    // image requires cert
+    store.addEdge(makeEdge('image_web', 'cert_ssl', 'requires'));
+
+    const impact = calculateImpact('cert_ssl', store);
+
+    // Failing origin (cert_ssl) is strictly excluded; only downstream affected nodes counted
+    expect(impact.hardReach).toBe(1);
+    expect(impact.degradedReach).toBe(0);
+  });
+
   it('handles soft propagation: degraded edges propagate to degradedReach', () => {
     const store = new GraphStore();
     const caller = makeNode('caller_svc');

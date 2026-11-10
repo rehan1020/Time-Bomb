@@ -73,3 +73,16 @@ Declared edge endpoints are either an exact canonical Node ID or a deterministic
    - Self-loops produce a diagnostic (`DECLARED_EDGE_SELF_LOOP`) and are omitted.
    - Invalid edge kinds produce a diagnostic (`DECLARED_EDGE_INVALID_KIND`) and are omitted.
 3. **Pipeline Merging**: In Stage 5 of the analysis pipeline, resolved declared edges are merged into the `GraphStore` with confidence `declared`, evidence file/line pointing to the `.timebomb.yml` entry, and the declared `kind` and `fallback`.
+
+---
+
+## 5. Blast Radius & Reach Definition
+
+In Timebomb's impact propagation model:
+
+- **Reach**: The count of distinct downstream nodes whose failure is caused by the origin node's failure, **strictly excluding the failing origin node itself** (`reach = distinct nodes whose failure is caused by the origin's failure, origin excluded`).
+  - `hardReach`: Count of downstream nodes reachable solely through unbroken hard (`requires`) dependency chains.
+  - `degradedReach`: Count of downstream nodes reachable through one or more fallback-guarded or degraded (`optional`) dependency edges.
+  - Non-blocking dependencies (`observes`) never propagate reach.
+- **Entry Points**: The subset of reachable affected nodes that represent external ingress routes, execution entrypoints, or automated triggers (specifically nodes of type `endpoint`, `cron`, or `workflow`).
+- **Lower Bound Guarantee (LOWER-1)**: Reach numbers represent a strict lower bound (`lowerBound: true`). Hard and degraded reach are calculated and presented separately.

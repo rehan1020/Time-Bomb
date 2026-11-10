@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import { runPipeline } from '../packages/cli/src/pipeline.js';
@@ -135,7 +136,7 @@ describe('Phase R7b: Declared Edges (D2, T3, T4)', () => {
   });
 
   it('declared-bad-selector: unresolvable selector yields diagnostic and no crash', async () => {
-    const badConfigPath = path.resolve(CASCADE_OBSERVES_DIR, '.timebomb.bad-selector.yml');
+    const badConfigPath = path.resolve(os.tmpdir(), '.timebomb.bad-selector.yml');
     fs.writeFileSync(
       badConfigPath,
       `version: '1.0'

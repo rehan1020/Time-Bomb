@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
+import fs from 'node:fs';
 import { runPipeline } from '../packages/cli/src/pipeline.js';
 import { renderMarkdownReport } from '../packages/report/src/markdown.js';
 import { renderSarifReport } from '../packages/report/src/sarif.js';
@@ -20,20 +21,33 @@ describe('Phase R7c: Diagnostics, Schema Compatibility, and Confidence Audit', (
     // Current version must be 1.1.0
     expect(CURRENT_SCHEMA_VERSION).toBe('1.1.0');
 
-    // A valid 1.0.0 report (without diagnostics field) must validate cleanly
-    const report100 = {
-      schemaVersion: '1.0.0',
-      repoRef: 'test-repo',
-      scannedAt: clockNow,
-      clock: { now: clockNow, isSimulated: true },
-      findings: [],
-      graphStats: { nodeCount: 0, edgeCount: 0 },
-      chokepoints: [],
-    };
+    // Read stored schema 1.0.0 fixture
+    const fixturePath = path.resolve(__dirname, '../fixtures/wp1-schema/valid-report.json');
+    const stored100 = JSON.parse(fs.readFileSync(fixturePath, 'utf-8'));
+    expect(stored100.schemaVersion).toBe('1.0.0');
 
-    const parsed = ReportSchema.parse(report100);
+    // Stored 1.0.0 report (without diagnostics field) must validate cleanly
+    const parsed = ReportSchema.parse(stored100);
     expect(parsed.schemaVersion).toBe('1.0.0');
     expect(parsed.diagnostics).toBeUndefined();
+
+    // 1.1.0 report with diagnostics must also validate cleanly
+    const report110 = {
+      ...stored100,
+      schemaVersion: '1.1.0',
+      diagnostics: [
+        {
+          code: 'UNRESOLVED_IMPORT',
+          message: 'Could not resolve import ./utils.js',
+          severity: 'warning',
+          file: 'src/index.js',
+          line: 1,
+        },
+      ],
+    };
+    const parsed110 = ReportSchema.parse(report110);
+    expect(parsed110.schemaVersion).toBe('1.1.0');
+    expect(parsed110.diagnostics?.length).toBe(1);
   });
 
   it('diagnostics-emitted: bad declared edge, unresolved finding, and skipped file produce diagnostics in JSON, markdown, and SARIF', async () => {

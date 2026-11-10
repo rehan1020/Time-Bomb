@@ -171,8 +171,8 @@ services:
 
     // 3. Verify degraded reach semantics (LOWER-1)
     expect(optImpact.degradedReach).toBe(1);
-    expect(optImpact.hardReach).toBe(3); // 3 nodes (cert, image, module), endpoint excluded from hardReach
-    expect(basicImpact.hardReach).toBe(4); // 4 nodes including endpoint
+    expect(optImpact.hardReach).toBe(3); // 3 downstream nodes (image, service, module), origin cert excluded, endpoint in degradedReach
+    expect(basicImpact.hardReach).toBe(4); // 4 downstream nodes (image, service, module, endpoint), origin cert excluded
 
     // Endpoint is present in optImpact.entryPoints reachable only via optional edge
     expect(optImpact.entryPoints.length).toBe(1);

@@ -53,7 +53,9 @@ describe('Phase R7a: Unified Node Identity and Linkage', () => {
         const clock = new TimebombClock(SIMULATED_NOW);
         const config = loadTimebombConfig(FIXTURE_DIR);
         const walkRes = await walkRepository(FIXTURE_DIR, config);
-        const parsedFiles = walkRes.files.map((f) => parseFile(f.path, f.content));
+        const parsedFiles = walkRes.files.map((f) =>
+          parseFile(f.relativePath, f.content, { relativePath: f.relativePath }),
+        );
 
         // Run extractors directly to capture the pre-pipeline graph nodes
         const { nodes } = runAllExtractors({
@@ -81,6 +83,34 @@ describe('Phase R7a: Unified Node Identity and Linkage', () => {
           expect(node?.id).toBe(finding.nodeId);
         }
       });
+    }
+  });
+
+  it('linkage-ids-are-relative: no finding nodeId or evidence path starts with / or a drive letter', async () => {
+    const clock = new TimebombClock(SIMULATED_NOW);
+    const config = loadTimebombConfig(FIXTURE_DIR);
+    const walkRes = await walkRepository(FIXTURE_DIR, config);
+    const parsedFiles = walkRes.files.map((f) =>
+      parseFile(f.relativePath, f.content, { relativePath: f.relativePath }),
+    );
+
+    for (const detector of ALL_DETECTORS) {
+      const findings = detector.detect({
+        files: parsedFiles,
+        clock,
+        config,
+      });
+
+      for (const finding of findings) {
+        // Assert nodeId is deterministic and does not contain absolute paths
+        expect(finding.nodeId).toMatch(/^node_[0-9a-f]{64}$/);
+
+        for (const ev of finding.evidence) {
+          expect(ev.file).not.toMatch(/^[A-Za-z]:/);
+          expect(ev.file).not.toMatch(/^\//);
+          expect(ev.file).not.toContain('\\');
+        }
+      }
     }
   });
 

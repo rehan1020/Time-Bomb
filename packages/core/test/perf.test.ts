@@ -11,7 +11,7 @@ describe('Performance Budget & Caching Verification (WP15)', () => {
         for (let i = 0; i < n; i++) sum += i;
         return sum;
       }
-    `.repeat(50);
+    `.repeat(300);
 
     const startCold = performance.now();
     parseFile('heavy.ts', content, { cache });

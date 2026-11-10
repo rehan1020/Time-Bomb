@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import path from 'node:path';
+import fs from 'node:fs';
 import { ReportSchema, CURRENT_SCHEMA_VERSION } from '../src/index.js';
 
 describe('Report Entity & Schema', () => {
@@ -46,5 +48,40 @@ describe('Report Entity & Schema', () => {
 
     const result = ReportSchema.safeParse(oldReport);
     expect(result.success).toBe(false);
+  });
+
+  it('schema-1.0-compat: stored schema 1.0.0 report validates under current validators and 1.1.0 validates with diagnostics', () => {
+    const fixturePath = path.resolve(__dirname, '../../../fixtures/wp1-schema/valid-report.json');
+    const stored100 = JSON.parse(fs.readFileSync(fixturePath, 'utf-8'));
+    expect(stored100.schemaVersion).toBe('1.0.0');
+
+    // 1. Stored 1.0.0 validates cleanly
+    const parseResult100 = ReportSchema.safeParse(stored100);
+    expect(parseResult100.success).toBe(true);
+    if (parseResult100.success) {
+      expect(parseResult100.data.schemaVersion).toBe('1.0.0');
+      expect(parseResult100.data.diagnostics).toBeUndefined();
+    }
+
+    // 2. 1.1.0 with diagnostics validates cleanly
+    const report110 = {
+      ...stored100,
+      schemaVersion: '1.1.0',
+      diagnostics: [
+        {
+          code: 'UNRESOLVED_IMPORT',
+          message: 'Could not resolve import ./utils.js',
+          severity: 'warning',
+          file: 'src/index.js',
+          line: 1,
+        },
+      ],
+    };
+    const parseResult110 = ReportSchema.safeParse(report110);
+    expect(parseResult110.success).toBe(true);
+    if (parseResult110.success) {
+      expect(parseResult110.data.schemaVersion).toBe('1.1.0');
+      expect(parseResult110.data.diagnostics?.length).toBe(1);
+    }
   });
 });
