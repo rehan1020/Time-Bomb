@@ -42,6 +42,7 @@ export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
   ignore: [
     '**/node_modules/**',
     '**/.git/**',
+    '**/.turbo/**',
     '**/dist/**',
     '**/build/**',
     '**/*.min.js',

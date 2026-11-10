@@ -46,4 +46,4 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **R8b**   | Test Identity and Reach Definition (V2, V4, V7) | Completed | tests, graph, scoring, report, fixtures, docs                                  |
 | **R8c**   | Report Rendering (V5)                           | Completed | report, fixtures/*/expected, docs                                              |
 | **R8d**   | Golden Governance and Doc State (V3)            | Completed | .github, docs, AGENTS.md, CONTRIBUTING.md                                      |
-| **Final** | End-to-End Verification                         | Pending   | All packages                                                                   |
+| **Final** | End-to-End Verification                         | Completed | All packages                                                                   |
