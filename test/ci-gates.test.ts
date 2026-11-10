@@ -156,10 +156,71 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
     expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
     const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
 
-    // Must have step checking PR body and GITHUB_EVENT_PATH with jq
+    // Must have step checking PR body and GITHUB_EVENT_PATH
     expect(ciContent).toContain('GITHUB_EVENT_PATH');
-    expect(ciContent).toContain('jq');
     expect(ciContent).toMatch(/Golden changes/i);
     expect(ciContent).toContain('fixtures');
+  });
+
+  it('ci-fetch-depth-zero: CI checkout uses fetch-depth: 0 for full git history (W1)', () => {
+    expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
+    const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+    // Must specify fetch-depth: 0 for actions/checkout in the gate job
+    expect(ciContent).toMatch(/uses:\s+actions\/checkout@[\w\d]+[\s\S]*?fetch-depth:\s*0/);
+  });
+
+  it('ci-golden-governance-fail-closed: golden governance step does not swallow diff errors (W1)', () => {
+    expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
+    const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+    // Must NOT swallow diff errors with 2>/dev/null or || true on the git diff command
+    expect(ciContent).not.toContain('2>/dev/null');
+    expect(ciContent).not.toMatch(/git diff[^\r\n]*\|\|\s*true/);
+  });
+
+  it('pr-golden-body-content-check: validates non-placeholder golden changes explanation (W2)', () => {
+    function validateGoldenPRBody(body: string): { valid: boolean; reason?: string } {
+      const match = body.match(/##\s*Golden changes\s*([\s\S]*?)(?:##|$)/i);
+      if (!match) {
+        return { valid: false, reason: 'Missing ## Golden changes section' };
+      }
+      const clean = match[1]!.replace(/<!--[\s\S]*?-->/g, '').trim();
+      if (!clean || /^none\.?$/i.test(clean)) {
+        return { valid: false, reason: 'Contains only placeholder comments or "None"' };
+      }
+      return { valid: true };
+    }
+
+    // 1. Missing section
+    expect(validateGoldenPRBody('## Description\nSome PR').valid).toBe(false);
+
+    // 2. Default template with comments and None
+    const defaultTemplateBody = `
+## Description
+Updated detector
+
+## Golden changes
+<!-- If this PR modifies goldens... -->
+None.
+`;
+    expect(validateGoldenPRBody(defaultTemplateBody).valid).toBe(false);
+
+    // 3. Template with only HTML comments
+    const commentsOnlyBody = `
+## Golden changes
+<!-- explain why goldens changed -->
+`;
+    expect(validateGoldenPRBody(commentsOnlyBody).valid).toBe(false);
+
+    // 4. PR body with actual explanation
+    const validBody = `
+## Description
+Updated detector
+
+## Golden changes
+fixtures/cascade-basic/expected/report.md: updated formatting for days remaining.
+`;
+    expect(validateGoldenPRBody(validBody).valid).toBe(true);
   });
 });

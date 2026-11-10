@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
 
       - name: Install pnpm
         uses: pnpm/action-setup@a3252b78c470c02df07e9d792dbb42d7ccf92fa1 # v3.0.0
@@ -63,18 +65,27 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           if [ -n "$GITHUB_EVENT_PATH" ] && [ -f "$GITHUB_EVENT_PATH" ]; then
-            PR_BODY=$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")
-            git fetch origin ${{ github.base_ref }} --depth=1 || true
-            CHANGED_GOLDENS=$(git diff --name-only origin/${{ github.base_ref }}...HEAD 2>/dev/null | grep -E '^fixtures/.*/expected/' || true)
+            CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+            CHANGED_GOLDENS=$(echo "$CHANGED_FILES" | grep -E '^fixtures/.*/expected/' || true)
             if [ -n "$CHANGED_GOLDENS" ]; then
               echo "PR modifies fixture goldens:"
               echo "$CHANGED_GOLDENS"
-              if echo "$PR_BODY" | grep -qi "Golden changes"; then
-                echo "OK: PR body contains 'Golden changes' explanation."
-              else
-                echo "ERROR: PR modifies stored fixture goldens but PR description is missing required 'Golden changes' section."
-                exit 1
-              fi
+              node -e '
+                const fs = require("node:fs");
+                const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf-8"));
+                const body = event.pull_request?.body || "";
+                const match = body.match(/##\s*Golden changes\s*([\s\S]*?)(?:##|$)/i);
+                if (!match) {
+                  console.error("ERROR: PR modifies fixture goldens, but PR description is missing required ## Golden changes section.");
+                  process.exit(1);
+                }
+                const clean = match[1].replace(/<!--[\s\S]*?-->/g, "").trim();
+                if (!clean || /^none\.?$/i.test(clean)) {
+                  console.error("ERROR: PR modifies fixture goldens, but ## Golden changes contains no explanation (found: \"" + clean + "\"). A detailed rationale for the golden delta is required.");
+                  process.exit(1);
+                }
+                console.log("OK: Found non-placeholder golden changes explanation:\n" + clean);
+              '
             else
               echo "No fixture goldens modified in this PR."
             fi
@@ -88,6 +99,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
 
       - name: Install pnpm
         uses: pnpm/action-setup@a3252b78c470c02df07e9d792dbb42d7ccf92fa1 # v3.0.0

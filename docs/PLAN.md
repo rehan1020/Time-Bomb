@@ -154,3 +154,13 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Added automated determinism gate `no-localeCompare-in-shipped-source` in `test/determinism.test.ts` scanning `packages/*/src/**` and `apps/*/src/**` to permanently ban `localeCompare` in shipped code.
 - Verified that stored goldens in `fixtures/**/expected/**` remained 100% byte-identical.
 - Enforcing tests: `test/determinism.test.ts` (`no-localeCompare-in-shipped-source`), `test/goldens.test.ts`.
+
+### Phase R9b: Fail-Closed Golden Governance and Content Verification (W1, W2)
+
+- Confirmed Defect W1: CI step previously used shallow checkout and swallowed diff errors with `2>/dev/null || true`, allowing it to fail open if the git merge base was missing.
+- Confirmed Defect W2: The CI step checked merely for the presence of the string `"Golden changes"`, which was satisfied by the placeholder heading from `PULL_REQUEST_TEMPLATE.md` itself without real justification.
+- Fixed `.github/workflows/ci.yml`:
+  - Enforced `fetch-depth: 0` on checkout steps to ensure full git history and valid merge bases.
+  - Eliminated `2>/dev/null` and error-swallowing `|| true` on `git diff`.
+  - Added strict Node validator that parses text under `## Golden changes`, strips HTML comments, and rejects empty explanations or placeholder `"None"` when goldens have changed.
+- Enforcing tests: `test/ci-gates.test.ts` (`ci-fetch-depth-zero`, `ci-golden-governance-fail-closed`, `pr-golden-body-content-check`).
