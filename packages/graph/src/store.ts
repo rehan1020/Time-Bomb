@@ -1,4 +1,10 @@
-import { Node, Edge, TimebombGraph, CURRENT_SCHEMA_VERSION } from '@timebomb/schema';
+import {
+  Node,
+  Edge,
+  TimebombGraph,
+  CURRENT_SCHEMA_VERSION,
+  compareCodepoints,
+} from '@timebomb/schema';
 
 export class GraphStore {
   private readonly nodes = new Map<string, Node>();
@@ -68,11 +74,11 @@ export class GraphStore {
   public toGraph(metadata?: Record<string, unknown>, createdAt?: string): TimebombGraph {
     const graph: TimebombGraph = {
       schemaVersion: CURRENT_SCHEMA_VERSION,
-      nodes: this.getAllNodes().sort((a, b) => a.id.localeCompare(b.id)),
+      nodes: this.getAllNodes().sort((a, b) => compareCodepoints(a.id, b.id)),
       edges: this.getAllEdges().sort((a, b) => {
         const keyA = `${a.from}->${a.to}:${a.kind}`;
         const keyB = `${b.from}->${b.to}:${b.kind}`;
-        return keyA.localeCompare(keyB);
+        return compareCodepoints(keyA, keyB);
       }),
       metadata,
     };

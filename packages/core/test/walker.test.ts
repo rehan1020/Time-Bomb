@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { walkRepository, DEFAULT_TIMEBOMB_CONFIG } from '../src/index.js';
+import { walkRepository, DEFAULT_TIMEBOMB_CONFIG, compareCodepoints } from '../src/index.js';
 import path from 'node:path';
 
 const FIXTURES_DIR = path.resolve(__dirname, '../../../fixtures/wp2-parsers');
@@ -16,7 +16,7 @@ describe('Repository Walker', () => {
 
     // Ensure sorted order
     const paths = result1.files.map((f) => f.relativePath);
-    const sortedPaths = [...paths].sort((a, b) => a.localeCompare(b));
+    const sortedPaths = [...paths].sort(compareCodepoints);
     expect(paths).toEqual(sortedPaths);
   });
 

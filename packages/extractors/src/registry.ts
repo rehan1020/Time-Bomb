@@ -1,4 +1,4 @@
-import { Node, Edge, Diagnostic } from '@timebomb/schema';
+import { Node, Edge, Diagnostic, compareCodepoints } from '@timebomb/schema';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 import { DockerExtractor } from './docker.js';
 import { ComposeExtractor } from './compose.js';
@@ -69,9 +69,9 @@ export function runAllExtractors(
   }
 
   // Sort nodes and edges deterministically
-  const sortedNodes = Array.from(nodeMap.values()).sort((a, b) => a.id.localeCompare(b.id));
+  const sortedNodes = Array.from(nodeMap.values()).sort((a, b) => compareCodepoints(a.id, b.id));
   const sortedEdges = uniqueEdges.sort((a, b) =>
-    `${a.from}->${a.to}`.localeCompare(`${b.from}->${b.to}`),
+    compareCodepoints(`${a.from}->${a.to}`, `${b.from}->${b.to}`),
   );
 
   return { nodes: sortedNodes, edges: sortedEdges, diagnostics };

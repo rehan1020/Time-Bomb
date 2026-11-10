@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Node, Finding, Impact, Edge } from '@timebomb/schema';
+import { Node, Finding, Impact, Edge, compareCodepoints } from '@timebomb/schema';
 import { GraphStore } from '@timebomb/graph';
 import { scoreFinding, ScoreBreakdown } from '../src/rank.js';
 
@@ -219,7 +219,7 @@ describe('Phase R6: Scoring Semantics Acceptance Tests', () => {
         if (diff !== 0) return diff;
         const timeDiff = (a.daysRemaining ?? 99999) - (b.daysRemaining ?? 99999);
         if (timeDiff !== 0) return timeDiff;
-        return a.id.localeCompare(b.id);
+        return compareCodepoints(a.id, b.id);
       });
     };
 

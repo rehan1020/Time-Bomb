@@ -1,4 +1,4 @@
-import { Report, Finding } from '@timebomb/schema';
+import { Report, Finding, compareCodepoints } from '@timebomb/schema';
 import { ScoreBreakdown, computeFailureModeFactor } from '@timebomb/scoring';
 
 export interface MarkdownReportOptions {
@@ -129,7 +129,7 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
       const timeB = b.daysRemaining ?? Number.MAX_SAFE_INTEGER;
       const timeDiff = timeA - timeB;
       if (timeDiff !== 0) return timeDiff;
-      return a.id.localeCompare(b.id);
+      return compareCodepoints(a.id, b.id);
     });
 
     lines.push('### Findings Ordered by Rank (Blast Radius × Criticality)');
@@ -158,7 +158,7 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
       const scoreB = breakdowns.get(b.id)?.finalScore ?? 0;
       const scoreDiff = scoreB - scoreA;
       if (scoreDiff !== 0) return scoreDiff;
-      return a.id.localeCompare(b.id);
+      return compareCodepoints(a.id, b.id);
     });
 
     lines.push('### Findings Ordered by Time (Detonation Urgency)');

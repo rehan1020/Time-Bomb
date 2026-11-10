@@ -1,4 +1,4 @@
-import { Edge, ImpactPath, ImpactPathEdge } from '@timebomb/schema';
+import { Edge, ImpactPath, ImpactPathEdge, compareCodepoints } from '@timebomb/schema';
 import { GraphStore } from './store.js';
 
 /**
@@ -42,7 +42,7 @@ export function findPaths(
 
     // Follow outgoing dependencies deterministically
     const outgoing = [...store.getOutgoingEdges(item.currentNode)].sort((a, b) =>
-      `${a.to}:${a.kind}`.localeCompare(`${b.to}:${b.kind}`),
+      compareCodepoints(`${a.to}:${a.kind}`, `${b.to}:${b.kind}`),
     );
 
     for (const edge of outgoing) {
@@ -97,7 +97,7 @@ export function reverseTraverse(
     const { nodeId, isHard } = queue.shift()!;
     // Incoming edges point to nodes that depend on nodeId (caller -> callee) - sort deterministically
     const incoming = [...store.getIncomingEdges(nodeId)].sort((a, b) =>
-      `${a.from}:${a.kind}`.localeCompare(`${b.from}:${b.kind}`),
+      compareCodepoints(`${a.from}:${a.kind}`, `${b.from}:${b.kind}`),
     );
 
     for (const edge of incoming) {

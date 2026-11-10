@@ -1,4 +1,4 @@
-import { Impact, ImpactPath } from '@timebomb/schema';
+import { Impact, ImpactPath, compareCodepoints } from '@timebomb/schema';
 import { GraphStore } from './store.js';
 import { reverseTraverse, findPaths } from './traversal.js';
 
@@ -54,14 +54,14 @@ export function calculateImpact(
     }
   }
 
-  paths.sort((a, b) => a.nodes.join('->').localeCompare(b.nodes.join('->')));
+  paths.sort((a, b) => compareCodepoints(a.nodes.join('->'), b.nodes.join('->')));
 
   return {
     findingId: options?.findingId,
     nodeId: failedNodeId,
     hardReach: hardNodes.size,
     degradedReach: degradedNodes.size,
-    entryPoints: entryPoints.sort(),
+    entryPoints: entryPoints.sort(compareCodepoints),
     paths,
     lowerBound: true,
   };

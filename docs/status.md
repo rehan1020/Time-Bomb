@@ -46,4 +46,8 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **R8b**   | Test Identity and Reach Definition (V2, V4, V7) | Completed | tests, graph, scoring, report, fixtures, docs                                  |
 | **R8c**   | Report Rendering (V5)                           | Completed | report, fixtures/*/expected, docs                                              |
 | **R8d**   | Golden Governance and Doc State (V3)            | Completed | .github, docs, AGENTS.md, CONTRIBUTING.md                                      |
-| **Final** | End-to-End Verification                         | Completed | All packages                                                                   |
+| **R9a**   | Codepoint Comparator & No-localeCompare (W3)    | Completed | `schema`, `core`, `detectors`, `extractors`, `graph`, `report`, `scoring`      |
+| **R9b**   | Fail-Closed Golden Governance & Checks (W1, W2) | Pending   | `.github/workflows/ci.yml`, `test/ci-gates.test.ts`                           |
+| **R9c**   | Deep Safety & TZ/Locale Verification (W5)       | Pending   | `packages/core`, `packages/parsers`, `test/determinism.test.ts`                |
+| **R9d**   | Final End-to-End Execution & Log (W4)           | Pending   | `docs/verification-log.md`, `status.md`                                        |
+| **Final** | End-to-End Verification                         | Pending   | All packages (see docs/verification-log.md upon completion)                    |

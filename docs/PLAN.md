@@ -145,3 +145,12 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Added `.github/PULL_REQUEST_TEMPLATE.md` with PR description requirements, core product invariant checklists (DET-1, NET-1, EVID-1, CONF-1, LOWER-1, EXEC-1, Clock), and a mandatory "Golden changes" section.
 - Added automated CI step "Golden Changes PR Description Governance" in `.github/workflows/ci.yml` reading `GITHUB_EVENT_PATH` with `jq` to enforce that any PR modifying `fixtures/**/expected/**` contains a `Golden changes` section.
 - Enforcing tests: `test/ci-gates.test.ts` (`pr-template-has-golden-section`, `ci-golden-governance-step-present`).
+
+### Phase R9a: Codepoint Comparator and Elimination of localeCompare (W3)
+
+- Confirmed Fact W3: Shipped code contained 18 calls to `localeCompare` across 6 packages (`cli`, `core`, `detectors`, `extractors`, `graph`, `report`, `scoring`), risking locale-dependent ICU divergence under different OS platforms and system locales (DET-1).
+- Implemented `compareCodepoints(a, b)` in `@timebomb/schema` (and re-exported from `@timebomb/core`) using deterministic Unicode binary codepoint ordering (`a < b ? -1 : a > b ? 1 : 0`).
+- Replaced all 18 occurrences in shipped source and 2 test call sites with `compareCodepoints`.
+- Added automated determinism gate `no-localeCompare-in-shipped-source` in `test/determinism.test.ts` scanning `packages/*/src/**` and `apps/*/src/**` to permanently ban `localeCompare` in shipped code.
+- Verified that stored goldens in `fixtures/**/expected/**` remained 100% byte-identical.
+- Enforcing tests: `test/determinism.test.ts` (`no-localeCompare-in-shipped-source`), `test/goldens.test.ts`.

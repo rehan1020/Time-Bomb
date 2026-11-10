@@ -1,4 +1,4 @@
-import { Finding } from '@timebomb/schema';
+import { Finding, compareCodepoints } from '@timebomb/schema';
 import { Detector, DetectorContext } from './types.js';
 import { CertExpiryDetector } from './tb-cert-001/index.js';
 import { EolDetector } from './tb-eol-001/index.js';
@@ -59,7 +59,7 @@ export function runAllDetectors(
   }
 
   // Sort findings deterministically by ID
-  allFindings.sort((a, b) => a.id.localeCompare(b.id));
+  allFindings.sort((a, b) => compareCodepoints(a.id, b.id));
 
   return allFindings;
 }

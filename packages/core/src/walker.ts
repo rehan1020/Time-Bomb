@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { compareCodepoints } from '@timebomb/schema';
 import { TimebombConfig } from './config.js';
 
 export interface ScannedFile {
@@ -148,7 +149,7 @@ export async function walkRepository(
   function traverse(currentDir: string): void {
     const entries = fs.readdirSync(currentDir, { withFileTypes: true });
     // Sort entries deterministically by name
-    entries.sort((a, b) => a.name.localeCompare(b.name));
+    entries.sort((a, b) => compareCodepoints(a.name, b.name));
 
     for (const entry of entries) {
       const fullPath = path.join(currentDir, entry.name);
@@ -195,7 +196,7 @@ export async function walkRepository(
   allEntries.sort((a, b) => {
     const relA = path.relative(resolvedRoot, a).replace(/\\/g, '/').replace(/^\.\//, '');
     const relB = path.relative(resolvedRoot, b).replace(/\\/g, '/').replace(/^\.\//, '');
-    return relA.localeCompare(relB);
+    return compareCodepoints(relA, relB);
   });
 
   for (const filePath of allEntries) {
@@ -249,7 +250,7 @@ export async function walkRepository(
     }
   }
 
-  skipped.sort((a, b) => a.path.localeCompare(b.path));
+  skipped.sort((a, b) => compareCodepoints(a.path, b.path));
 
   return { files, skipped };
 }

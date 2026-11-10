@@ -86,6 +86,61 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
     ).toEqual([]);
   });
 
+  it('no-localeCompare-in-shipped-source: scan of shipped source finds zero localeCompare calls (DET-1)', () => {
+    const rootDir = path.resolve(__dirname, '..');
+    const packagesDir = path.join(rootDir, 'packages');
+    const appsDir = path.join(rootDir, 'apps');
+
+    const forbiddenPattern = /\blocaleCompare\b/;
+    const violations: Array<{ file: string; line: number; match: string }> = [];
+
+    function checkDirectory(dir: string): void {
+      if (!fs.existsSync(dir)) return;
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+
+        if (entry.isDirectory()) {
+          if (
+            entry.name === 'node_modules' ||
+            entry.name === 'dist' ||
+            entry.name === 'test' ||
+            entry.name === 'tests' ||
+            entry.name === 'fixtures' ||
+            entry.name === 'scripts'
+          ) {
+            continue;
+          }
+          checkDirectory(fullPath);
+        } else if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.js'))) {
+          const content = fs.readFileSync(fullPath, 'utf-8');
+          const lines = content.split('\n');
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i]!;
+            if (forbiddenPattern.test(line)) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('*') && !trimmed.startsWith('//')) {
+                violations.push({
+                  file: path.relative(rootDir, fullPath).replace(/\\/g, '/'),
+                  line: i + 1,
+                  match: trimmed,
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    checkDirectory(packagesDir);
+    checkDirectory(appsDir);
+
+    expect(
+      violations,
+      `Found forbidden localeCompare calls in shipped code: ${JSON.stringify(violations, null, 2)}`,
+    ).toEqual([]);
+  });
+
   it('determinism-cross-path: copy fixture to two different dirs, scan produces byte-identical outputs', async () => {
     const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-r1-'));
     const dirA = path.join(tempBase, 'checkout-alpha');

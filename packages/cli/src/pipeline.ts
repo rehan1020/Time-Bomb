@@ -7,7 +7,7 @@ import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
 import { checkDefaultSnapshotStaleness } from '@timebomb/eol-data';
 import type { Report, Impact, Node, NodeType, Diagnostic } from '@timebomb/schema';
-import { CURRENT_SCHEMA_VERSION, createModuleNodeId } from '@timebomb/schema';
+import { CURRENT_SCHEMA_VERSION, createModuleNodeId, compareCodepoints } from '@timebomb/schema';
 
 export interface PipelineOptions {
   repoPath: string;
@@ -75,7 +75,7 @@ export function resolveNodeSelector(
   }
 
   // Deterministically sort candidates by node.id
-  candidates.sort((a, b) => a.id.localeCompare(b.id));
+  candidates.sort((a, b) => compareCodepoints(a.id, b.id));
 
   if (candidates.length > 1) {
     return {
@@ -291,7 +291,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
 
   impacts.sort((a, b) =>
-    (a.findingId ?? a.nodeId ?? '').localeCompare(b.findingId ?? b.nodeId ?? ''),
+    compareCodepoints(a.findingId ?? a.nodeId ?? '', b.findingId ?? b.nodeId ?? ''),
   );
 
   // Deterministically sort findings by rank:
@@ -307,7 +307,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     const timeB = b.daysRemaining ?? Number.MAX_SAFE_INTEGER;
     const timeDiff = timeA - timeB;
     if (timeDiff !== 0) return timeDiff;
-    return a.id.localeCompare(b.id);
+    return compareCodepoints(a.id, b.id);
   });
 
   // Stage 7: Score chokepoints

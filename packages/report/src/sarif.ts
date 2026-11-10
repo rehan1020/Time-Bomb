@@ -1,4 +1,4 @@
-import { Report, FindingSeverity } from '@timebomb/schema';
+import { Report, FindingSeverity, compareCodepoints } from '@timebomb/schema';
 
 export interface SarifPhysicalLocation {
   artifactLocation: { uri: string };
@@ -154,7 +154,7 @@ export function renderSarifReport(report: Report): SarifLog {
             name: 'Timebomb',
             version: '1.1.0',
             informationUri: 'https://github.com/timebomb-dev/timebomb',
-            rules: Array.from(ruleMap.values()).sort((a, b) => a.id.localeCompare(b.id)),
+            rules: Array.from(ruleMap.values()).sort((a, b) => compareCodepoints(a.id, b.id)),
           },
         },
         invocations: [

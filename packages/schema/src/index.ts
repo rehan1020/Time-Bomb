@@ -1,5 +1,6 @@
 export * from './version.js';
 export * from './hash.js';
+export * from './compare.js';
 export * from './entities/node.js';
 export * from './entities/edge.js';
 export * from './entities/finding.js';

@@ -1,4 +1,4 @@
-import { Chokepoint } from '@timebomb/schema';
+import { Chokepoint, compareCodepoints } from '@timebomb/schema';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { calculateNodeCriticality } from './criticality.js';
 
@@ -40,7 +40,7 @@ export function calculateChokepoints(store: GraphStore, options?: ChokepointOpti
     if (b.reach !== a.reach) {
       return b.reach - a.reach;
     }
-    return a.nodeId.localeCompare(b.nodeId);
+    return compareCodepoints(a.nodeId, b.nodeId);
   });
 
   const topN = options?.topN ?? 10;
