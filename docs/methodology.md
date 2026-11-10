@@ -29,7 +29,10 @@ The Timebomb corpus represents a diverse, representative sample of production co
 
 Because temporal failures are time-dependent, static scanning must be completely deterministic:
 
-- **Zero Network Execution**: Scans never query remote servers, OCSP endpoints, or package registries at scan time. All EOL dates and action deprecations are vendored in deterministic offline snapshots.
+- **Zero Network Execution (NET-1 Evidence)**:
+  Scans never query remote servers, OCSP endpoints, or package registries at scan time. All EOL dates and action deprecations are vendored in deterministic offline snapshots. Complete NET-1 assurance consists of two independent verification pillars:
+  1. _In-Process Network Guard_: The test harness intercepts `fetch`, `http`, `https`, `net`, `dns`, and `child_process` across all 14 workspaces (70 negative tests), preventing network calls throughout test execution.
+  2. _Isolated-Namespace Execution (`net-denied-scan`)_: In CI on Linux (`ubuntu-latest`), real scans of fixtures and repository self-scans are executed inside a dedicated Linux network namespace (`sudo unshare -n`) with loopback only. Prior to scanning, `scripts/net-isolation-probe.mjs` verifies that DNS lookups, raw TCP connections (1.1.1.1:443), and HTTP requests all fail.
 - **Clock Injection (`--now`)**: The analysis engine accepts an explicit time instant:
   $$\text{Clock} = T_{\text{simulated}}$$
   For any given repo commit and fixed $T_{\text{simulated}}$, the scan output is strictly byte-identical.

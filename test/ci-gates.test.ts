@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
+import { evaluateProbeResults } from '../scripts/net-isolation-probe.mjs';
 
 describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
   const rootDir = path.resolve(__dirname, '..');
@@ -126,6 +127,7 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
       'test/determinism.test.ts',
       'pnpm golden:update',
       'scripts/determinism-hashes.mjs',
+      'scripts/net-isolation-probe.mjs',
     ];
 
     for (const gate of criticalGates) {
@@ -223,5 +225,46 @@ Updated detector
 fixtures/cascade-basic/expected/report.md: updated formatting for days remaining.
 `;
     expect(validateGoldenPRBody(validBody).valid).toBe(true);
+  });
+
+  it('net-probe-evaluation: evaluates probe results and detects leaks accurately (X3)', () => {
+    // 1. All network calls failed -> isolated
+    const isolated = evaluateProbeResults({
+      dns: { success: false, error: 'ENOTFOUND' },
+      tcp: { success: false, error: 'ECONNREFUSED' },
+      fetch: { success: false, error: 'fetch failed' },
+    });
+    expect(isolated.isolated).toBe(true);
+    expect(isolated.leaks).toEqual([]);
+
+    // 2. DNS leak
+    const dnsLeak = evaluateProbeResults({
+      dns: { success: true, address: '93.184.216.34' },
+      tcp: { success: false, error: 'ECONNREFUSED' },
+      fetch: { success: false, error: 'fetch failed' },
+    });
+    expect(dnsLeak.isolated).toBe(false);
+    expect(dnsLeak.leaks.length).toBe(1);
+    expect(dnsLeak.leaks[0]).toContain('DNS resolved');
+
+    // 3. TCP leak
+    const tcpLeak = evaluateProbeResults({
+      dns: { success: false, error: 'ENOTFOUND' },
+      tcp: { success: true },
+      fetch: { success: false, error: 'fetch failed' },
+    });
+    expect(tcpLeak.isolated).toBe(false);
+    expect(tcpLeak.leaks.length).toBe(1);
+    expect(tcpLeak.leaks[0]).toContain('TCP connection succeeded');
+
+    // 4. Fetch leak
+    const fetchLeak = evaluateProbeResults({
+      dns: { success: false, error: 'ENOTFOUND' },
+      tcp: { success: false, error: 'ECONNREFUSED' },
+      fetch: { success: true, status: 200 },
+    });
+    expect(fetchLeak.isolated).toBe(false);
+    expect(fetchLeak.leaks.length).toBe(1);
+    expect(fetchLeak.leaks[0]).toContain('fetch succeeded');
   });
 });

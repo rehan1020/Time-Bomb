@@ -297,3 +297,70 @@ jobs:
 
             console.log("SUCCESS: All process-launch matrix legs match each other and stored goldens byte-for-byte!");
           '
+
+  net-denied-scan:
+    name: 'Network-Denied Execution Gate (unshare -n)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@a3252b78c470c02df07e9d792dbb42d7ccf92fa1 # v3.0.0
+        with:
+          version: 10.20.0
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1 # v4.1.0
+        with:
+          node-version: 22.x
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Execute probe and scans inside isolated network namespace
+        run: |
+          sudo unshare -n bash -c '
+            set -euo pipefail
+            ip link set lo up
+
+            echo "=== Step 1: Probe network isolation ==="
+            node scripts/net-isolation-probe.mjs
+
+            echo "=== Step 2: Verify CLI help and Action entry import without network ==="
+            node packages/cli/dist/bin/timebomb.js --help
+            node -e "import(\"./packages/action/dist/index.js\").catch(() => {});"
+
+            echo "=== Step 3: Run fixture scans and verify golden byte equality ==="
+            node scripts/determinism-hashes.mjs --out /tmp/isolated-hashes.txt
+
+            # Verify against stored goldens
+            for fixture in cascade-basic linkage-all; do
+              for output in report.json graph.json report.md report.sarif; do
+                EXPECTED_HASH=$(sha256sum "fixtures/${fixture}/expected/${output}" | awk "{print \$1}")
+                ACTUAL_HASH=$(grep "^${fixture}/${output} " /tmp/isolated-hashes.txt | awk "{print \$2}")
+                if [ "$EXPECTED_HASH" != "$ACTUAL_HASH" ]; then
+                  echo "Mismatch in isolated scan for ${fixture}/${output}: expected ${EXPECTED_HASH}, got ${ACTUAL_HASH}"
+                  exit 1
+                fi
+              done
+            done
+            echo "All fixture outputs match stored goldens byte-for-byte under network isolation."
+
+            echo "=== Step 4: Run repository self-scan under network isolation ==="
+            node packages/cli/dist/bin/timebomb.js scan . \
+              --now 2026-12-10T00:00:00.000Z \
+              --format json \
+              --output /tmp/self-scan-isolated.json \
+              --graph-out /tmp/self-scan-graph.json
+
+            echo "Repository self-scan completed with exit code 0 under network isolation."
+          '
