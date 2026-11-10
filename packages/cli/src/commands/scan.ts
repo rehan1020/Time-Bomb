@@ -34,6 +34,7 @@ export async function runScan(options: ScanCommandOptions): Promise<{
     now: options.now,
     configPath: options.configPath,
     minConfidence: options.minConfidence,
+    includeExperimental: options.includeExperimental,
   });
 
   if (result.staleSnapshot) {

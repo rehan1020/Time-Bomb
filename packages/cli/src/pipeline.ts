@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { walkRepository, TimebombClock, loadTimebombConfig } from '@timebomb/core';
 import { parseFile, ParsedFile } from '@timebomb/parsers';
-import { runAllDetectors } from '@timebomb/detectors';
+import { runAllDetectors, ALL_DETECTORS, type Detector } from '@timebomb/detectors';
 import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
@@ -15,6 +15,8 @@ export interface PipelineOptions {
   now?: string;
   configPath?: string;
   minConfidence?: 'exact' | 'heuristic';
+  includeExperimental?: boolean;
+  customDetectors?: Detector[];
 }
 
 export interface PipelineResult {
@@ -117,21 +119,40 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
 
   // Stage 3: Detect
-  const effectiveConfig = options.minConfidence
-    ? {
-        ...config,
-        detectors: {
-          ...config.detectors,
-          minConfidence: options.minConfidence,
-        },
-      }
-    : config;
+  const includeExperimental = Boolean(
+    options.includeExperimental ?? config.detectors.includeExperimental,
+  );
+  const effectiveConfig = {
+    ...config,
+    detectors: {
+      ...config.detectors,
+      ...(options.minConfidence ? { minConfidence: options.minConfidence } : {}),
+      includeExperimental,
+    },
+  };
 
-  const rawFindings = runAllDetectors({
-    files: parsedFiles,
-    clock,
-    config: effectiveConfig,
-  });
+  const diagnostics: Diagnostic[] = [];
+
+  const activeDetectors = options.customDetectors ?? ALL_DETECTORS;
+  const hasExperimental = activeDetectors.some((d) => d.experimental);
+
+  if (hasExperimental && !includeExperimental) {
+    diagnostics.push({
+      code: 'EXPERIMENTAL_DETECTORS_EXCLUDED',
+      message:
+        'Experimental detectors were excluded from scan (enable with --include-experimental)',
+      severity: 'info',
+    });
+  }
+
+  const rawFindings = runAllDetectors(
+    {
+      files: parsedFiles,
+      clock,
+      config: effectiveConfig,
+    },
+    activeDetectors,
+  );
 
   // Stage 4: Extract
   const extraction = runAllExtractors({
@@ -141,7 +162,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   // Stage 5: Link
   const graphStore = new GraphStore();
-  const diagnostics: Diagnostic[] = [];
   if (extraction.diagnostics) {
     diagnostics.push(...extraction.diagnostics);
   }

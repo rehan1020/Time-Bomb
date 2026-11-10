@@ -11,3 +11,6 @@ Thumbs.db
 .env.*
 !.env.example
 timebomb.graph.json
+pilot-out/
+**/pilot-out/**
+

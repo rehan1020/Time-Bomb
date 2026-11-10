@@ -12,5 +12,6 @@ export interface Detector {
   readonly id: string;
   readonly name: string;
   readonly defaultConfidence: 'exact' | 'heuristic';
+  readonly experimental?: boolean;
   detect(context: DetectorContext): Finding[];
 }

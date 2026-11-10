@@ -38,9 +38,14 @@ export function runAllDetectors(
   const allFindings: Finding[] = [];
   const disabledSet = new Set(context.config.detectors.disabled);
   const minConfidence = context.config.detectors.minConfidence;
+  const includeExperimental = Boolean(context.config.detectors.includeExperimental);
 
   for (const detector of detectors) {
     if (disabledSet.has(detector.id)) {
+      continue;
+    }
+
+    if (detector.experimental && !includeExperimental) {
       continue;
     }
 

@@ -13,6 +13,7 @@ export interface DetectorConfig {
   minConfidence: 'exact' | 'heuristic';
   failOn: 'critical' | 'high' | 'medium' | 'low' | 'none';
   disabled: string[];
+  includeExperimental?: boolean;
 }
 
 export interface DeclaredEdgeConfig {
@@ -56,6 +57,7 @@ export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
     minConfidence: 'heuristic',
     failOn: 'critical',
     disabled: [],
+    includeExperimental: false,
   },
   declaredEdges: [],
 };

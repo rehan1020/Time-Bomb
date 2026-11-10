@@ -31,6 +31,7 @@ Global Options:
   --output, -o <file>      Write report to file instead of stdout
   --graph-out <file>       Write dependency graph JSON to file (opt-in)
   --repo-ref <ref>         Repository name or commit reference (default: not specified)
+  --include-experimental   Include experimental tier detectors in analysis
   --help, -h               Show this help text
   --version, -v            Show Timebomb version
 `;
@@ -60,6 +61,7 @@ async function main() {
       'graph-out': { type: 'string' },
       'output-graph': { type: 'string' },
       'repo-ref': { type: 'string' },
+      'include-experimental': { type: 'boolean' },
       date: { type: 'string' },
       top: { type: 'string' },
       path: { type: 'string', short: 'p' },
@@ -84,6 +86,7 @@ async function main() {
           configPath: values.config as string | undefined,
           minConfidence: values['min-confidence'] as any,
           failOn: values['fail-on'] as any,
+          includeExperimental: Boolean(values['include-experimental']),
           output: values.output as string | undefined,
           outputGraph: (values['graph-out'] ?? values['output-graph']) as string | undefined,
         });

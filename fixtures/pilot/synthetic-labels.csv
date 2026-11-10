@@ -1,0 +1,16 @@
+repo,detector,file,startLine,endLine,findingId,label,notes
+repo-pilot-a,TB-CERT-001,certs/expired.crt,1,10,tb-cert-001-f1,TP,
+repo-pilot-a,TB-DATE-001,src/auth.ts,12,12,tb-date-001-f01,TP,
+repo-pilot-a,TB-DATE-001,src/billing.ts,45,45,tb-date-001-f02,TP,
+repo-pilot-a,TB-TODO-001,src/cleanup.ts,8,8,tb-todo-001-f1,TP,
+repo-pilot-a,TB-DATE-001,src/config.ts,10,10,tb-date-001-f03,FP,// Matches comparisons with hardcoded ISO dates: e.g. < new Date('2026-12-31')
+repo-pilot-a,TB-DATE-001,src/cron.ts,20,20,tb-date-001-f04,TP,
+repo-pilot-a,TB-TODO-001,src/deprecation.ts,14,14,tb-todo-001-f2,TP,
+repo-pilot-a,TB-DATE-001,src/gateway.ts,33,33,tb-date-001-f05,TP,
+repo-pilot-a,TB-DATE-001,src/legacy.ts,15,15,tb-date-001-f06,TP,
+repo-pilot-a,TB-DATE-001,src/logger.ts,5,5,tb-date-001-f07,FP,// Matches comparisons with hardcoded ISO dates: e.g. < new Date('2026-12-31')
+repo-pilot-a,TB-DATE-001,src/parser.ts,90,90,tb-date-001-f08,TP,
+repo-pilot-a,TB-DATE-001,src/routes.ts,50,50,tb-date-001-f09,TP,
+repo-pilot-a,TB-DATE-001,src/utils.ts,18,18,tb-date-001-f10,FP,// Example test cut-off 2026-11-01
+repo-pilot-a,TB-CERT-001,test/fixtures/cert.pem,1,10,tb-cert-001-f2,TP-test-only,
+repo-pilot-a,TB-DATE-001,test/mocks/date.ts,22,22,tb-date-001-f11,TP-test-only,
