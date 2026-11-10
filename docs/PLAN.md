@@ -136,3 +136,12 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
   - Escaped pipes (`\|`) across all markdown table cells to prevent table column delimiter distortion.
 - Regenerated stored fixture goldens with `pnpm golden:update`, verifying that only formatting differences occurred.
 - Enforcing tests: `packages/report/test/report.test.ts` (`markdown-no-double-bold`, `markdown-multiline-snippet-wellformed`, `markdown-table-cells-escape-pipes`), `test/goldens.test.ts`.
+
+### Phase R8d: Golden Governance and Human Setup State (V3)
+
+- Confirmed Fact V3: CI "Fixture Goldens Gate" catches un-regenerated goldens, but cannot verify whether human branch protection or CODEOWNERS reviews are enforced on GitHub without admin setup.
+- Documented "Human Setup & Governance Prerequisites" in `docs/required-checks.md` with unchecked checkboxes for org/repo administration.
+- Documented golden change requirements and workflow in `CONTRIBUTING.md` and `AGENTS.md`.
+- Added `.github/PULL_REQUEST_TEMPLATE.md` with PR description requirements, core product invariant checklists (DET-1, NET-1, EVID-1, CONF-1, LOWER-1, EXEC-1, Clock), and a mandatory "Golden changes" section.
+- Added automated CI step "Golden Changes PR Description Governance" in `.github/workflows/ci.yml` reading `GITHUB_EVENT_PATH` with `jq` to enforce that any PR modifying `fixtures/**/expected/**` contains a `Golden changes` section.
+- Enforcing tests: `test/ci-gates.test.ts` (`pr-template-has-golden-section`, `ci-golden-governance-step-present`).

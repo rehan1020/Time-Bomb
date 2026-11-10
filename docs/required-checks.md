@@ -64,3 +64,16 @@ The `main` branch is protected by GitHub branch protection settings:
 - **Require branches to be up to date before merging**.
 - **Require CODEOWNERS review for protected paths** (specifically `fixtures/**/expected/**` via `.github/CODEOWNERS`).
 - **Do not allow bypassing the above settings**.
+
+## 4. Human Setup & Governance Prerequisites
+
+The following organization and repository administration actions require human administrator permissions and cannot be verified or enforced strictly from within repository code:
+
+- [ ] Create the GitHub team `@timebomb/maintainers` in the organization.
+- [ ] Configure branch protection rules on branch `main` in repository settings.
+- [ ] Add required status checks matching CI workflow jobs:
+  - [ ] `Build, Typecheck & Format Check (20.x)`
+  - [ ] `Build, Typecheck & Format Check (22.x)`
+  - [ ] `Cross-Path Determinism & Architecture Gate`
+- [ ] Enable "Require review from Code Owners" for paths covered by `.github/CODEOWNERS` (`fixtures/**/expected/**`).
+- [ ] Require branches to be up to date before merging and disallow bypassing branch protection.

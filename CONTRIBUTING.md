@@ -64,3 +64,12 @@ We enforce [Conventional Commits](https://www.conventionalcommits.org/):
    - At least 1 edge case
 4. Add documentation in `docs/detectors/TB-<ID>.md`.
 5. Ensure tests pass without network access and with stable ordering.
+
+## Golden Fixture Governance
+
+Stored golden fixtures (`fixtures/**/expected/**`) preserve detector, graph, and report stability across the monorepo:
+
+- When an intentional detector, schema, or report emitter change modifies golden outputs, regenerate them using `pnpm golden:update`. Never edit goldens by hand.
+- Verify using `git diff fixtures/` that only intended changes occurred.
+- Any pull request that modifies files under `fixtures/**/expected/**` MUST include a `## Golden changes` section in the PR description explaining the delta. CI automatically verifies the presence of this section.
+- Golden changes require code-owner review and approval from `@timebomb/maintainers` (enforced via `.github/CODEOWNERS`).

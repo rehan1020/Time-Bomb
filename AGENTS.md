@@ -58,3 +58,13 @@ To update stored test goldens after intentional schema or emitter changes:
 ```bash
 pnpm golden:update    # Regenerates stored fixture goldens with pinned clock
 ```
+
+---
+
+## 4. Golden Fixture Governance
+
+Stored golden files (`fixtures/**/expected/**`) are protected by `.github/CODEOWNERS`:
+
+- When an intentional detector, schema, or report formatting change modifies golden output, regenerate using `pnpm golden:update`. Never edit goldens by hand.
+- Any PR that modifies files under `fixtures/**/expected/**` MUST contain a `## Golden changes` section in the PR description detailing what changed and why.
+- Golden changes require code-owner review and approval from `@timebomb/maintainers`.

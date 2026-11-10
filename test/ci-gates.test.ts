@@ -136,4 +136,30 @@ describe('Phase R7e Acceptance: CI Gates & Audit Verification', () => {
       );
     }
   });
+
+  it('pr-template-has-golden-section: .github/PULL_REQUEST_TEMPLATE.md exists with Golden changes and invariant checklist', () => {
+    const prTemplatePath = path.join(rootDir, '.github/PULL_REQUEST_TEMPLATE.md');
+    expect(fs.existsSync(prTemplatePath), '.github/PULL_REQUEST_TEMPLATE.md must exist').toBe(true);
+    const content = fs.readFileSync(prTemplatePath, 'utf-8');
+
+    // Must have Golden changes section
+    expect(content).toMatch(/##\s+Golden changes/i);
+
+    // Must have checklist for core product invariants
+    const invariants = ['DET-1', 'NET-1', 'EVID-1', 'CONF-1', 'LOWER-1', 'EXEC-1'];
+    for (const inv of invariants) {
+      expect(content).toContain(inv);
+    }
+  });
+
+  it('ci-golden-governance-step-present: CI workflow includes PR description governance step for fixture goldens', () => {
+    expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
+    const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+    // Must have step checking PR body and GITHUB_EVENT_PATH with jq
+    expect(ciContent).toContain('GITHUB_EVENT_PATH');
+    expect(ciContent).toContain('jq');
+    expect(ciContent).toMatch(/Golden changes/i);
+    expect(ciContent).toContain('fixtures');
+  });
 });

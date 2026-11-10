@@ -59,6 +59,27 @@ jobs:
           pnpm golden:update
           git diff --exit-code fixtures/
 
+      - name: 'Golden Changes PR Description Governance'
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ -n "$GITHUB_EVENT_PATH" ] && [ -f "$GITHUB_EVENT_PATH" ]; then
+            PR_BODY=$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")
+            git fetch origin ${{ github.base_ref }} --depth=1 || true
+            CHANGED_GOLDENS=$(git diff --name-only origin/${{ github.base_ref }}...HEAD 2>/dev/null | grep -E '^fixtures/.*/expected/' || true)
+            if [ -n "$CHANGED_GOLDENS" ]; then
+              echo "PR modifies fixture goldens:"
+              echo "$CHANGED_GOLDENS"
+              if echo "$PR_BODY" | grep -qi "Golden changes"; then
+                echo "OK: PR body contains 'Golden changes' explanation."
+              else
+                echo "ERROR: PR modifies stored fixture goldens but PR description is missing required 'Golden changes' section."
+                exit 1
+              fi
+            else
+              echo "No fixture goldens modified in this PR."
+            fi
+          fi
+
   determinism:
     name: Cross-Path Determinism & Architecture Gate
     runs-on: ubuntu-latest
