@@ -30,6 +30,7 @@ Global Options:
   --fail-on <severity>     Exit code 1 if findings meet or exceed severity (critical, high, medium, low)
   --output, -o <file>      Write report to file instead of stdout
   --graph-out <file>       Write dependency graph JSON to file (opt-in)
+  --repo-ref <ref>         Repository name or commit reference (default: not specified)
   --help, -h               Show this help text
   --version, -v            Show Timebomb version
 `;
@@ -58,6 +59,7 @@ async function main() {
       output: { type: 'string', short: 'o' },
       'graph-out': { type: 'string' },
       'output-graph': { type: 'string' },
+      'repo-ref': { type: 'string' },
       date: { type: 'string' },
       top: { type: 'string' },
       path: { type: 'string', short: 'p' },
@@ -76,6 +78,7 @@ async function main() {
         const repoPath = positionals[1] || '.';
         const { exitCode, output } = await runScan({
           repoPath,
+          repoRef: values['repo-ref'] as string | undefined,
           now: values.now as string | undefined,
           format: values.format as any,
           configPath: values.config as string | undefined,

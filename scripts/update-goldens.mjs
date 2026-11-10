@@ -56,6 +56,32 @@ async function updateGoldens() {
     fs.writeFileSync(path.join(expectedDir, 'report.sarif'), reportSarif, 'utf-8');
   }
 
+  // Generate diff scenario goldens for diff-base vs diff-head
+  const diffBaseDir = path.join(rootDir, 'fixtures', 'diff-base');
+  const diffHeadDir = path.join(rootDir, 'fixtures', 'diff-head');
+  if (fs.existsSync(diffBaseDir) && fs.existsSync(diffHeadDir)) {
+    const diffExpectedDir = path.join(diffHeadDir, 'expected');
+    if (!fs.existsSync(diffExpectedDir)) {
+      fs.mkdirSync(diffExpectedDir, { recursive: true });
+    }
+    console.log('Generating diff goldens for diff-base vs diff-head...');
+    const { runDiff } = await import('../packages/cli/dist/commands/diff.js');
+    const diffMd = await runDiff({
+      base: diffBaseDir,
+      head: diffHeadDir,
+      format: 'markdown',
+      now: PINNED_NOW,
+    });
+    const diffJson = await runDiff({
+      base: diffBaseDir,
+      head: diffHeadDir,
+      format: 'json',
+      now: PINNED_NOW,
+    });
+    fs.writeFileSync(path.join(diffExpectedDir, 'diff.md'), diffMd.formatted + '\n', 'utf-8');
+    fs.writeFileSync(path.join(diffExpectedDir, 'diff.json'), diffJson.formatted + '\n', 'utf-8');
+  }
+
   console.log('All goldens successfully updated.');
 }
 

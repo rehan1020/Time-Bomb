@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
 import { runPipeline } from '../packages/cli/src/pipeline.js';
+import { runDiff } from '../packages/cli/src/commands/diff.js';
 import {
   renderJsonReport,
   renderMarkdownReport,
@@ -59,4 +60,30 @@ describe('Phase R7d Acceptance: Stored Goldens Verification', () => {
       expect(actualSarif).toBe(expectedSarif);
     });
   }
+
+  it('golden-diff-scenario: diff output matches stored goldens byte-for-byte', async () => {
+    const baseDir = path.resolve(__dirname, '../fixtures/diff-base');
+    const headDir = path.resolve(__dirname, '../fixtures/diff-head');
+    const expectedDir = path.join(headDir, 'expected');
+
+    const expectedDiffMd = fs.readFileSync(path.join(expectedDir, 'diff.md'), 'utf-8');
+    const expectedDiffJson = fs.readFileSync(path.join(expectedDir, 'diff.json'), 'utf-8');
+
+    const resultMd = await runDiff({
+      base: baseDir,
+      head: headDir,
+      format: 'markdown',
+      now: PINNED_NOW,
+    });
+
+    const resultJson = await runDiff({
+      base: baseDir,
+      head: headDir,
+      format: 'json',
+      now: PINNED_NOW,
+    });
+
+    expect(resultMd.formatted + '\n').toBe(expectedDiffMd);
+    expect(resultJson.formatted + '\n').toBe(expectedDiffJson);
+  });
 });

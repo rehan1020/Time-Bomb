@@ -14,7 +14,11 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
 
   lines.push('# Timebomb Scan Report');
   lines.push('');
-  lines.push(`- **Target Repository**: \`${report.repoRef}\``);
+  const repoDisplay =
+    !report.repoRef || report.repoRef === 'repository'
+      ? '(not specified; pass --repo-ref)'
+      : `\`${report.repoRef}\``;
+  lines.push(`- **Target Repository**: ${repoDisplay}`);
   lines.push(`- **Scanned At**: \`${report.scannedAt}\``);
   lines.push(
     `- **Clock**: \`${report.clock.now}\` (${report.clock.isSimulated ? 'Simulated --now' : 'Real-time'})`,

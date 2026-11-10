@@ -26,6 +26,7 @@ export interface DeclaredEdgeConfig {
 
 export interface TimebombConfig {
   version: string;
+  repoRef?: string;
   limits: ScanLimits;
   ignore: string[];
   detectors: DetectorConfig;
@@ -146,6 +147,7 @@ export function loadTimebombConfig(targetPath: string): TimebombConfig {
 
     return {
       version: parsed.version ?? DEFAULT_TIMEBOMB_CONFIG.version,
+      repoRef: parsed.repoRef,
       limits: {
         ...DEFAULT_TIMEBOMB_CONFIG.limits,
         ...(parsed.limits ?? {}),

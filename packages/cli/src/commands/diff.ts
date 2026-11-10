@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import { Report, Finding } from '@timebomb/schema';
+import { Report, Finding, compareCodepoints } from '@timebomb/schema';
+import { GraphStore, reverseTraverse } from '@timebomb/graph';
 import { runPipeline } from '../pipeline.js';
 
 export interface DiffCommandOptions {
@@ -9,38 +10,73 @@ export interface DiffCommandOptions {
   now?: string;
 }
 
+export interface DiffEdgeEvidence {
+  file: string;
+  line: number;
+  snippetRef?: string;
+  description?: string;
+}
+
+export interface DiffNewEdge {
+  from: string;
+  to: string;
+  kind: string;
+  evidence: DiffEdgeEvidence;
+}
+
+export interface DiffChangedFinding {
+  before: Finding;
+  after: Finding;
+  reachDelta: number;
+  hardReachDelta: number;
+  degradedReachDelta: number;
+  daysDelta: number | null;
+  newEdges: DiffNewEdge[];
+}
+
 export interface DiffResult {
   addedFindings: Finding[];
   resolvedFindings: Finding[];
-  changedFindings: Array<{
-    before: Finding;
-    after: Finding;
-    reachDelta: number;
-    daysDelta: number | null;
-  }>;
+  changedFindings: DiffChangedFinding[];
   totalHardReachDelta: number;
   totalDegradedReachDelta: number;
 }
 
-async function loadOrScanReport(pathOrReport: string, now?: string): Promise<Report> {
+interface LoadedData {
+  report: Report;
+  graphStore?: GraphStore;
+}
+
+async function loadOrScanData(pathOrReport: string, now?: string): Promise<LoadedData> {
   if (fs.existsSync(pathOrReport) && fs.statSync(pathOrReport).isFile()) {
     const raw = fs.readFileSync(pathOrReport, 'utf-8');
-    return JSON.parse(raw) as Report;
+    return { report: JSON.parse(raw) as Report };
   }
   const result = await runPipeline({ repoPath: pathOrReport, now });
-  return result.report;
+  return { report: result.report, graphStore: result.graphStore };
 }
 
 function getHardReach(report: Report, findingId: string): number {
   return report.impacts?.find((i) => i.findingId === findingId)?.hardReach ?? 0;
 }
 
+function getDegradedReach(report: Report, findingId: string): number {
+  return report.impacts?.find((i) => i.findingId === findingId)?.degradedReach ?? 0;
+}
+
+function escapeTableCell(value: string): string {
+  return value.replace(/\|/g, '\\|');
+}
+
 export async function runDiff(options: DiffCommandOptions): Promise<{
   diff: DiffResult;
   formatted: string;
 }> {
-  const baseReport = await loadOrScanReport(options.base, options.now);
-  const headReport = await loadOrScanReport(options.head, options.now);
+  const baseData = await loadOrScanData(options.base, options.now);
+  const headData = await loadOrScanData(options.head, options.now);
+
+  const baseReport = baseData.report;
+  const headReport = headData.report;
 
   const baseMap = new Map<string, Finding>();
   for (const f of baseReport.findings) {
@@ -54,37 +90,122 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
 
   const addedFindings: Finding[] = [];
   const resolvedFindings: Finding[] = [];
-  const changedFindings: Array<{
-    before: Finding;
-    after: Finding;
-    reachDelta: number;
-    daysDelta: number | null;
-  }> = [];
+  const changedFindings: DiffChangedFinding[] = [];
 
   for (const [id, headFinding] of headMap.entries()) {
     if (!baseMap.has(id)) {
       addedFindings.push(headFinding);
     } else {
       const baseFinding = baseMap.get(id)!;
-      const headReach = getHardReach(headReport, id);
-      const baseReach = getHardReach(baseReport, id);
-      const reachDelta = headReach - baseReach;
+      const headHard = getHardReach(headReport, id);
+      const baseHard = getHardReach(baseReport, id);
+      const hardReachDelta = headHard - baseHard;
+
+      const headDegraded = getDegradedReach(headReport, id);
+      const baseDegraded = getDegradedReach(baseReport, id);
+      const degradedReachDelta = headDegraded - baseDegraded;
 
       let daysDelta: number | null = null;
       if (headFinding.daysRemaining !== null && baseFinding.daysRemaining !== null) {
         daysDelta = headFinding.daysRemaining - baseFinding.daysRemaining;
       }
 
+      // Collect base propagating edges
+      const baseEdgeSet = new Set<string>();
+      if (baseData.graphStore) {
+        const baseRev = reverseTraverse(baseFinding.nodeId, baseData.graphStore);
+        const baseNodes = new Set([
+          ...baseRev.hardNodes,
+          ...baseRev.degradedNodes,
+          baseFinding.nodeId,
+        ]);
+        for (const edge of baseData.graphStore.getAllEdges()) {
+          if (baseNodes.has(edge.from) && baseNodes.has(edge.to)) {
+            baseEdgeSet.add(
+              `${edge.from}->${edge.to}:${edge.kind}:${edge.evidence?.file}:${edge.evidence?.line}`,
+            );
+          }
+        }
+      }
+      const baseImpact = baseReport.impacts?.find((i) => i.findingId === id);
+      for (const p of baseImpact?.paths ?? []) {
+        for (const e of p.edges) {
+          baseEdgeSet.add(`${e.from}->${e.to}:${e.kind}:${e.evidence.file}:${e.evidence.line}`);
+        }
+      }
+
+      // Collect head propagating edges not in base
+      const newEdgesMap = new Map<string, DiffNewEdge>();
+      if (headData.graphStore) {
+        const headRev = reverseTraverse(headFinding.nodeId, headData.graphStore);
+        const headNodes = new Set([
+          ...headRev.hardNodes,
+          ...headRev.degradedNodes,
+          headFinding.nodeId,
+        ]);
+        for (const edge of headData.graphStore.getAllEdges()) {
+          if (headNodes.has(edge.from) && headNodes.has(edge.to)) {
+            const key = `${edge.from}->${edge.to}:${edge.kind}:${edge.evidence?.file}:${edge.evidence?.line}`;
+            if (!baseEdgeSet.has(key) && !newEdgesMap.has(key)) {
+              newEdgesMap.set(key, {
+                from: edge.from,
+                to: edge.to,
+                kind: edge.kind,
+                evidence: {
+                  file: edge.evidence?.file ?? '',
+                  line: edge.evidence?.line ?? 1,
+                  snippetRef: edge.evidence?.snippetRef,
+                  description: edge.evidence?.description,
+                },
+              });
+            }
+          }
+        }
+      }
+      const headImpact = headReport.impacts?.find((i) => i.findingId === id);
+      for (const p of headImpact?.paths ?? []) {
+        for (const e of p.edges) {
+          const key = `${e.from}->${e.to}:${e.kind}:${e.evidence.file}:${e.evidence.line}`;
+          if (!baseEdgeSet.has(key) && !newEdgesMap.has(key)) {
+            newEdgesMap.set(key, {
+              from: e.from,
+              to: e.to,
+              kind: e.kind,
+              evidence: {
+                file: e.evidence.file,
+                line: e.evidence.line,
+                snippetRef: e.evidence.snippetRef,
+                description: e.evidence.description,
+              },
+            });
+          }
+        }
+      }
+
+      const newEdges = Array.from(newEdgesMap.values()).sort((a, b) => {
+        const cFile = compareCodepoints(a.evidence.file, b.evidence.file);
+        if (cFile !== 0) return cFile;
+        if (a.evidence.line !== b.evidence.line) return a.evidence.line - b.evidence.line;
+        const cFrom = compareCodepoints(a.from, b.from);
+        if (cFrom !== 0) return cFrom;
+        return compareCodepoints(a.to, b.to);
+      });
+
       if (
         headFinding.severity !== baseFinding.severity ||
-        reachDelta !== 0 ||
-        (daysDelta !== null && daysDelta !== 0)
+        hardReachDelta !== 0 ||
+        degradedReachDelta !== 0 ||
+        (daysDelta !== null && daysDelta !== 0) ||
+        newEdges.length > 0
       ) {
         changedFindings.push({
           before: baseFinding,
           after: headFinding,
-          reachDelta,
+          reachDelta: hardReachDelta,
+          hardReachDelta,
+          degradedReachDelta,
           daysDelta,
+          newEdges,
         });
       }
     }
@@ -168,16 +289,38 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
 
   if (changedFindings.length > 0) {
     lines.push(`#### 🔄 Changed Risk / Reach`);
-    lines.push(`| Finding ID | Severity Shift | Reach Delta | Days Left Delta |`);
-    lines.push(`|---|---|---|---|`);
+    lines.push(
+      `| Finding ID | Severity Shift | Hard Reach Delta | Degraded Reach Delta | Days Left Delta |`,
+    );
+    lines.push(`|---|---|---|---|---|`);
     for (const ch of changedFindings) {
       lines.push(
         `| \`${ch.before.id.slice(0, 12)}...\` | ${ch.before.severity} -> ${ch.after.severity} | ${
-          ch.reachDelta > 0 ? '+' : ''
-        }${ch.reachDelta} | ${ch.daysDelta !== null ? `${ch.daysDelta}d` : 'N/A'} |`,
+          ch.hardReachDelta > 0 ? '+' : ''
+        }${ch.hardReachDelta} | ${ch.degradedReachDelta > 0 ? '+' : ''}${
+          ch.degradedReachDelta
+        } | ${ch.daysDelta !== null ? `${ch.daysDelta}d` : 'N/A'} |`,
       );
     }
     lines.push(``);
+
+    for (const ch of changedFindings) {
+      if (ch.newEdges && ch.newEdges.length > 0) {
+        lines.push(`##### Propagating Edges Delta: \`${ch.before.id.slice(0, 12)}...\``);
+        lines.push(`| Edge | Kind | Location | Evidence |`);
+        lines.push(`|---|---|---|---|`);
+        for (const e of ch.newEdges) {
+          const loc = `\`${e.evidence.file}:${e.evidence.line}\``;
+          const desc = e.evidence.description
+            ? escapeTableCell(e.evidence.description)
+            : e.evidence.snippetRef
+              ? `\`${escapeTableCell(e.evidence.snippetRef)}\``
+              : '-';
+          lines.push(`| \`${e.from}\` -> \`${e.to}\` | \`${e.kind}\` | ${loc} | ${desc} |`);
+        }
+        lines.push(``);
+      }
+    }
   }
 
   if (addedFindings.length === 0 && resolvedFindings.length === 0 && changedFindings.length === 0) {

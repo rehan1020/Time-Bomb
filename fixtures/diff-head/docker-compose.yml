@@ -1,0 +1,10 @@
+version: '3.8'
+services:
+  api:
+    build: .
+    ports:
+      - '8080:8080'
+  admin:
+    image: node:20-alpine
+    volumes:
+      - ./certs/server.crt:/etc/ssl/certs/server.crt:ro

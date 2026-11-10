@@ -52,4 +52,5 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **R9d**   | Final End-to-End Execution & Log (W4)           | Completed | `docs/verification-log.md`, `docs/status.md`                                                   |
 | **R10a**  | Process-Launch Determinism (X2)                 | Completed | `scripts/determinism-hashes.mjs`, `.github/workflows/ci.yml`, `test/determinism.test.ts`, docs |
 | **R10b**  | Network-Denied Scan (X3)                        | Completed | `scripts/net-isolation-probe.mjs`, `.github/workflows/ci.yml`, `test/ci-gates.test.ts`, docs   |
+| **R10c**  | Diff Scenario and Explicit RepoRef (X5, X6)     | Completed | `fixtures/diff-*`, `cli`, `report`, `core`, `test/diff.test.ts`, `test/goldens.test.ts`, docs  |
 | **Final** | End-to-End Verification                         | Completed | Verified in full across monorepo (see [docs/verification-log.md](verification-log.md))         |
