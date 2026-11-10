@@ -417,4 +417,89 @@ describe('Phase R1 Acceptance: Identity & Determinism', () => {
       fs.rmSync(tempBase, { recursive: true, force: true });
     }
   });
+
+  it('determinism-tz-locale: cross-TZ and cross-locale scans produce byte-identical JSON, markdown, SARIF, and graph outputs', async () => {
+    const cascadeFixtureDir = path.resolve(__dirname, '../fixtures/cascade-basic');
+    const cascadeNow = '2026-12-10T00:00:00.000Z';
+    const tempBase = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-tz-locale-'));
+    const dirA = path.join(tempBase, 'dir-a');
+    const dirB = path.join(tempBase, 'dir-b');
+    const dirC = path.join(tempBase, 'dir-c');
+
+    copyDirRecursive(cascadeFixtureDir, dirA);
+    copyDirRecursive(cascadeFixtureDir, dirB);
+    copyDirRecursive(cascadeFixtureDir, dirC);
+
+    const origTZ = process.env.TZ;
+    const origLang = process.env.LANG;
+    const origLcAll = process.env.LC_ALL;
+
+    try {
+      // Run 1: Asia/Kolkata + C locale
+      process.env.TZ = 'Asia/Kolkata';
+      process.env.LANG = 'C';
+      process.env.LC_ALL = 'C';
+      const graphOutA = path.join(dirA, 'graph.json');
+      const resA = await runScan({
+        repoPath: dirA,
+        now: cascadeNow,
+        outputGraph: graphOutA,
+      });
+      const jsonA = renderJsonReport(resA.report);
+      const mdA = renderMarkdownReport(resA.report);
+      const sarifA = JSON.stringify(renderSarifReport(resA.report), null, 2);
+      const graphA = fs.readFileSync(graphOutA, 'utf-8');
+
+      // Run 2: America/Los_Angeles + en_US.UTF-8 locale
+      process.env.TZ = 'America/Los_Angeles';
+      process.env.LANG = 'en_US.UTF-8';
+      process.env.LC_ALL = 'en_US.UTF-8';
+      const graphOutB = path.join(dirB, 'graph.json');
+      const resB = await runScan({
+        repoPath: dirB,
+        now: cascadeNow,
+        outputGraph: graphOutB,
+      });
+      const jsonB = renderJsonReport(resB.report);
+      const mdB = renderMarkdownReport(resB.report);
+      const sarifB = JSON.stringify(renderSarifReport(resB.report), null, 2);
+      const graphB = fs.readFileSync(graphOutB, 'utf-8');
+
+      // Run 3: Europe/Istanbul + Turkish locale (tests dotless-i and locale-sensitive collation resilience)
+      process.env.TZ = 'Europe/Istanbul';
+      process.env.LANG = 'tr_TR.UTF-8';
+      process.env.LC_ALL = 'tr_TR.UTF-8';
+      const graphOutC = path.join(dirC, 'graph.json');
+      const resC = await runScan({
+        repoPath: dirC,
+        now: cascadeNow,
+        outputGraph: graphOutC,
+      });
+      const jsonC = renderJsonReport(resC.report);
+      const mdC = renderMarkdownReport(resC.report);
+      const sarifC = JSON.stringify(renderSarifReport(resC.report), null, 2);
+      const graphC = fs.readFileSync(graphOutC, 'utf-8');
+
+      // All outputs must be byte-identical across environments
+      expect(jsonA).toBe(jsonB);
+      expect(jsonA).toBe(jsonC);
+
+      expect(mdA).toBe(mdB);
+      expect(mdA).toBe(mdC);
+
+      expect(sarifA).toBe(sarifB);
+      expect(sarifA).toBe(sarifC);
+
+      expect(graphA).toBe(graphB);
+      expect(graphA).toBe(graphC);
+    } finally {
+      if (origTZ !== undefined) process.env.TZ = origTZ;
+      else delete process.env.TZ;
+      if (origLang !== undefined) process.env.LANG = origLang;
+      else delete process.env.LANG;
+      if (origLcAll !== undefined) process.env.LC_ALL = origLcAll;
+      else delete process.env.LC_ALL;
+      fs.rmSync(tempBase, { recursive: true, force: true });
+    }
+  });
 });
