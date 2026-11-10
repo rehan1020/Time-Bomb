@@ -69,18 +69,18 @@
 
 | Urgency Rank | Finding ID | Detector | Detonates At | Days Remaining | Rank Score | Primary Location |
 |---|---|---|---|---|---|---|
-| #1 | `find_3981e12` | `TB-GHA-001` | 2023-06-01 | ****EXPIRED (-1288d)**** | 1.18 | `.github/workflows/ci.yml:9` |
-| #2 | `find_bb1f6d6` | `TB-EOL-001` | 2026-04-30 | ****EXPIRED (-224d)**** | 1.76 | `Dockerfile:1` |
-| #3 | `find_8a44a2c` | `TB-EOL-001` | 2026-04-30 | ****EXPIRED (-224d)**** | 0.82 | `package.json:1` |
-| #4 | `find_7b715c6` | `TB-KEY-001` | 2026-09-11 | ****EXPIRED (-90d)**** | 0.76 | `src/index.js:25` |
-| #5 | `find_e63c993` | `TB-TODO-001` | 2026-11-30 | ****EXPIRED (-10d)**** | 0.76 | `src/index.js:9` |
-| #6 | `find_eee5313` | `TB-CERT-001` | 2026-12-09 | ****EXPIRED (-1d)**** | 2.82 | `certs/server.crt:1` |
+| #1 | `find_3981e12` | `TB-GHA-001` | 2023-06-01 | **EXPIRED (-1288d)** | 1.18 | `.github/workflows/ci.yml:9` |
+| #2 | `find_bb1f6d6` | `TB-EOL-001` | 2026-04-30 | **EXPIRED (-224d)** | 1.76 | `Dockerfile:1` |
+| #3 | `find_8a44a2c` | `TB-EOL-001` | 2026-04-30 | **EXPIRED (-224d)** | 0.82 | `package.json:1` |
+| #4 | `find_7b715c6` | `TB-KEY-001` | 2026-09-11 | **EXPIRED (-90d)** | 0.76 | `src/index.js:25` |
+| #5 | `find_e63c993` | `TB-TODO-001` | 2026-11-30 | **EXPIRED (-10d)** | 0.76 | `src/index.js:9` |
+| #6 | `find_eee5313` | `TB-CERT-001` | 2026-12-09 | **EXPIRED (-1d)** | 2.82 | `certs/server.crt:1` |
 | #7 | `find_0ac69d6` | `TB-LICENSE-001` | 2026-12-31 | **21d** | 0.76 | `src/index.js:12` |
 | #8 | `find_eddb5c5` | `TB-DATE-001` | 2026-12-31 | **21d** | 0.76 | `src/index.js:4` |
 | #9 | `find_99e8e01` | `TB-Y2038-001` | 2038-01-19 | **4058d** | 0.76 | `src/index.js:15` |
-| #10 | `find_22b36d6` | `TB-DST-001` | None | **Indefinite** | 0.76 | `src/index.js:18` |
-| #11 | `find_a05a255` | `TB-LEAP-001` | None | **Indefinite** | 0.76 | `src/index.js:21` |
-| #12 | `find_ffe5490` | `TB-CRON-001` | None | **Indefinite** | 0.59 | `.github/workflows/ci.yml:4` |
+| #10 | `find_22b36d6` | `TB-DST-001` | None | Indefinite | 0.76 | `src/index.js:18` |
+| #11 | `find_a05a255` | `TB-LEAP-001` | None | Indefinite | 0.76 | `src/index.js:21` |
+| #12 | `find_ffe5490` | `TB-CRON-001` | None | Indefinite | 0.59 | `.github/workflows/ci.yml:4` |
 
 ### Finding Details & Remediation
 
@@ -93,7 +93,7 @@
   - `certs/server.crt:1-19`: X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)
     ```
     Subject: CN=cascade.example.com
-Valid To: Dec  9 07:05:13 2026 GMT
+    Valid To: Dec  9 07:05:13 2026 GMT
     ```
 
 #### [CRITICAL] TB-EOL-001 (`find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6`)

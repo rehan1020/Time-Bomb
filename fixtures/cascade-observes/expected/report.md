@@ -39,8 +39,8 @@
 
 | Urgency Rank | Finding ID | Detector | Detonates At | Days Remaining | Rank Score | Primary Location |
 |---|---|---|---|---|---|---|
-| #1 | `find_bb1f6d6` | `TB-EOL-001` | 2026-04-30 | ****EXPIRED (-224d)**** | 0.88 | `Dockerfile:1` |
-| #2 | `find_eee5313` | `TB-CERT-001` | 2026-12-09 | ****EXPIRED (-1d)**** | 1.88 | `certs/server.crt:1` |
+| #1 | `find_bb1f6d6` | `TB-EOL-001` | 2026-04-30 | **EXPIRED (-224d)** | 0.88 | `Dockerfile:1` |
+| #2 | `find_eee5313` | `TB-CERT-001` | 2026-12-09 | **EXPIRED (-1d)** | 1.88 | `certs/server.crt:1` |
 
 ### Finding Details & Remediation
 
@@ -53,7 +53,7 @@
   - `certs/server.crt:1-19`: X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)
     ```
     Subject: CN=cascade.example.com
-Valid To: Dec  9 07:05:13 2026 GMT
+    Valid To: Dec  9 07:05:13 2026 GMT
     ```
 
 #### [CRITICAL] TB-EOL-001 (`find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6`)

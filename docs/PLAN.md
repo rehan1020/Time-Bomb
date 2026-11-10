@@ -126,3 +126,13 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 - Verified and enforced 5-point network guard test suite across all 14 workspace packages and apps (`fetch`, `http.request`, `net.connect`, `dns.lookup`, `child_process.spawn`).
 - Added `schema-1.0-compat` test validating stored schema 1.0.0 fixture against current schema 1.1.0 validators.
 - Enforcing tests: `test/linkage.test.ts` (`linkage-ids-are-relative`), `packages/graph/test/graph.test.ts` (`reach-excludes-origin`), `test/cascade.test.ts` (`optional-endpoint-degraded-only`), per-package `network-guard.test.ts`, `test/diagnostics-and-confidence.test.ts` (`schema-1.0-compat`).
+
+### Phase R8c: Report Rendering and Markdown Robustness (V5)
+
+- Confirmed Fact V5: Urgency table in markdown report rendered double bold `****EXPIRED (-224d)****`, and multi-line evidence snippets lacked 4-space indentation under list items.
+- Fixed `packages/report/src/markdown.ts`:
+  - Formatted days remaining once in time-urgency table without double nesting `**...**`.
+  - Emitted multi-line evidence snippets with 4-space indentation across all snippet lines under the list item, escaping internal triple backticks.
+  - Escaped pipes (`\|`) across all markdown table cells to prevent table column delimiter distortion.
+- Regenerated stored fixture goldens with `pnpm golden:update`, verifying that only formatting differences occurred.
+- Enforcing tests: `packages/report/test/report.test.ts` (`markdown-no-double-bold`, `markdown-multiline-snippet-wellformed`, `markdown-table-cells-escape-pipes`), `test/goldens.test.ts`.

@@ -36,7 +36,7 @@
 
 | Urgency Rank | Finding ID | Detector | Detonates At | Days Remaining | Rank Score | Primary Location |
 |---|---|---|---|---|---|---|
-| #1 | `find_bb1f6d6` | `TB-EOL-001` | 2026-04-30 | ****EXPIRED (-224d)**** | 0.88 | `Dockerfile:1` |
+| #1 | `find_bb1f6d6` | `TB-EOL-001` | 2026-04-30 | **EXPIRED (-224d)** | 0.88 | `Dockerfile:1` |
 
 ### Finding Details & Remediation
 

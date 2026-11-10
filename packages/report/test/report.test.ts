@@ -70,4 +70,73 @@ describe('Report Emitters (Markdown, JSON, SARIF, HTML)', () => {
     expect(html).toContain('id="timebomb-report-data"');
     expect(html).toContain('TB-CERT-001');
   });
+
+  it('markdown-no-double-bold: never emits double bold **** in tables', () => {
+    const expiredReport: Report = {
+      ...sampleReport,
+      findings: [
+        {
+          ...sampleReport.findings[0]!,
+          daysRemaining: -10,
+        },
+      ],
+    };
+    const md = renderMarkdownReport(expiredReport);
+    expect(md).not.toContain('****');
+  });
+
+  it('markdown-multiline-snippet-wellformed: all lines of multiline evidence snippets are indented by 4 spaces', () => {
+    const multilineReport: Report = {
+      ...sampleReport,
+      findings: [
+        {
+          ...sampleReport.findings[0]!,
+          evidence: [
+            {
+              file: 'server.crt',
+              startLine: 1,
+              endLine: 2,
+              snippet: 'Subject: CN=test\nValid To: Dec 9 2026',
+            },
+          ],
+        },
+      ],
+    };
+    const md = renderMarkdownReport(multilineReport);
+    const lines = md.split('\n');
+    const fenceIndices: number[] = [];
+    lines.forEach((l, idx) => {
+      if (l.trim() === '```') fenceIndices.push(idx);
+    });
+    expect(fenceIndices.length).toBeGreaterThanOrEqual(2);
+    for (let i = fenceIndices[0]! + 1; i < fenceIndices[1]!; i++) {
+      expect(lines[i]!.startsWith('    ')).toBe(true);
+    }
+  });
+
+  it('markdown-table-cells-escape-pipes: pipes inside table cells are escaped with backslash', () => {
+    const pipeReport: Report = {
+      ...sampleReport,
+      chokepoints: [
+        {
+          nodeId: 'node_test',
+          reach: 5,
+          label: 'app | worker',
+          score: 5.0,
+        },
+      ],
+      diagnostics: [
+        {
+          code: 'TEST_DIAG',
+          message: 'Error with pipe | in message',
+          severity: 'warning',
+          file: 'test.ts',
+          line: 1,
+        },
+      ],
+    };
+    const md = renderMarkdownReport(pipeReport);
+    expect(md).toContain('`app \\| worker`');
+    expect(md).toContain('Error with pipe \\| in message');
+  });
 });

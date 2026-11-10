@@ -5,6 +5,10 @@ export interface MarkdownReportOptions {
   breakdowns?: Map<string, ScoreBreakdown>;
 }
 
+function escapeTableCell(value: string): string {
+  return value.replace(/\|/g, '\\|');
+}
+
 export function renderMarkdownReport(report: Report, options?: MarkdownReportOptions): string {
   const lines: string[] = [];
 
@@ -52,7 +56,7 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
           : 'Indefinite';
       const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
       lines.push(
-        `| \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | **${f.severity.toUpperCase()}** | ${f.confidence} | ${date} | ${days} | \`${loc}\` |`,
+        `| \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | **${escapeTableCell(f.severity.toUpperCase())}** | ${escapeTableCell(f.confidence)} | ${date} | ${days} | \`${escapeTableCell(loc)}\` |`,
       );
     }
     lines.push('');
@@ -109,7 +113,7 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
           : 'Indefinite';
       const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
       lines.push(
-        `| \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | ${bd.reachFactor.toFixed(2)} | ${bd.criticalityFactor.toFixed(2)} | ${bd.failureModeFactor.toFixed(2)} | ${bd.urgencyFactor.toFixed(2)}x | **${bd.finalScore.toFixed(2)}** | ${date} | ${days} |`,
+        `| \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | ${bd.reachFactor.toFixed(2)} | ${bd.criticalityFactor.toFixed(2)} | ${bd.failureModeFactor.toFixed(2)} | ${bd.urgencyFactor.toFixed(2)}x | **${bd.finalScore.toFixed(2)}** | ${date} | ${days} |`,
       );
     }
     lines.push('');
@@ -139,7 +143,7 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
       const bd = breakdowns.get(f.id)!;
       const loc = f.evidence[0] ? `${f.evidence[0].file}:${f.evidence[0].startLine}` : 'unknown';
       lines.push(
-        `| #${idx + 1} | \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | **${bd.finalScore.toFixed(2)}** | **${f.severity.toUpperCase()}** | ${f.confidence} | \`${loc}\` |`,
+        `| #${idx + 1} | \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | **${bd.finalScore.toFixed(2)}** | **${escapeTableCell(f.severity.toUpperCase())}** | ${escapeTableCell(f.confidence)} | \`${escapeTableCell(loc)}\` |`,
       );
     });
     lines.push('');
@@ -171,11 +175,11 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
         f.daysRemaining !== null
           ? f.daysRemaining <= 0
             ? `**EXPIRED (${f.daysRemaining}d)**`
-            : `${f.daysRemaining}d`
+            : `**${f.daysRemaining}d**`
           : 'Indefinite';
       const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
       lines.push(
-        `| #${idx + 1} | \`${f.id.slice(0, 12)}\` | \`${f.detectorId}\` | ${date} | **${days}** | ${bd.finalScore.toFixed(2)} | \`${loc}\` |`,
+        `| #${idx + 1} | \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | ${date} | ${days} | ${bd.finalScore.toFixed(2)} | \`${escapeTableCell(loc)}\` |`,
       );
     });
     lines.push('');
@@ -198,7 +202,10 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
         );
         if (ev.snippet) {
           lines.push('    ```');
-          lines.push(`    ${ev.snippet}`);
+          const safeSnippet = ev.snippet.replace(/```/g, '\\`\\`\\`');
+          for (const sLine of safeSnippet.split(/\r?\n/)) {
+            lines.push(`    ${sLine}`);
+          }
           lines.push('    ```');
         }
       }
@@ -216,7 +223,7 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
     for (let i = 0; i < report.chokepoints.length; i++) {
       const cp = report.chokepoints[i]!;
       lines.push(
-        `| #${i + 1} | \`${cp.label}\` | **${cp.reach} downstream nodes** | ${cp.score.toFixed(2)} | \`${cp.nodeId.slice(0, 12)}\` |`,
+        `| #${i + 1} | \`${escapeTableCell(cp.label)}\` | **${cp.reach} downstream nodes** | ${cp.score.toFixed(2)} | \`${escapeTableCell(cp.nodeId.slice(0, 12))}\` |`,
       );
     }
     lines.push('');
@@ -231,7 +238,9 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
     for (const d of report.diagnostics) {
       const loc = d.file ? (d.line ? `${d.file}:${d.line}` : d.file) : 'global';
       const sev = (d.severity ?? 'warning').toUpperCase();
-      lines.push(`| **${sev}** | \`${d.code}\` | \`${loc}\` | ${d.message} |`);
+      lines.push(
+        `| **${sev}** | \`${escapeTableCell(d.code)}\` | \`${escapeTableCell(loc)}\` | ${escapeTableCell(d.message)} |`,
+      );
     }
     lines.push('');
   }
