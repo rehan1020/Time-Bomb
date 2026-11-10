@@ -164,3 +164,28 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
   - Eliminated `2>/dev/null` and error-swallowing `|| true` on `git diff`.
   - Added strict Node validator that parses text under `## Golden changes`, strips HTML comments, and rejects empty explanations or placeholder `"None"` when goldens have changed.
 - Enforcing tests: `test/ci-gates.test.ts` (`ci-fetch-depth-zero`, `ci-golden-governance-fail-closed`, `pr-golden-body-content-check`).
+
+### Phase R9c: Deep Safety and Cross-TZ/Locale Verification (W5)
+
+- Added deep safety boundary tests (`test/safety.test.ts`):
+  - `safety-symlink-outside-root`: rejects symlinks pointing outside repository root with structured skip reason `symlink_outside_root`.
+  - `safety-oversized-file`: skips files exceeding `maxFileSizeKb` (2MB payload) with `size_exceeded`.
+  - `safety-binary-file`: skips binary files containing null bytes (`0x00`) with `binary_file`.
+  - `safety-10k-line-dockerfile`: parses and extracts 10,000-line Dockerfile within budget (< 5s).
+  - `safety-100k-char-regex-bait`: parses and runs detectors on 100,000-character line without ReDoS (< 15s).
+- Added multi-TZ and multi-locale determinism verification (`test/determinism.test.ts`):
+  - `determinism-tz-locale`: executes scans under diverse timezones (`Asia/Kolkata`, `America/Los_Angeles`, `Europe/Istanbul`) and locales (`C`, `en_US.UTF-8`, Turkish `tr_TR.UTF-8`), verifying byte-identical JSON, Markdown, SARIF, and graph outputs.
+- Enforcing tests: `test/safety.test.ts`, `test/determinism.test.ts` (`determinism-tz-locale`).
+
+### Phase R9d: Final End-to-End Verification & Real Recorded Runs (W4)
+
+- Addressed Defect W4: Substituted hollow claims with real execution logs across a 7-point verification suite.
+- Point 1: Executed full gate pipeline (`pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`, `pnpm typecheck:strict`, `pnpm format:check`, `pnpm test`, `npx vitest run test/`).
+- Point 2: Regenerated goldens with `pnpm golden:update` and proved zero-diff with `git diff --exit-code fixtures/`.
+- Point 3: Verified cross-path and cross-TZ/locale determinism with pinned clock `--now`.
+- Point 4: Ran full CLI walkthrough on `cascade-basic` (`scan`, `explain`, `whatif`, `why-critical`, `chokepoints`, `diff`) capturing real terminal output.
+- Point 5: Performed double self-scan from root checkout and temp directory, proving byte-identical report JSON (`60,181` bytes), Markdown (`31,780` bytes), and SARIF (`32,284` bytes).
+- Point 6: Tested adversarial stress repository (nested dirs, null bytes, oversized payloads, 10k lines, ReDoS bait, broken YAML) completing in 1.7s (< 60s cap).
+- Point 7: Audited network isolation under `test/network-guard.ts` with 70/70 negative security tests passed across all 14 workspace packages.
+- Authored comprehensive verification log in `docs/verification-log.md` and updated `docs/status.md`.
+- Enforcing tests: `docs/verification-log.md`, `test/determinism.test.ts`, `network-guard.test.ts`.

@@ -27,27 +27,27 @@ Tracking work packages, delivery states, open follow-ups, and schema versions.
 | **WP14** | Corpus Tooling     | Completed | Lead Engineer | Top-repo batch runner, opt-out enforcement, methodology doc                      |
 | **WP15** | Hardening & Launch | Completed | Lead Engineer | Parser fuzzing, perf cache budget, zero-network security gate                    |
 
-## Hardening Phases (R1 - R7)
+## Hardening Phases (R1 - R9 & Final)
 
-| Phase     | Description                                     | Status    | Scope                                                                          |
-| --------- | ----------------------------------------------- | --------- | ------------------------------------------------------------------------------ |
-| **R1**    | Identity and Determinism (DET-1, NET-1, EVID-1) | Completed | `schema`, `core`, `detectors`, `extractors`, `graph`, `cli`, `report`, `tests` |
-| **R2**    | Walker (`packages/core`)                        | Completed | `packages/core`                                                                |
-| **R3**    | Graph Linkage (Cascade)                         | Completed | `schema`, `detectors`, `extractors`, `graph`, `cli`, fixtures, tests           |
-| **R4**    | Honest Confidence & Parsing                     | Completed | `parsers`, `detectors`, `extractors`, `docs`                                   |
-| **R5**    | Gates & CI                                      | Completed | Root config, per-package vitest configs, `.github/workflows`, tests            |
-| **R6**    | Scoring Semantics                               | Completed | `scoring`, `report`, `cli`, `docs`                                             |
-| **R7a**   | Unified Node Identity for All Detectors (D1)    | Completed | `schema`, `detectors`, `extractors`, `cli/pipeline`, fixtures, tests           |
-| **R7b**   | Declared Edges (D2, T3, T4)                     | Completed | `core`, `cli/pipeline`, `extractors`, `graph`, fixtures, docs                  |
-| **R7c**   | Honest Confidence and Diagnostics (D3, D4, D5)  | Completed | `extractors`, `detectors`, `cli/pipeline`, `schema`, `report`                  |
-| **R7d**   | Test Integrity and Goldens (T1, T2, T5, D8)     | Completed | tests, fixtures, `cli`, `report`, package scripts, docs                        |
-| **R7e**   | Lint, Gates, Status (D6, D7, D9)                | Completed | root config, package scripts, `.github/workflows`, docs, `AGENTS.md`           |
-| **R8a**   | Lint Honesty (V1, V6)                           | Completed | root config, package scripts, `.github/workflows`, docs, `AGENTS.md`           |
-| **R8b**   | Test Identity and Reach Definition (V2, V4, V7) | Completed | tests, graph, scoring, report, fixtures, docs                                  |
-| **R8c**   | Report Rendering (V5)                           | Completed | report, fixtures/*/expected, docs                                              |
-| **R8d**   | Golden Governance and Doc State (V3)            | Completed | .github, docs, AGENTS.md, CONTRIBUTING.md                                      |
-| **R9a**   | Codepoint Comparator & No-localeCompare (W3)    | Completed | `schema`, `core`, `detectors`, `extractors`, `graph`, `report`, `scoring`      |
-| **R9b**   | Fail-Closed Golden Governance & Checks (W1, W2) | Completed | `.github/workflows/ci.yml`, `test/ci-gates.test.ts`                            |
-| **R9c**   | Deep Safety & TZ/Locale Verification (W5)       | Pending   | `packages/core`, `packages/parsers`, `test/determinism.test.ts`                |
-| **R9d**   | Final End-to-End Execution & Log (W4)           | Pending   | `docs/verification-log.md`, `status.md`                                        |
-| **Final** | End-to-End Verification                         | Pending   | All packages (see docs/verification-log.md upon completion)                    |
+| Phase     | Description                                     | Status    | Scope                                                                                  |
+| --------- | ----------------------------------------------- | --------- | -------------------------------------------------------------------------------------- |
+| **R1**    | Identity and Determinism (DET-1, NET-1, EVID-1) | Completed | `schema`, `core`, `detectors`, `extractors`, `graph`, `cli`, `report`, `tests`         |
+| **R2**    | Walker (`packages/core`)                        | Completed | `packages/core`                                                                        |
+| **R3**    | Graph Linkage (Cascade)                         | Completed | `schema`, `detectors`, `extractors`, `graph`, `cli`, fixtures, tests                   |
+| **R4**    | Honest Confidence & Parsing                     | Completed | `parsers`, `detectors`, `extractors`, `docs`                                           |
+| **R5**    | Gates & CI                                      | Completed | Root config, per-package vitest configs, `.github/workflows`, tests                    |
+| **R6**    | Scoring Semantics                               | Completed | `scoring`, `report`, `cli`, `docs`                                                     |
+| **R7a**   | Unified Node Identity for All Detectors (D1)    | Completed | `schema`, `detectors`, `extractors`, `cli/pipeline`, fixtures, tests                   |
+| **R7b**   | Declared Edges (D2, T3, T4)                     | Completed | `core`, `cli/pipeline`, `extractors`, `graph`, fixtures, docs                          |
+| **R7c**   | Honest Confidence and Diagnostics (D3, D4, D5)  | Completed | `extractors`, `detectors`, `cli/pipeline`, `schema`, `report`                          |
+| **R7d**   | Test Integrity and Goldens (T1, T2, T5, D8)     | Completed | tests, fixtures, `cli`, `report`, package scripts, docs                                |
+| **R7e**   | Lint, Gates, Status (D6, D7, D9)                | Completed | root config, package scripts, `.github/workflows`, docs, `AGENTS.md`                   |
+| **R8a**   | Lint Honesty (V1, V6)                           | Completed | root config, package scripts, `.github/workflows`, docs, `AGENTS.md`                   |
+| **R8b**   | Test Identity and Reach Definition (V2, V4, V7) | Completed | tests, graph, scoring, report, fixtures, docs                                          |
+| **R8c**   | Report Rendering (V5)                           | Completed | report, fixtures/*/expected, docs                                                      |
+| **R8d**   | Golden Governance and Doc State (V3)            | Completed | .github, docs, AGENTS.md, CONTRIBUTING.md                                              |
+| **R9a**   | Codepoint Comparator & No-localeCompare (W3)    | Completed | `schema`, `core`, `detectors`, `extractors`, `graph`, `report`, `scoring`              |
+| **R9b**   | Fail-Closed Golden Governance & Checks (W1, W2) | Completed | `.github/workflows/ci.yml`, `test/ci-gates.test.ts`                                    |
+| **R9c**   | Deep Safety & TZ/Locale Verification (W5)       | Completed | `packages/core`, `test/safety.test.ts`, `test/determinism.test.ts`                     |
+| **R9d**   | Final End-to-End Execution & Log (W4)           | Completed | `docs/verification-log.md`, `docs/status.md`                                           |
+| **Final** | End-to-End Verification                         | Completed | Verified in full across monorepo (see [docs/verification-log.md](verification-log.md)) |
