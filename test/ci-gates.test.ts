@@ -334,4 +334,20 @@ fixtures/cascade-basic/expected/report.md: updated formatting for days remaining
     expect(firstProbe).toBeLessThan(scanCall);
     expect(scanCall).toBeLessThan(secondProbe);
   });
+
+  it('ci-locale-install-explicit: asserts determinism-matrix explicitly installs locales package and verifies presence (Y6)', () => {
+    expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
+    const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+    const matrixJobMatch = ciContent.match(/determinism-matrix:[\s\S]*?(?=\n\s\s\w|$)/);
+    expect(matrixJobMatch, 'determinism-matrix job must be present').toBeTruthy();
+    const matrixContent = matrixJobMatch![0];
+
+    // Assert explicit apt-get update and apt-get install -y locales
+    expect(matrixContent).toMatch(/sudo apt-get update && sudo apt-get install -y locales/);
+
+    // Assert locale presence verification without || true
+    expect(matrixContent).not.toMatch(/locale-gen.*\|\|\s*true/);
+    expect(matrixContent).toMatch(/locale -a \| grep -i/);
+  });
 });
