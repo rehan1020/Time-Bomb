@@ -1,2 +1,16 @@
 export * from './types.js';
 export * from './runner.js';
+
+export interface ActionMetadata {
+  name: string;
+  version: string;
+  description: string;
+}
+
+export function getActionMetadata(): ActionMetadata {
+  return {
+    name: '@timebomb/action',
+    version: '1.0.0',
+    description: 'GitHub Action wrapper for Timebomb diff and PR commenting',
+  };
+}

@@ -94,8 +94,8 @@ jobs:
       - name: Self-Scan Report Artifact
         if: always()
         run: |
-          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --format json -o self-scan-report.json || true
-          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --format markdown -o self-scan-report.md || true
+          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --format json -o self-scan-report.json
+          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --format markdown -o self-scan-report.md
 
       - name: Upload Self-Scan Report
         if: always()
@@ -186,8 +186,10 @@ jobs:
       - name: Install locales
         run: |
           if [ "${{ matrix.locale }}" != "C" ] && [ "${{ matrix.locale }}" != "POSIX" ]; then
-            sudo locale-gen ${{ matrix.locale }} || true
-            sudo update-locale || true
+            sudo apt-get update && sudo apt-get install -y locales
+            sudo locale-gen ${{ matrix.locale }}
+            sudo update-locale
+            locale -a | grep -i "${{ matrix.locale }}"
           fi
 
       - name: Install pnpm
@@ -344,16 +346,17 @@ jobs:
 
       - name: Execute probe and scans inside isolated network namespace
         run: |
-          sudo unshare -n bash -c '
+          sudo env "PATH=$PATH" unshare -n bash -c '
             set -euo pipefail
+            command -v node && node --version
             ip link set lo up
 
-            echo "=== Step 1: Probe network isolation ==="
+            echo "=== Step 1: Probe network isolation before scans ==="
             node scripts/net-isolation-probe.mjs
 
             echo "=== Step 2: Verify CLI help and Action entry import without network ==="
             node packages/cli/dist/bin/timebomb.js --help
-            node -e "import(\"./packages/action/dist/index.js\").catch(() => {});"
+            node --input-type=module -e '\''import { getActionMetadata } from "./packages/action/dist/index.js"; const m = getActionMetadata(); if (!m?.name) process.exit(1);'\''
 
             echo "=== Step 3: Run fixture scans and verify golden byte equality ==="
             node scripts/determinism-hashes.mjs --out /tmp/isolated-hashes.txt
@@ -375,8 +378,11 @@ jobs:
             node packages/cli/dist/bin/timebomb.js scan . \
               --now 2026-12-10T00:00:00.000Z \
               --format json \
-              --output /tmp/self-scan-isolated.json \
+              -o /tmp/self-scan-isolated.json \
               --graph-out /tmp/self-scan-graph.json
 
-            echo "Repository self-scan completed with exit code 0 under network isolation."
+            echo "=== Step 5: Probe network isolation after scans ==="
+            node scripts/net-isolation-probe.mjs
+
+            echo "Repository self-scan and network isolation verified."
           '

@@ -267,4 +267,71 @@ fixtures/cascade-basic/expected/report.md: updated formatting for days remaining
     expect(fetchLeak.leaks.length).toBe(1);
     expect(fetchLeak.leaks[0]).toContain('fetch succeeded');
   });
+
+  it('ci-net-job-path-preserved: asserts the net-denied-scan run command passes PATH into unshare (Y2)', () => {
+    expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
+    const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+    // Extract net-denied-scan job section
+    const netJobMatch = ciContent.match(/net-denied-scan:[\s\S]*?(?=\n\s\s\w|$)/);
+    expect(netJobMatch, 'net-denied-scan job must be present').toBeTruthy();
+    const netJobContent = netJobMatch![0];
+
+    // Assert PATH preservation via sudo env "PATH=$PATH" unshare or sudo -E unshare
+    expect(netJobContent).toMatch(/sudo.*PATH=\$PATH.*unshare|sudo -E.*unshare/);
+  });
+
+  it('ci-no-swallowed-errors: asserts no command in ci.yml contains .catch(() => {}) or unauthorized || true (Y2)', () => {
+    expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
+    const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+    // 1. Zero instances of .catch(() => {}) anywhere in CI
+    expect(ciContent).not.toContain('.catch(() => {})');
+    expect(ciContent).not.toMatch(/\.catch\s*\(\s*\(\s*\)\s*=>\s*\{\s*\}\s*\)/);
+
+    // 2. No || true outside grep empty-match fallback assignments
+    const lines = ciContent.split('\n');
+    const unauthorizedOrTrue: string[] = [];
+    lines.forEach((line, idx) => {
+      if (line.includes('|| true')) {
+        const trimmed = line.trim();
+        // Allowlist only empty grep pattern assignments where grep exits 1 on 0 matches
+        const isAllowlistedGrep =
+          trimmed.includes('grep') &&
+          (trimmed.startsWith('CHANGED_GOLDENS=') || trimmed.startsWith('FORBIDDEN='));
+        if (!isAllowlistedGrep) {
+          unauthorizedOrTrue.push(`Line ${idx + 1}: ${trimmed}`);
+        }
+      }
+    });
+
+    expect(
+      unauthorizedOrTrue,
+      `Unauthorized '|| true' found in ci.yml: ${JSON.stringify(unauthorizedOrTrue, null, 2)}`,
+    ).toEqual([]);
+  });
+
+  it('ci-net-probe-before-and-after: asserts net-isolation-probe.mjs runs both before and after scans in net-denied-scan (Y2)', () => {
+    expect(fs.existsSync(ciWorkflowPath), 'CI workflow must exist').toBe(true);
+    const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+    const netJobMatch = ciContent.match(/net-denied-scan:[\s\S]*?(?=\n\s\s\w|$)/);
+    expect(netJobMatch, 'net-denied-scan job must be present').toBeTruthy();
+    const netJobContent = netJobMatch![0];
+
+    // Must invoke net-isolation-probe.mjs at least twice
+    const probeMatches = netJobContent.match(/scripts\/net-isolation-probe\.mjs/g);
+    expect(
+      probeMatches && probeMatches.length >= 2,
+      `net-isolation-probe.mjs must run before and after scans in net-denied-scan, found ${probeMatches?.length ?? 0}`,
+    ).toBe(true);
+
+    // Verify ordering: probe -> scan -> probe
+    const firstProbe = netJobContent.indexOf('scripts/net-isolation-probe.mjs');
+    const scanCall = netJobContent.indexOf('timebomb.js scan');
+    const secondProbe = netJobContent.lastIndexOf('scripts/net-isolation-probe.mjs');
+
+    expect(firstProbe).toBeLessThan(scanCall);
+    expect(scanCall).toBeLessThan(secondProbe);
+  });
 });

@@ -1,12 +1,19 @@
 import { describe, it, expect, vi } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
-import { runAction, GitHubClient, COMMENT_SIGNATURE } from '../src/index.js';
+import { runAction, GitHubClient, COMMENT_SIGNATURE, getActionMetadata } from '../src/index.js';
 
 const FIXTURE_DIR = path.resolve(__dirname, '../../../fixtures/wp2-parsers');
 const SIMULATED_NOW = '2026-03-01T00:00:00.000Z';
 
 describe('@timebomb/action GitHub Action runner', () => {
+  it('exports action metadata without side effects', () => {
+    const meta = getActionMetadata();
+    expect(meta.name).toBe('@timebomb/action');
+    expect(meta.version).toBe('1.0.0');
+    expect(meta.description).toContain('GitHub Action wrapper');
+  });
+
   it('runs scan and generates SARIF report without network', async () => {
     const sarifPath = path.resolve(__dirname, 'test-output.sarif');
 
