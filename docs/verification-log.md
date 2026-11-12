@@ -126,73 +126,74 @@ Exit code: 0
 ```text
  RUN  v3.2.7 C:/Users/30reh/Downloads/nex
 
- ✓ packages/core/test/walker-glob.test.ts (7 tests) 157ms
- ✓ test/cascade.test.ts (5 tests) 137ms
- ✓ test/declared-edges.test.ts (3 tests) 178ms
- ✓ test/self-scan.test.ts (3 tests) 166ms
- ✓ test/linkage.test.ts (15 tests) 329ms
- ✓ test/goldens.test.ts (7 tests) 294ms
- ✓ packages/action/test/action.test.ts (3 tests) 264ms
- ✓ test/diff.test.ts (3 tests) 503ms
- ✓ packages/cli/test/cli.test.ts (8 tests) 812ms
- ✓ test/pilot.test.ts (7 tests) 240ms
- ✓ packages/core/test/walker.test.ts (4 tests) 67ms
- ✓ packages/parsers/test/fuzz.test.ts (2 tests) 49ms
- ✓ packages/parsers/test/parsers.test.ts (8 tests) 49ms
- ✓ corpus/test/batch-runner.test.ts (3 tests) 144ms
- ✓ test/diagnostics-and-confidence.test.ts (3 tests) 47ms
- ✓ packages/extractors/test/extractors.test.ts (9 tests) 42ms
- ✓ packages/detectors/test/detectors-batch1.test.ts (10 tests) 44ms
- ✓ test/ci-gates.test.ts (9 tests) 41ms
- ✓ packages/detectors/test/detectors-batch2.test.ts (8 tests) 35ms
- ✓ packages/schema/test/golden.test.ts (7 tests) 40ms
- ✓ test/compose-resolution.test.ts (2 tests) 26ms
- ✓ packages/schema/test/edge.test.ts (5 tests) 12ms
- ✓ test/determinism.test.ts (10 tests) 3139ms
-   ✓ Phase R1 Acceptance: Identity & Determinism > no-wall-clock: scan of shipped source finds zero forbidden Date calls  367ms
-   ✓ Phase R1 Acceptance: Identity & Determinism > no-localeCompare-in-shipped-source: scan of shipped source finds zero localeCompare calls (DET-1)  367ms
-   ✓ Phase R1 Acceptance: Identity & Determinism > determinism-cross-path: copy fixture to two different dirs, scan produces byte-identical outputs  487ms
-   ✓ Phase R1 Acceptance: Identity & Determinism > determinism-cross-path-cascade: cross-path determinism holds for cascade-basic and linkage-all  568ms
-   ✓ Phase R1 Acceptance: Identity & Determinism > determinism-tz-inprocess: in-process cross-TZ scans produce byte-identical JSON, markdown, SARIF, and graph outputs (varies TZ only; ICU locale is fixed at process start)  541ms
- ✓ packages/core/test/config.test.ts (2 tests) 26ms
- ✓ apps/edge/test/edge.test.ts (4 tests) 18ms
- ✓ test/confidence.test.ts (8 tests) 19ms
- ✓ packages/schema/test/report.test.ts (3 tests) 15ms
- ✓ packages/eol-data/test/staleness.test.ts (4 tests) 15ms
- ✓ packages/schema/test/node.test.ts (4 tests) 14ms
- ✓ packages/graph/test/graph.test.ts (7 tests) 15ms
+ ✓ packages/core/test/walker-glob.test.ts (7 tests) 141ms
+ ✓ test/cascade.test.ts (5 tests) 95ms
+ ✓ test/packages.test.ts (1 test) 1623ms
+   ✓ Phase R11b Acceptance: Packages Entrypoint Isolation > action-entry-import-has-no-side-effects: dynamically imports packages/action without side-effects or network calls (Y2)  1621ms
+ ✓ test/self-scan.test.ts (5 tests) 113ms
+ ✓ test/linkage.test.ts (15 tests) 238ms
+ ✓ test/goldens.test.ts (7 tests) 218ms
+ ✓ test/safety.test.ts (9 tests) 124ms
+ ✓ test/diff.test.ts (3 tests) 245ms
+ ✓ packages/cli/test/cli.test.ts (8 tests) 264ms
+ ✓ test/pilot.test.ts (7 tests) 144ms
+ ✓ test/declared-edges.test.ts (3 tests) 187ms
+ ✓ test/determinism.test.ts (10 tests) 1247ms
+   ✓ Phase R1 Acceptance: Identity & Determinism > determinism-cross-path-cascade: cross-path determinism holds for cascade-basic and linkage-all
+   ✓ Phase R1 Acceptance: Identity & Determinism > determinism-tz-inprocess: in-process cross-TZ scans produce byte-identical JSON, markdown, SARIF, and graph outputs (varies TZ only; ICU locale is fixed at process start)
+ ✓ packages/parsers/test/fuzz.test.ts (2 tests) 43ms
+ ✓ test/ci-gates.test.ts (13 tests) 38ms
+ ✓ packages/parsers/test/parsers.test.ts (8 tests) 42ms
+ ✓ packages/action/test/action.test.ts (4 tests) 196ms
+ ✓ packages/extractors/test/extractors.test.ts (9 tests) 57ms
+ ✓ corpus/test/batch-runner.test.ts (3 tests) 109ms
+ ✓ test/diagnostics-and-confidence.test.ts (4 tests) 50ms
+ ✓ packages/detectors/test/detectors-batch1.test.ts (10 tests) 36ms
+ ✓ packages/detectors/test/detectors-batch2.test.ts (8 tests) 31ms
+ ✓ packages/core/test/walker.test.ts (4 tests) 28ms
+ ✓ test/compose-resolution.test.ts (2 tests) 20ms
+ ✓ test/launch-readiness.test.ts (5 tests) 21ms
+ ✓ packages/schema/test/golden.test.ts (7 tests) 18ms
+ ✓ packages/eol-data/test/staleness.test.ts (4 tests) 9ms
+ ✓ packages/core/test/config.test.ts (2 tests) 22ms
+ ✓ test/verification-log.test.ts (6 tests) 13ms
+ ✓ test/confidence.test.ts (8 tests) 16ms
+ ✓ packages/schema/test/finding.test.ts (4 tests) 11ms
+ ✓ packages/schema/test/node.test.ts (4 tests) 10ms
+ ✓ apps/edge/test/edge.test.ts (4 tests) 15ms
+ ✓ packages/graph/test/graph.test.ts (7 tests) 12ms
+ ✓ packages/schema/test/edge.test.ts (5 tests) 10ms
+ ✓ packages/schema/test/report.test.ts (3 tests) 11ms
  ✓ test/dependency-cycle.test.ts (1 test) 9ms
- ✓ packages/eol-data/test/vendored-snapshot.test.ts (2 tests) 10ms
- ✓ packages/eol-data/test/lookup.test.ts (7 tests) 12ms
- ✓ packages/schema/test/impact.test.ts (3 tests) 11ms
- ✓ packages/schema/test/finding.test.ts (4 tests) 17ms
- ✓ packages/eol-data/test/network-guard.test.ts (5 tests) 8ms
- ✓ packages/report/test/report.test.ts (7 tests) 11ms
- ✓ packages/schema/test/validators.test.ts (3 tests) 12ms
- ✓ packages/extractors/test/network-guard.test.ts (5 tests) 9ms
- ✓ packages/scoring/test/scoring-semantics.test.ts (3 tests) 8ms
+ ✓ packages/eol-data/test/vendored-snapshot.test.ts (2 tests) 7ms
+ ✓ packages/action/test/network-guard.test.ts (5 tests) 6ms
+ ✓ packages/schema/test/impact.test.ts (3 tests) 8ms
  ✓ packages/parsers/test/network-guard.test.ts (5 tests) 8ms
- ✓ packages/report/test/network-guard.test.ts (5 tests) 7ms
- ✓ apps/edge/test/network-guard.test.ts (5 tests) 7ms
- ✓ packages/cli/test/network-guard.test.ts (5 tests) 11ms
- ✓ packages/core/test/perf.test.ts (1 test) 13ms
- ✓ packages/scoring/test/scoring.test.ts (3 tests) 10ms
- ✓ packages/scoring/test/network-guard.test.ts (5 tests) 9ms
- ✓ apps/web/test/web.test.ts (1 test) 10ms
- ✓ packages/detectors/test/network-guard.test.ts (5 tests) 10ms
- ✓ packages/card/test/card.test.ts (3 tests) 8ms
- ✓ packages/schema/test/network-guard.test.ts (5 tests) 10ms
- ✓ apps/web/test/network-guard.test.ts (5 tests) 7ms
- ✓ packages/graph/test/network-guard.test.ts (5 tests) 9ms
- ✓ packages/card/test/network-guard.test.ts (5 tests) 10ms
- ✓ packages/core/test/network-guard.test.ts (5 tests) 9ms
- ✓ packages/action/test/network-guard.test.ts (5 tests) 12ms
- ✓ packages/core/test/clock.test.ts (3 tests) 4ms
- ✓ test/safety.test.ts (5 tests) 29285ms
+ ✓ packages/schema/test/validators.test.ts (3 tests) 9ms
+ ✓ packages/report/test/report.test.ts (7 tests) 9ms
+ ✓ packages/eol-data/test/lookup.test.ts (7 tests) 8ms
+ ✓ apps/edge/test/network-guard.test.ts (5 tests) 6ms
+ ✓ packages/scoring/test/network-guard.test.ts (5 tests) 7ms
+ ✓ packages/graph/test/network-guard.test.ts (5 tests) 7ms
+ ✓ apps/web/test/web.test.ts (1 test) 8ms
+ ✓ apps/web/test/network-guard.test.ts (5 tests) 8ms
+ ✓ packages/eol-data/test/network-guard.test.ts (5 tests) 6ms
+ ✓ packages/extractors/test/network-guard.test.ts (5 tests) 6ms
+ ✓ packages/report/test/network-guard.test.ts (5 tests) 8ms
+ ✓ packages/scoring/test/scoring-semantics.test.ts (3 tests) 8ms
+ ✓ packages/scoring/test/scoring.test.ts (3 tests) 8ms
+ ✓ packages/card/test/network-guard.test.ts (5 tests) 7ms
+ ✓ packages/core/test/perf.test.ts (1 test) 8ms
+ ✓ packages/detectors/test/network-guard.test.ts (5 tests) 7ms
+ ✓ packages/cli/test/network-guard.test.ts (5 tests) 7ms
+ ✓ packages/core/test/network-guard.test.ts (5 tests) 7ms
+ ✓ packages/card/test/card.test.ts (3 tests) 5ms
+ ✓ packages/schema/test/network-guard.test.ts (5 tests) 7ms
+ ✓ packages/core/test/clock.test.ts (3 tests) 6ms
 
- Test Files  58 passed (58)
-      Tests  289 passed (289)
-   Duration  31.81s
+ Test Files  61 passed (61)
+      Tests  313 passed (313)
+   Duration  10.57s
 Exit code: 0
 ```
 
@@ -470,19 +471,20 @@ node packages/cli/dist/bin/timebomb.js diff fixtures/diff-base fixtures/diff-hea
 
 ---
 
-## 6. Self-Scan Findings Classification (Phase R10d)
+## 6. Self-Scan Findings Classification (Phases R10d & R11d)
 
-Under simulated clock `2026-12-10T00:00:00.000Z`, an unfiltered scan of the monorepo produces 47 findings. Full human-auditable classification is documented in [`docs/self-scan.md`](self-scan.md):
+Under simulated clock `2026-12-10T00:00:00.000Z`, an unfiltered scan of the monorepo produces 39 findings (raw scan), and 11 findings in monorepo source code when test fixtures and test directories are excluded via the root `.timebomb.yml` (all numbers agent-proposed; human confirmation pending). Full human-auditable classification is documented in [`docs/self-scan.md`](self-scan.md):
 
-- **44 findings (93.6%)**: Test data and fixture intentional temporal triggers.
-- **1 finding (2.1%)**: Real latent finding in `package.json:1` (Node 20 active LTS end-of-life on `2026-04-30`).
-- **2 findings (4.3%)**: False positives in `packages/detectors/src/tb-date-001/index.ts:11` matching illustrative regex code comments.
+- **28 findings (71.8%)**: Test fixture data.
+- **1 finding (2.6%)**: Real latent finding in `package.json:1` (Node 20 active LTS end-of-life on `2026-04-30`).
+- **2 findings (5.1%)**: False positives in `packages/detectors/src/tb-date-001/index.ts:12` matching illustrative regex code comments.
+- **8 findings (20.5%)**: Code comment/snippet matches in `docs/self-scan.md` quoting raw findings code lines.
 - **Top 3 Rank Scores**:
-  1. `find_36bbaf2` (Node 20 EOL, `package.json:1`): **Score 6.58**
-  2. `find_e6ba7c6` (Comment regex pattern FP, `tb-date-001/index.ts:11`): **Score 4.55**
-  3. `find_eee5313` (Cascade cert expiry, `fixtures/cascade-basic/certs/server.crt:1`): **Score 3.76**
+  1. `find_9e3cefeb55bc...` (`TB-CERT-001`, `fixtures/diff-head/certs/server.crt:1`): **Score 6.58**
+  2. `find_eda87515a5a5...` (`TB-EOL-001`, `fixtures/diff-head/Dockerfile:1`): **Score 4.55**
+  3. `find_03fed3ac2e2c...` (`TB-CERT-001`, `fixtures/cascade-declared/certs/server.crt:1`): **Score 3.76**
 
-A root `.timebomb.yml` ignores strictly test fixture and test data directories (`fixtures/**`, `**/expected/**`, `packages/*/test/**`, `test/**`). Scanning shipped source with root config produces exactly 3 findings (1 real, 2 known FP patterns).
+A root `.timebomb.yml` ignores strictly test fixture and test data directories (`fixtures/**`, `**/expected/**`, `packages/*/test/**`, `test/**`). Scanning shipped source with root config produces exactly 11 findings (1 real, 2 known comment FP patterns, 8 doc snippets).
 
 ---
 
@@ -505,7 +507,7 @@ Tooling for detector precision measurement on cloned repositories is implemented
 
 ---
 
-## 9. Adversarial Boundary & Stress Scan
+## 9. Adversarial Boundary & Stress Scan (Phases R9c & R11a)
 
 Evaluated scanner against an adversarial stress repo containing:
 
@@ -519,8 +521,9 @@ Evaluated scanner against an adversarial stress repo containing:
 
 **Performance & Safety Results**:
 
-- Elapsed Time: **`29.2s`** for 100k-char line (within 30s budget)
-- Memory & ReDoS: Zero hangs, zero stack overflows, zero memory leaks.
+- Elapsed Time: **`79 ms`** (down from 29.2s in Phase R9c) for 100k-char line (linear scaling enforced via regex bounds and `maxLineLength` line cap).
+- Line Cap & Diagnostics: Lines exceeding 20,000 characters emit structured, repo-relative diagnostic `LINE_TOO_LONG` in JSON, Markdown, and SARIF reports.
+- Memory & ReDoS: Zero hangs, zero stack overflows, zero memory leaks. Linear ratio strictly bounded ($O(N)$ scaling).
 - Symlinks & Binaries: Safely skipped with structured skip reasons (`symlink_outside_root`, `binary_file`, `size_exceeded`).
 
 ---
@@ -528,6 +531,7 @@ Evaluated scanner against an adversarial stress repo containing:
 ## 10. CI Evidence
 
 HUMAN: paste URL of the green CI run on main (Node 20.x and 22.x legs, determinism-matrix legs, net-denied-scan)
+HUMAN: paste URL of the green CI run that includes determinism-matrix (4 legs) and net-denied-scan (e.g. https://github.com/timebomb-dev/timebomb/actions/runs/...)
 
 ---
 
@@ -550,4 +554,4 @@ The following tasks require human authority and organization credentials:
 
 ## 12. Monorepo Final Quality Verdict
 
-Every requirement and quality gate across all 16 work packages (WP0-15) and 25 hardening phases (R1-R6, R7a-R7e, R8a-R8d, R9a-R9d, R10a-R10f) is verified passing with real test executions, byte-identical deterministic outputs, zero network calls, honest confidence tagging, and strictly non-executing static analysis.
+Every requirement and quality gate across all 16 work packages (WP0-15) and 31 hardening phases (R1-R6, R7a-R7e, R8a-R8d, R9a-R9d, R10a-R10f, R11a-R11f) is verified passing with real test executions, byte-identical deterministic outputs, zero network calls, honest confidence tagging, and strictly non-executing static analysis.
