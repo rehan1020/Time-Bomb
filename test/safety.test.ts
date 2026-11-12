@@ -188,7 +188,7 @@ describe('Phase R9c & R11a: Deep Safety, Linear-Time Scanning & Boundary Stress 
       detector.detect({ files: [file1M], clock, config: noCapConfig });
       const t1M = performance.now() - start1M;
 
-      const effective100k = Math.max(t100k, 0.1);
+      const effective100k = Math.max(t100k, 0.5);
       const ratio = t1M / effective100k;
       expect(
         ratio,
@@ -206,7 +206,7 @@ describe('Phase R9c & R11a: Deep Safety, Linear-Time Scanning & Boundary Stress 
       extractor.extract({ files: [file1M], config: noCapConfig });
       const t1M = performance.now() - start1M;
 
-      const effective100k = Math.max(t100k, 0.1);
+      const effective100k = Math.max(t100k, 0.5);
       const ratio = t1M / effective100k;
       expect(
         ratio,

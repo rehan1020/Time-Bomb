@@ -107,4 +107,31 @@ describe('Phase R10d: Self-Scan Classification & Test-Data Ignore Verification',
       fs.rmSync(tmpB, { recursive: true, force: true });
     }
   });
+
+  it('self-scan-doc-no-stale-date: asserts docs/self-scan.md does not contain "ahead of April 2026" or present Node 20 EOL as future (Y4)', () => {
+    const docPath = path.resolve(__dirname, '../docs/self-scan.md');
+    expect(fs.existsSync(docPath), 'docs/self-scan.md must exist').toBe(true);
+    const content = fs.readFileSync(docPath, 'utf-8');
+
+    // Must not state "ahead of April 2026"
+    expect(content).not.toContain('ahead of April 2026');
+
+    // Must state that Node 20 reached end-of-life on 2026-04-30 (which is in the past relative to the project clock)
+    expect(content).toMatch(/2026-04-30/);
+    expect(content.toLowerCase()).toMatch(/in the past|past relative|already/);
+  });
+
+  it('adr-runtimes-status-proposed: asserts new ADR exists with Status PROPOSED and HUMAN placeholder (Y4)', () => {
+    const adrPath = path.resolve(__dirname, '../docs/decisions/004-supported-runtimes.md');
+    expect(
+      fs.existsSync(adrPath),
+      'ADR 004 must exist at docs/decisions/004-supported-runtimes.md',
+    ).toBe(true);
+    const content = fs.readFileSync(adrPath, 'utf-8');
+
+    expect(content).toMatch(/Status:\s*PROPOSED|## Status\s*\n\s*PROPOSED/i);
+    expect(content).toContain('HUMAN:');
+    expect(content).toMatch(/>=22/);
+    expect(content).toMatch(/20\.x/);
+  });
 });

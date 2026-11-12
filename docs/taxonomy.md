@@ -30,3 +30,13 @@ This document is the **Source of Truth** for detector IDs (`TB-*`), their signal
 The following recurring false-positive patterns have been observed during repository scans:
 
 - **TB-DATE-001 in Code Comments / Regex Examples**: Single-line code comments explaining date matching patterns or containing illustrative dates (e.g. `// Matches comparisons with hardcoded ISO dates: e.g. < new Date('2026-12-31')`) match regex heuristics. These should be treated as `false-positive` until comment-stripping or AST-aware scanning is introduced.
+
+### Shipped-Code Illustrative Comment Matching (`TB-DATE-001`)
+
+The line-matching heuristic in `TB-DATE-001` matches illustrative dates in docstrings or explanatory comments within shipped source code. Specifically, the detector matches its own comment in `packages/detectors/src/tb-date-001/index.ts:11` (or line 12):
+
+```ts
+// Matches comparisons with hardcoded ISO dates: e.g. < new Date('2026-12-31') or > '2026-12-31'
+```
+
+Because the regex line scanner is purely line-based and does not strip comments or evaluate an AST, this pattern produces 2 false positives on self-scan. These are documented and tracked in `docs/self-scan.md` under Follow-up `TB-FOLLOWUP-02`.

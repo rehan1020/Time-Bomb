@@ -8,12 +8,12 @@
 
 ## 1. Executive Summary
 
-A full static analysis self-scan of the repository root with simulated clock `--now 2026-12-10T00:00:00.000Z` detects **47 latent temporal findings** prior to test-data ignore configuration, and **3 latent temporal findings** in shipped monorepo source code when test fixtures and test directories are excluded via the root `.timebomb.yml`.
+A full static analysis self-scan of the repository root with simulated clock `--now 2026-12-10T00:00:00.000Z` detects **39 latent temporal findings** prior to test-data ignore configuration (raw scan), and **11 latent temporal findings** in monorepo source code when test fixtures and test directories are excluded via the root `.timebomb.yml` (all numbers agent-proposed; human confirmation pending).
 
-| Scan Scope                                   | Total Findings | Real      | Fixture / Test Data | False Positive | Unsure |
-| -------------------------------------------- | -------------- | --------- | ------------------- | -------------- | ------ |
-| **Raw Root Scan (No ignore config)**         | 47             | 1         | 44 (93.6%)          | 2              | 0      |
-| **Shipped Code (With root `.timebomb.yml`)** | 3              | 1 (33.3%) | 0 (0.0%)            | 2 (66.7%)      | 0      |
+| Scan Scope                                   | Total Findings | Real     | Fixture / Test Data | False Positive / Doc Snippets | Unsure |
+| -------------------------------------------- | -------------- | -------- | ------------------- | ----------------------------- | ------ |
+| **Raw Root Scan (No ignore config)**         | 39             | 1 (2.6%) | 28 (71.8%)          | 10 (25.6%)                    | 0      |
+| **Shipped Code (With root `.timebomb.yml`)** | 11             | 1 (9.1%) | 0 (0.0%)            | 10 (90.9%)                    | 0      |
 
 ---
 
@@ -43,7 +43,7 @@ The top 3 ranked latent findings by blast-radius composite score (Reach × Criti
 
 ## 3. Shipped Code Findings & Open Follow-ups
 
-When scanning shipped monorepo code with test data ignored, exactly 3 findings remain. Each real or false-positive finding is tracked below:
+When scanning monorepo code with test data ignored, 11 findings remain (agent-proposed; human confirmation pending): 1 real finding in `package.json:1`, 2 false positives in `packages/detectors/src/tb-date-001/index.ts:12`, and 8 illustrative documentation snippets in `docs/self-scan.md` quoting raw code lines. Each primary real or false-positive pattern is tracked below:
 
 ### Follow-up TB-FOLLOWUP-01: Root Node.js Engine Target EOL (Real)
 
@@ -52,8 +52,8 @@ When scanning shipped monorepo code with test data ignored, exactly 3 findings r
 - **Location**: `package.json:1`
 - **Evidence**: `"node": ">=20.0.0"`
 - **Agent Classification**: **REAL** (agent-proposed; human confirmation pending)
-- **Reasoning**: Under clock `2026-12-10`, Node.js 20.x reached official EOL on `2026-04-30`. While the monorepo also supports Node 22 on CI, the engine requirement permits Node 20.
-- **Recommended Action**: In a future release cycle ahead of April 2026, bump root `package.json` engines to `>=22.0.0`. Do not alter repo content now to hide findings.
+- **Reasoning**: Under simulated clock `2026-12-10`, Node.js 20.x reached official end-of-life on `2026-04-30` (which is 224 days in the past relative to the simulated project clock). The engine requirement in root `package.json` permits `"node": ">=20.0.0"`.
+- **Recommended Action**: See ADR 004 (`docs/decisions/004-supported-runtimes.md`) for proposed runtime policy options: (1) bump root `package.json` engines to `>=22.0.0` and drop 20.x from CI matrix, (2) keep 20.x as a courtesy leg with documented EOL status, or (3) keep current behavior. Note that Node 20 EOL is already in the past relative to the project clock. Do not alter repo content now to hide findings.
 
 ### Follow-up TB-FOLLOWUP-02: Comment Regex Example Matching in Detector (False Positive)
 

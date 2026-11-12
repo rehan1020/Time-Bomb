@@ -138,4 +138,14 @@ describe('Phase R7c: Diagnostics, Schema Compatibility, and Confidence Audit', (
       }
     }
   });
+
+  it('taxonomy-comment-fp-documented: asserts docs/taxonomy.md documents the comment FP pattern with file and line reference (Y5)', () => {
+    const taxPath = path.resolve(__dirname, '../docs/taxonomy.md');
+    expect(fs.existsSync(taxPath), 'docs/taxonomy.md must exist').toBe(true);
+    const content = fs.readFileSync(taxPath, 'utf-8');
+
+    expect(content).toContain('Known False-Positive Patterns');
+    expect(content).toMatch(/packages\/detectors\/src\/tb-date-001\/index\.ts:1[12]/);
+    expect(content).toContain('TB-DATE-001');
+  });
 });
