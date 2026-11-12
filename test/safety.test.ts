@@ -7,8 +7,9 @@ import { parseFile } from '@timebomb/parsers';
 import { ALL_EXTRACTORS } from '@timebomb/extractors';
 import { ALL_DETECTORS } from '@timebomb/detectors';
 import { runPipeline } from '@timebomb/cli';
+import { renderMarkdownReport, renderSarifReport } from '@timebomb/report';
 
-describe('Phase R9c: Deep Safety and Boundary Stress Tests (W5)', () => {
+describe('Phase R9c & R11a: Deep Safety, Linear-Time Scanning & Boundary Stress Tests', () => {
   it('safety-symlink-outside-root: rejects symlinks pointing outside repository root', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-symlink-root-'));
     const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-symlink-outside-'));
@@ -107,7 +108,7 @@ describe('Phase R9c: Deep Safety and Boundary Stress Tests (W5)', () => {
     expect(extraction.nodes.some((n) => n.label === 'node:20-alpine')).toBe(true);
   });
 
-  it('safety-100k-char-regex-bait: parses and runs detectors on 100,000-char line without ReDoS (< 30s)', () => {
+  it('safety-100k-char-regex-bait: parses and runs detectors on 100,000-char line without ReDoS (< 3s)', () => {
     const baitLine = `const secretKey = "${'A'.repeat(100000)}";\n`;
     const start = performance.now();
 
@@ -134,6 +135,193 @@ describe('Phase R9c: Deep Safety and Boundary Stress Tests (W5)', () => {
     }
 
     const elapsed = performance.now() - start;
-    expect(elapsed).toBeLessThan(30000); // Must complete in under 30 seconds without catastrophic backtracking
-  }, 40000);
+    expect(elapsed).toBeLessThan(3000); // Hardened: must complete in under 3 seconds without backtracking
+  });
+
+  it('scan-linear-scaling: for each detector and extractor, time 100k vs 1M character adversarial lines and ratio stays under 20x', () => {
+    const bait100k = `const secretKey = "${'A'.repeat(100000)}";\n`;
+    const bait1M = `const secretKey = "${'A'.repeat(1000000)}";\n`;
+    const parsed100k = parseFile('src/test.js', bait100k);
+    const parsed1M = parseFile('src/test.js', bait1M);
+    const clock = new TimebombClock('2026-12-10T00:00:00.000Z');
+    // Allow lines up to 2M characters so we test regex scaling directly without cap skipping
+    const noCapConfig = {
+      ...DEFAULT_TIMEBOMB_CONFIG,
+      limits: {
+        ...DEFAULT_TIMEBOMB_CONFIG.limits,
+        maxLineLength: 2000000,
+      },
+    };
+
+    const file100k = {
+      path: 'src/test.js',
+      relativePath: 'src/test.js',
+      content: bait100k,
+      contentHash: 'hash100k',
+      sizeBytes: bait100k.length,
+      language: parsed100k.language,
+    };
+    const file1M = {
+      path: 'src/test.js',
+      relativePath: 'src/test.js',
+      content: bait1M,
+      contentHash: 'hash1M',
+      sizeBytes: bait1M.length,
+      language: parsed1M.language,
+    };
+
+    // Fixed warm-up
+    for (const detector of ALL_DETECTORS) {
+      detector.detect({ files: [file100k], clock, config: noCapConfig });
+    }
+    for (const extractor of ALL_EXTRACTORS) {
+      extractor.extract({ files: [file100k], config: noCapConfig });
+    }
+
+    // Benchmark detectors
+    for (const detector of ALL_DETECTORS) {
+      const start100k = performance.now();
+      detector.detect({ files: [file100k], clock, config: noCapConfig });
+      const t100k = performance.now() - start100k;
+
+      const start1M = performance.now();
+      detector.detect({ files: [file1M], clock, config: noCapConfig });
+      const t1M = performance.now() - start1M;
+
+      const effective100k = Math.max(t100k, 0.1);
+      const ratio = t1M / effective100k;
+      expect(
+        ratio,
+        `Detector ${detector.id} exceeded linear ratio: 100k=${t100k.toFixed(2)}ms, 1M=${t1M.toFixed(2)}ms, ratio=${ratio.toFixed(2)}x`,
+      ).toBeLessThan(20);
+    }
+
+    // Benchmark extractors
+    for (const extractor of ALL_EXTRACTORS) {
+      const start100k = performance.now();
+      extractor.extract({ files: [file100k], config: noCapConfig });
+      const t100k = performance.now() - start100k;
+
+      const start1M = performance.now();
+      extractor.extract({ files: [file1M], config: noCapConfig });
+      const t1M = performance.now() - start1M;
+
+      const effective100k = Math.max(t100k, 0.1);
+      const ratio = t1M / effective100k;
+      expect(
+        ratio,
+        `Extractor ${extractor.name} exceeded linear ratio: 100k=${t100k.toFixed(2)}ms, 1M=${t1M.toFixed(2)}ms, ratio=${ratio.toFixed(2)}x`,
+      ).toBeLessThan(20);
+    }
+  });
+
+  it('safety-long-line-budget: single 100k line scan completes < 3s and 1M line scan < 15s, emitting LINE_TOO_LONG', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-budget-'));
+    try {
+      const file100k = path.join(tmp, 'file100k.js');
+      fs.writeFileSync(file100k, `const secretKey = "${'A'.repeat(100000)}";\n`);
+
+      const start100k = performance.now();
+      const res100k = await runPipeline({
+        repoPath: tmp,
+        now: '2026-12-10T00:00:00.000Z',
+      });
+      const elapsed100k = performance.now() - start100k;
+      expect(elapsed100k).toBeLessThan(3000); // Under 3s budget
+
+      const diag100k = res100k.report.diagnostics?.find((d) => d.code === 'LINE_TOO_LONG');
+      expect(diag100k).toBeDefined();
+      expect(diag100k!.file).toBe('file100k.js');
+      expect(diag100k!.line).toBe(1);
+
+      fs.unlinkSync(file100k);
+
+      const file1M = path.join(tmp, 'file1M.js');
+      fs.writeFileSync(file1M, `const secretKey = "${'A'.repeat(1000000)}";\n`);
+
+      const start1M = performance.now();
+      const res1M = await runPipeline({
+        repoPath: tmp,
+        now: '2026-12-10T00:00:00.000Z',
+      });
+      const elapsed1M = performance.now() - start1M;
+      expect(elapsed1M).toBeLessThan(15000); // Under 15s budget
+
+      const diag1M = res1M.report.diagnostics?.find((d) => d.code === 'LINE_TOO_LONG');
+      expect(diag1M).toBeDefined();
+      expect(diag1M!.file).toBe('file1M.js');
+      expect(diag1M!.line).toBe(1);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('long-line-diagnostic-wellformed: diagnostic sorted, repo-relative, present in all three output formats', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-diag-wellformed-'));
+    try {
+      fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmp, 'src/long.js'),
+        `const x = 1;\nconst big = "${'Z'.repeat(25000)}";\n`,
+      );
+
+      const res = await runPipeline({
+        repoPath: tmp,
+        now: '2026-12-10T00:00:00.000Z',
+      });
+
+      const diag = res.report.diagnostics?.find((d) => d.code === 'LINE_TOO_LONG');
+      expect(diag).toBeDefined();
+      expect(diag!.file).toBe('src/long.js');
+      expect(diag!.line).toBe(2);
+      expect(diag!.severity).toBe('warning');
+
+      // Check Markdown rendering
+      const md = renderMarkdownReport(res.report);
+      expect(md).toContain('## Diagnostics');
+      expect(md).toContain('LINE_TOO_LONG');
+      expect(md).toContain('src/long.js:2');
+
+      // Check SARIF rendering
+      const sarif = renderSarifReport(res.report);
+      const sarifResult = sarif.runs[0]?.results?.find((r: any) => r.ruleId === 'LINE_TOO_LONG');
+      expect(sarifResult).toBeDefined();
+      expect(sarifResult.locations[0].physicalLocation.artifactLocation.uri).toBe('src/long.js');
+      expect(sarifResult.locations[0].physicalLocation.region.startLine).toBe(2);
+
+      // Check JSON serialization
+      const jsonStr = JSON.stringify(res.report);
+      expect(jsonStr).toContain('"code":"LINE_TOO_LONG"');
+      expect(jsonStr).toContain('"file":"src/long.js"');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('long-line-det: two directories produce byte-identical outputs with long lines', async () => {
+    const dirA = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-det-a-'));
+    const dirB = fs.mkdtempSync(path.join(os.tmpdir(), 'timebomb-det-b-'));
+    try {
+      const content = `const a = 1;\nconst b = "${'K'.repeat(30000)}";\n`;
+      fs.writeFileSync(path.join(dirA, 'app.js'), content);
+      fs.writeFileSync(path.join(dirB, 'app.js'), content);
+
+      const resA = await runPipeline({ repoPath: dirA, now: '2026-12-10T00:00:00.000Z' });
+      const resB = await runPipeline({ repoPath: dirB, now: '2026-12-10T00:00:00.000Z' });
+
+      // JSON byte identical
+      expect(JSON.stringify(resA.report)).toBe(JSON.stringify(resB.report));
+
+      // Markdown byte identical
+      expect(renderMarkdownReport(resA.report)).toBe(renderMarkdownReport(resB.report));
+
+      // SARIF byte identical
+      expect(JSON.stringify(renderSarifReport(resA.report))).toBe(
+        JSON.stringify(renderSarifReport(resB.report)),
+      );
+    } finally {
+      fs.rmSync(dirA, { recursive: true, force: true });
+      fs.rmSync(dirB, { recursive: true, force: true });
+    }
+  });
 });

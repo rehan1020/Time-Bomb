@@ -8,6 +8,7 @@ export class DstSensitivityDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     // Fixed 24h day arithmetic added to dates: 86400 * 1000, 86400000, 24 * 3600
     const dstArithmeticRegex =
       /(?:\+\s*86400000|\+\s*\(?24\s*\*\s*60\s*\*\s*60\s*\*\s*1000\)?|\.addDays\s*\(\s*1\s*\))/;
@@ -25,6 +26,9 @@ export class DstSensitivityDetector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) {
+          continue;
+        }
         const match = line.match(dstArithmeticRegex);
 
         if (match) {

@@ -7,6 +7,7 @@ export interface ScanLimits {
   maxFileSizeKb: number;
   maxFiles: number;
   perFileTimeoutMs: number;
+  maxLineLength?: number;
 }
 
 export interface DetectorConfig {
@@ -28,6 +29,7 @@ export interface DeclaredEdgeConfig {
 export interface TimebombConfig {
   version: string;
   repoRef?: string;
+  maxLineLength?: number;
   limits: ScanLimits;
   ignore: string[];
   detectors: DetectorConfig;
@@ -40,6 +42,7 @@ export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
     maxFileSizeKb: 1024,
     maxFiles: 10000,
     perFileTimeoutMs: 5000,
+    maxLineLength: 20000,
   },
   ignore: [
     '**/node_modules/**',
@@ -147,12 +150,19 @@ export function loadTimebombConfig(targetPath: string): TimebombConfig {
             }))
           : DEFAULT_TIMEBOMB_CONFIG.declaredEdges;
 
+    const maxLineLength =
+      parsed.maxLineLength ??
+      parsed.limits?.maxLineLength ??
+      DEFAULT_TIMEBOMB_CONFIG.limits.maxLineLength;
+
     return {
       version: parsed.version ?? DEFAULT_TIMEBOMB_CONFIG.version,
       repoRef: parsed.repoRef,
+      maxLineLength,
       limits: {
         ...DEFAULT_TIMEBOMB_CONFIG.limits,
         ...(parsed.limits ?? {}),
+        maxLineLength,
       },
       ignore: Array.isArray(parsed.ignore)
         ? [...DEFAULT_TIMEBOMB_CONFIG.ignore, ...parsed.ignore]

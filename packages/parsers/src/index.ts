@@ -2,3 +2,4 @@ export * from './types.js';
 export * from './detect.js';
 export * from './cache.js';
 export * from './parse.js';
+export * from './lines.js';

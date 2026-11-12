@@ -8,6 +8,7 @@ export class LeapYearDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     const leapRegex =
       /(?:365\s*\*\s*24\s*\*\s*3600|365\s*\*\s*86400|['"]02-29['"]|['"]20\d\d-02-29['"])/;
 
@@ -24,6 +25,9 @@ export class LeapYearDetector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) {
+          continue;
+        }
         const match = line.match(leapRegex);
 
         if (match) {

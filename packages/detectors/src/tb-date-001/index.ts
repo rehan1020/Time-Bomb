@@ -8,6 +8,7 @@ export class DateCutoffDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     // Matches comparisons with hardcoded ISO dates: e.g. < new Date('2026-12-31') or > '2026-12-31'
     const dateComparisonRegex =
       /(?:<|>|<=|>=)\s*(?:new\s+Date\s*\(\s*)?['"](\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]\s*\)?/g;
@@ -25,6 +26,9 @@ export class DateCutoffDetector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) {
+          continue;
+        }
         dateComparisonRegex.lastIndex = 0;
         let match: RegExpExecArray | null;
 

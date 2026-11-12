@@ -8,6 +8,7 @@ export class LicenseExpiryDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     // Key/field names like license_expires, trial_end, valid_until, license_expiry
     const licenseKeyRegex =
       /(?:license_expiry|license_expires|trial_end|valid_until|licenseExpiry|trialEnd)\s*[:=]\s*['"]?(\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]?/i;
@@ -17,6 +18,9 @@ export class LicenseExpiryDetector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) {
+          continue;
+        }
         const match = line.match(licenseKeyRegex);
 
         if (match) {

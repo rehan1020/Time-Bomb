@@ -65,3 +65,13 @@ Unlike conventional security scanners that report vulnerabilities in isolation, 
 
 - Raw secrets, internal hostnames, and credentials discovered during research scans are automatically redacted.
 - Findings in private or proprietary codebases are never ingested into the public corpus.
+
+---
+
+## 6. Scanner Performance & Line Length Budget
+
+To prevent catastrophic regex backtracking and ReDoS vulnerabilities on oversized or minified files:
+
+- **Defense-in-Depth Cap (`maxLineLength`)**: Configuration key `maxLineLength` (default: 20,000 characters) enforces an upper bound on individual lines examined by regex/line-based detectors and extractors.
+- **Skipped Lines & Diagnostics**: Any line exceeding `maxLineLength` is skipped by line-based scanners. The pipeline emits a structured diagnostic with code `LINE_TOO_LONG`, repository-relative file path, first offending line number, and count of skipped lines.
+- **Structured Parsers Exemption**: Structured parsers (YAML, X.509/PEM, JSON claims) parse structured documents directly up to `maxFileSizeKb` (1,024 KB default) and are not bounded by line lengths.

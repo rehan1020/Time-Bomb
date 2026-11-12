@@ -23,6 +23,7 @@ This document is the **Source of Truth** for detector IDs (`TB-*`), their signal
 1. **Pure Functions**: Detectors take `(parsed file set, clock, config)` and return a list of findings without side effects or I/O.
 2. **Evidence Guaranteed**: Every emitted finding MUST provide the source file and line range.
 3. **Precision First**: Target precision is ≥ 80% on labeled corpora. When in doubt, downgrade confidence to `heuristic` or omit.
+4. **Linear Scaling & Line Cap (`maxLineLength`)**: All regex and line-based detectors operate in linear time with bounded patterns. Lines exceeding `maxLineLength` (default: 20,000 characters) are skipped to prevent ReDoS, emitting diagnostic `LINE_TOO_LONG`. Structured parsers (YAML, X.509/PEM, JSON claims) are exempt from the line cap.
 
 ## Known False-Positive Patterns
 

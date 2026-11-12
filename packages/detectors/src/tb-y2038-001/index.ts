@@ -11,8 +11,9 @@ export class Y2038Detector implements Detector {
     const findings: Finding[] = [];
     // Matches SQL INT timestamp columns, Prisma Int timestamps, or C int32 epoch
     const y2038Regex =
-      /(?:(\w+_at|\w+_time|timestamp|epoch|expires_at)\s+(?:INT|INTEGER|INT4)\b|@db\.Int\b.*?(?:timestamp|expires_at))/i;
+      /(?:(\b[a-zA-Z0-9]+_(?:at|time)\b|\b(?:timestamp|epoch|expires_at)\b)\s+(?:INT|INTEGER|INT4)\b|@db\.Int\b[^\r\n]*?\b(?:timestamp|expires_at)\b)/i;
 
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     const y2038Date = new Date(this.detonatesAt);
     const diffMs = y2038Date.getTime() - context.clock.nowMs();
     const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
@@ -22,6 +23,9 @@ export class Y2038Detector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength || !/int/i.test(line)) {
+          continue;
+        }
         const match = line.match(y2038Regex);
 
         if (match) {

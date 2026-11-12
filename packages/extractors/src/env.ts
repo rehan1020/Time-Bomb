@@ -7,6 +7,7 @@ export class EnvExtractor implements Extractor {
   public extract(context: ExtractorContext): ExtractionResult {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     const envRegex =
       /\b(?:process\.env\.([A-Z0-9_]+)|os\.environ(?:\.get)?\(\s*['"]([A-Z0-9_]+)['"])/g;
 
@@ -23,6 +24,7 @@ export class EnvExtractor implements Extractor {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) continue;
         envRegex.lastIndex = 0;
         let match: RegExpExecArray | null;
 

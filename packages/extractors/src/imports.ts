@@ -9,6 +9,7 @@ export class ImportsExtractor implements Extractor {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
     const fileByRelPath = new Map<string, string>();
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
 
     // Index all source files
     for (const file of context.files) {
@@ -78,6 +79,7 @@ export class ImportsExtractor implements Extractor {
       if (file.language === 'typescript' || file.language === 'javascript') {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i] ?? '';
+          if (line.length > maxLineLength) continue;
           tsJsImportRegex.lastIndex = 0;
           let match: RegExpExecArray | null;
 
@@ -145,6 +147,7 @@ export class ImportsExtractor implements Extractor {
       } else if (file.language === 'python') {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i] ?? '';
+          if (line.length > maxLineLength) continue;
           pyImportRegex.lastIndex = 0;
           let match: RegExpExecArray | null;
 

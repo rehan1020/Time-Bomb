@@ -7,6 +7,7 @@ export class EntrypointsExtractor implements Extractor {
   public extract(context: ExtractorContext): ExtractionResult {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     const routeRegex = /(?:app|router)\.(get|post|put|delete|patch)\s*\(\s*['"]([^'"]+)['"]/i;
     const pyRouteRegex = /@(?:app|router)\.(?:route|get|post)\s*\(\s*['"]([^'"]+)['"]/i;
 
@@ -23,6 +24,7 @@ export class EntrypointsExtractor implements Extractor {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) continue;
         const match = line.match(routeRegex) || line.match(pyRouteRegex);
 
         if (match) {

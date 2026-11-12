@@ -8,6 +8,7 @@ export class TodoDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     // Matches TODO(YYYY-MM-DD), FIXME(YYYY-MM-DD), TODO(YYYY), FIXME(YYYY)
     const todoRegex =
       /\b(?:TODO|FIXME)\s*\(\s*(\d{4}(?:-\d{2}(?:-\d{2})?)?)(?:\s*:\s*([^)]*))?\s*\)/i;
@@ -17,6 +18,9 @@ export class TodoDetector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) {
+          continue;
+        }
         const match = line.match(todoRegex);
 
         if (match) {

@@ -8,6 +8,7 @@ export class CronDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     const cronRegex =
       /(?:cron|schedule)(?::|\.schedule\(|\.cron\()?\s*['"]?([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)['"]?/gi;
 
@@ -16,6 +17,9 @@ export class CronDetector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) {
+          continue;
+        }
         cronRegex.lastIndex = 0;
         let match: RegExpExecArray | null;
 

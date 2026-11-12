@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { walkRepository, TimebombClock, loadTimebombConfig } from '@timebomb/core';
-import { parseFile, ParsedFile } from '@timebomb/parsers';
+import { parseFile, ParsedFile, checkLongLines } from '@timebomb/parsers';
 import { runAllDetectors, ALL_DETECTORS, type Detector } from '@timebomb/detectors';
 import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
@@ -132,6 +132,24 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   };
 
   const diagnostics: Diagnostic[] = [];
+
+  const maxLineLength =
+    effectiveConfig.limits?.maxLineLength ??
+    (effectiveConfig as { maxLineLength?: number }).maxLineLength ??
+    20000;
+
+  for (const file of parsedFiles) {
+    const longCheck = checkLongLines(file.content, maxLineLength);
+    if (longCheck.hasLongLines) {
+      diagnostics.push({
+        code: 'LINE_TOO_LONG',
+        message: `Line ${longCheck.firstLine} exceeds maxLineLength of ${maxLineLength} (${longCheck.skippedCount} line(s) skipped)`,
+        file: file.relativePath ?? file.path,
+        line: longCheck.firstLine,
+        severity: 'warning',
+      });
+    }
+  }
 
   const activeDetectors = options.customDetectors ?? ALL_DETECTORS;
   const hasExperimental = activeDetectors.some((d) => d.experimental);
@@ -335,6 +353,17 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   // Check EOL snapshot staleness
   const staleness = checkDefaultSnapshotStaleness(clock.nowDate());
+
+  // Sort diagnostics deterministically
+  diagnostics.sort((a, b) => {
+    const c0 = compareCodepoints(a.code, b.code);
+    if (c0 !== 0) return c0;
+    const c1 = compareCodepoints(a.file ?? '', b.file ?? '');
+    if (c1 !== 0) return c1;
+    const c2 = (a.line ?? 0) - (b.line ?? 0);
+    if (c2 !== 0) return c2;
+    return compareCodepoints(a.message, b.message);
+  });
 
   // Stage 8: Formulate Report
   const report: Report = {

@@ -16,6 +16,7 @@ export class DockerExtractor implements Extractor {
     const nodes: Node[] = [];
     const edges: Edge[] = [];
     const diagnostics: Diagnostic[] = [];
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
 
     for (const file of context.files) {
       if (file.language !== 'dockerfile') continue;
@@ -24,7 +25,9 @@ export class DockerExtractor implements Extractor {
       let currentImageId: string | null = null;
 
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i]?.trim() ?? '';
+        const rawLine = lines[i] ?? '';
+        if (rawLine.length > maxLineLength) continue;
+        const line = rawLine.trim();
         const lineNum = i + 1;
 
         // FROM base-image
