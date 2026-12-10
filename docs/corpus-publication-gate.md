@@ -10,7 +10,8 @@ All items below must be verified and checked by human maintainers:
 
 - [ ] **Minimum Repository Diversity**: The pilot corpus contains at least 20 distinct repositories representing at least 3 major programming languages (e.g. TypeScript, Python, Go) and deployment formats (Docker, Compose).
 - [ ] **Dual-Reviewer Consistency**: At least `HUMAN: percentage of sample (e.g. 20%)` of labeled findings were independently dual-labeled by a second reviewer, with an inter-annotator agreement (Cohen's kappa) of >= `HUMAN: minimum kappa threshold (e.g. 0.85)`.
-- [ ] **Minimum Statistical Sample**: Every detector claimed as `stable` has at least 10 independently labeled finding instances across the corpus.
+- [ ] **Minimum Statistical Sample**: Every detector claimed as `stable` has at least **30** independently labeled finding instances across the corpus (fewer than 30 must carry the `insufficient data` label alongside Wilson 95% confidence intervals).
+- [ ] **GitHub Terms & Scraping Ethics Review**: `HUMAN: confirm shallow cloning rate limits, GitHub Terms of Service compliance, and public-metrics opt-out handling.`
 - [ ] **Strict Precision Threshold**: Every `stable` detector achieves >= `HUMAN: threshold percentage (e.g. 80%)` strict precision (`tp / (tp + fp + benign-tp)`). Any detector falling below threshold is marked `experimental` or excluded from defaults.
 - [ ] **Opt-Out Compliance**: Confirmed that zero repositories in the evaluation set had placed a `.timebomb-pilot-opt-out` or `opt-out.txt` file, and no outstanding takedown requests are pending.
 - [ ] **Zero Synthetic Test Data**: Evaluations are run against real cloned public repositories, not local artificial fixtures or synthetic test cases.

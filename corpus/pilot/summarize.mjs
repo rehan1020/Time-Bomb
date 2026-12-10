@@ -70,6 +70,88 @@ export function formatPercent(numerator, denominator) {
   return `${((numerator / denominator) * 100).toFixed(1)}%`;
 }
 
+/**
+ * Wilson 95% confidence interval for binomial precision (p = successes / total).
+ */
+export function computeWilsonInterval(successes, total, z = 1.96) {
+  if (total <= 0) return { low: 0, high: 0 };
+  const p = successes / total;
+  const z2 = z * z;
+  const denom = 1 + z2 / total;
+  const center = p + z2 / (2 * total);
+  const margin = z * Math.sqrt((p * (1 - p) + z2 / (4 * total)) / total);
+  return {
+    low: Math.max(0, (center - margin) / denom),
+    high: Math.min(1, (center + margin) / denom),
+  };
+}
+
+/**
+ * Computes inter-annotator Cohen's kappa across paired categorical labels.
+ */
+export function computeCohensKappa(labelsA, labelsB) {
+  const n = Math.min(labelsA.length, labelsB.length);
+  if (n === 0) return 0;
+  const countsA = new Map();
+  const countsB = new Map();
+  let agree = 0;
+
+  for (let i = 0; i < n; i++) {
+    const a = String(labelsA[i]).trim().toUpperCase();
+    const b = String(labelsB[i]).trim().toUpperCase();
+    if (a === b) agree++;
+    countsA.set(a, (countsA.get(a) ?? 0) + 1);
+    countsB.set(b, (countsB.get(b) ?? 0) + 1);
+  }
+
+  const po = agree / n;
+  const categories = new Set([...countsA.keys(), ...countsB.keys()]);
+  let pe = 0;
+  for (const cat of categories) {
+    pe += ((countsA.get(cat) ?? 0) / n) * ((countsB.get(cat) ?? 0) / n);
+  }
+  if (1 - pe === 0) return 1;
+  return (po - pe) / (1 - pe);
+}
+
+/**
+ * Extended summary including Wilson 95% intervals and n < 30 "insufficient data" gating.
+ */
+export function summarizeLabelsWithStats(options) {
+  const base = summarizeLabels(options);
+  const rawRows = parseCsv(options.labelsCsvContent);
+  const header = rawRows[0] ?? [];
+  const colIdx = {};
+  for (let i = 0; i < header.length; i++) colIdx[header[i].trim()] = i;
+  const byDetector = new Map();
+
+  for (let r = 1; r < rawRows.length; r++) {
+    const row = rawRows[r];
+    const det = (row[colIdx.detector] ?? '').trim();
+    const lbl = (row[colIdx.label] ?? '').trim().toUpperCase();
+    if (!det || !lbl || lbl === 'UNSURE') continue;
+    const entry = byDetector.get(det) ?? { tp: 0, denom: 0 };
+    if (lbl === 'TP') {
+      entry.tp++;
+      entry.denom++;
+    } else if (lbl === 'TP-TEST-ONLY' || lbl === 'FP') {
+      entry.denom++;
+    }
+    byDetector.set(det, entry);
+  }
+
+  const extra = ['', '## Statistical Confidence (Wilson 95% CI, n >= 30 threshold)', ''];
+  for (const det of Array.from(byDetector.keys()).sort(compareCodepoints)) {
+    const st = byDetector.get(det);
+    const ci = computeWilsonInterval(st.tp, st.denom);
+    const sampleNote = st.denom < 30 ? 'insufficient data (n<30)' : 'sufficient sample';
+    extra.push(
+      `- \`${det}\`: strict=${formatPercent(st.tp, st.denom)} (${st.tp}/${st.denom}), 95% CI [${(ci.low * 100).toFixed(1)}%, ${(ci.high * 100).toFixed(1)}%] — ${sampleNote}`,
+    );
+  }
+  return base + extra.join('\n') + '\n';
+}
+
 export function summarizeLabels(options) {
   const { labelsCsvContent, labelsDir = '', anonymize = false } = options;
 
