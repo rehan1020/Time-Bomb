@@ -1,3 +1,4 @@
+import zlib from 'node:zlib';
 import { Report, FindingSeverity, compareCodepoints, stableStringify } from '@timebomb/schema';
 import { redactReport, encodeSarifUri, capSnippet, sanitizeForTerminal } from '@timebomb/redact';
 
@@ -15,6 +16,7 @@ export interface SarifResult {
   ruleId: string;
   level: 'error' | 'warning' | 'note';
   message: { text: string };
+  partialFingerprints?: Record<string, string>;
   locations: Array<{ physicalLocation: SarifPhysicalLocation }>;
   fixes?: Array<{
     description: { text: string };
@@ -49,6 +51,7 @@ export interface SarifLog {
         }>;
       };
     };
+    automationDetails?: { id: string };
     invocations?: SarifInvocation[];
     results: SarifResult[];
   }>;
@@ -70,11 +73,15 @@ function mapSeverityToSarif(severity: FindingSeverity): 'error' | 'warning' | 'n
 
 export interface SarifOptions {
   maxResults?: number;
+  maxRules?: number;
+  maxGzipBytes?: number;
 }
 
 export function renderSarifReport(rawReport: Report, options?: SarifOptions): SarifLog {
   const report = redactReport(rawReport);
   const maxResults = options?.maxResults ?? 5000;
+  const maxRules = options?.maxRules ?? 1000;
+  const maxGzipBytes = options?.maxGzipBytes ?? 10 * 1024 * 1024;
   const ruleMap = new Map<
     string,
     { id: string; name: string; shortDescription: { text: string }; helpUri?: string }
@@ -118,6 +125,9 @@ export function renderSarifReport(rawReport: Report, options?: SarifOptions): Sa
       level: mapSeverityToSarif(f.severity),
       message: {
         text: cappedMsg || `Timebomb finding ${f.detectorId}`,
+      },
+      partialFingerprints: {
+        'timebombFindingId/v1': f.id,
       },
       locations,
       fixes: [
@@ -168,6 +178,9 @@ export function renderSarifReport(rawReport: Report, options?: SarifOptions): Sa
   const boundedResults =
     truncatedResultsCount > 0 ? sarifResults.slice(0, maxResults) : sarifResults;
 
+  const sortedRules = Array.from(ruleMap.values()).sort((a, b) => compareCodepoints(a.id, b.id));
+  const boundedRules = sortedRules.slice(0, maxRules);
+
   const notifications: SarifNotification[] = (report.diagnostics ?? []).map((d) => ({
     message: { text: d.message },
     level: d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'note',
@@ -192,7 +205,7 @@ export function renderSarifReport(rawReport: Report, options?: SarifOptions): Sa
     });
   }
 
-  return {
+  let log: SarifLog = {
     $schema:
       'https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json',
     version: '2.1.0',
@@ -201,10 +214,13 @@ export function renderSarifReport(rawReport: Report, options?: SarifOptions): Sa
         tool: {
           driver: {
             name: 'Timebomb',
-            version: '1.1.0',
+            version: '1.7.0',
             informationUri: 'https://github.com/timebomb-dev/timebomb',
-            rules: Array.from(ruleMap.values()).sort((a, b) => compareCodepoints(a.id, b.id)),
+            rules: boundedRules,
           },
+        },
+        automationDetails: {
+          id: `timebomb/scan/${sanitizeForTerminal(report.repoRef || 'repository')}`,
         },
         invocations: [
           {
@@ -216,6 +232,16 @@ export function renderSarifReport(rawReport: Report, options?: SarifOptions): Sa
       },
     ],
   };
+
+  // Respect GitHub SARIF compressed upload size ceiling deterministically
+  let gzSize = zlib.gzipSync(Buffer.from(stableStringify(log, 2), 'utf-8')).byteLength;
+  while (gzSize > maxGzipBytes && log.runs[0]!.results.length > 1) {
+    const halved = Math.max(1, Math.floor(log.runs[0]!.results.length / 2));
+    log.runs[0]!.results = log.runs[0]!.results.slice(0, halved);
+    gzSize = zlib.gzipSync(Buffer.from(stableStringify(log, 2), 'utf-8')).byteLength;
+  }
+
+  return log;
 }
 
 export function renderSarifJson(report: Report): string {

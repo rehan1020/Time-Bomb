@@ -63,9 +63,11 @@ jobs:
 
       - name: 'Golden Changes PR Description Governance'
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ -n "$GITHUB_EVENT_PATH" ] && [ -f "$GITHUB_EVENT_PATH" ]; then
-            CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+            CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
             CHANGED_GOLDENS=$(echo "$CHANGED_FILES" | grep -E '^fixtures/.*/expected/' || true)
             if [ -n "$CHANGED_GOLDENS" ]; then
               echo "PR modifies fixture goldens:"
@@ -99,7 +101,7 @@ jobs:
 
       - name: Upload Self-Scan Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2b6cb773ac77 # v4.4.3
         with:
           name: self-scan-report-${{ matrix.node-version }}
           path: |
@@ -184,12 +186,14 @@ jobs:
           fetch-depth: 0
 
       - name: Install locales
+        env:
+          LOCALE_NAME: ${{ matrix.locale }}
         run: |
-          if [ "${{ matrix.locale }}" != "C" ] && [ "${{ matrix.locale }}" != "POSIX" ]; then
+          if [ "$LOCALE_NAME" != "C" ] && [ "$LOCALE_NAME" != "POSIX" ]; then
             sudo apt-get update && sudo apt-get install -y locales
-            sudo locale-gen ${{ matrix.locale }}
+            sudo locale-gen "$LOCALE_NAME"
             sudo update-locale
-            locale -a | grep -i "${{ matrix.locale }}"
+            locale -a | grep -i "$LOCALE_NAME"
           fi
 
       - name: Install pnpm
@@ -210,8 +214,10 @@ jobs:
         run: pnpm build
 
       - name: Generate determinism hashes
+        env:
+          MATRIX_NAME: ${{ matrix.name }}
         run: |
-          node scripts/determinism-hashes.mjs --out hashes-${{ matrix.name }}.txt
+          node scripts/determinism-hashes.mjs --out "hashes-${MATRIX_NAME}.txt"
 
       - name: Upload determinism hashes artifact
         uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2b6cb773ac77 # v4.4.3
@@ -349,7 +355,10 @@ jobs:
         run: pnpm build
 
       - name: Generate cross-OS determinism hashes
-        run: node scripts/determinism-hashes.mjs --out hashes-${{ matrix.os }}-${{ matrix.node-version }}.txt
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+          NODE_VERSION: ${{ matrix.node-version }}
+        run: node scripts/determinism-hashes.mjs --out "hashes-${MATRIX_OS}-${NODE_VERSION}.txt"
 
       - name: Upload cross-OS determinism artifact
         uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2b6cb773ac77 # v4.4.3

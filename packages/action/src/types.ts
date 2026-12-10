@@ -1,4 +1,4 @@
-import { FindingSeverity } from '@timebomb/schema';
+import { Diagnostic, FindingSeverity, FINDING_SEVERITIES } from '@timebomb/schema';
 
 export interface ActionInputs {
   repoPath: string;
@@ -11,6 +11,8 @@ export interface ActionInputs {
   prNumber?: number;
   repoOwner?: string;
   repoName?: string;
+  isDraftPr?: boolean;
+  isShallowClone?: boolean;
 }
 
 export interface ActionOutputs {
@@ -19,6 +21,8 @@ export interface ActionOutputs {
   sarifFile: string;
   commentPosted: boolean;
   exitCode: number;
+  diagnostics?: Diagnostic[];
+  stepSummary?: string;
 }
 
 export interface GitHubClient {
@@ -30,4 +34,20 @@ export interface GitHubClient {
   ): Promise<{ id: number; body: string } | null>;
   createComment(owner: string, repo: string, prNumber: number, body: string): Promise<void>;
   updateComment(owner: string, repo: string, commentId: number, body: string): Promise<void>;
+}
+
+export function validateActionInputs(inputs: ActionInputs): void {
+  if (!inputs.repoPath || typeof inputs.repoPath !== 'string') {
+    throw new Error('TBE-2101: action input repoPath must be a non-empty string');
+  }
+  if (
+    inputs.failOn !== undefined &&
+    inputs.failOn !== ('none' as unknown) &&
+    !(FINDING_SEVERITIES as readonly string[]).includes(inputs.failOn)
+  ) {
+    throw new Error(`TBE-2102: invalid fail-on severity '${String(inputs.failOn)}'`);
+  }
+  if (inputs.sarifFile && inputs.sarifFile.includes('\0')) {
+    throw new Error('TBE-2103: invalid NUL byte in sarifFile input');
+  }
 }

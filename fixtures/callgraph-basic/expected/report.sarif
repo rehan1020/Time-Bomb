@@ -2,6 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
   "runs": [
     {
+      "automationDetails": {
+        "id": "timebomb/scan/callgraph-basic"
+      },
       "invocations": [
         {
           "executionSuccessful": true,
@@ -48,6 +51,9 @@
           "message": {
             "text": "engines.node \"18.x\" (cycle 18, EOL 2025-04-30, snapshot 2026-11-01) — semver range \"18.x\" has lowest satisfying cycle \"18\" (bounded) (detonates on 2025-04-30T00:00:00.000Z)"
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_b101d4a03406fb3e20c7e11ea5174cce93dab974d0699cef37abda5453850aad"
+          },
           "ruleId": "TB-EOL-001"
         },
         {
@@ -78,6 +84,9 @@
           ],
           "message": {
             "text": "Temporal comment marker set for 2026-06-01 has expired (detonates on 2026-06-01T00:00:00.000Z)"
+          },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_ff190241dc1c90ce4a1b2bbf0b2fad9187e2e70d553bf83f39911c32add62e76"
           },
           "ruleId": "TB-TODO-001"
         },
@@ -132,7 +141,7 @@
               }
             }
           ],
-          "version": "1.1.0"
+          "version": "1.7.0"
         }
       }
     }

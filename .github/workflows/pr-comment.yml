@@ -1,0 +1,36 @@
+name: PR Comment Uploader (Trusted workflow_run)
+
+on:
+  workflow_run:
+    workflows: ['PR Scan']
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+  security-events: write
+
+concurrency:
+  group: pr-comment-${{ github.event.workflow_run.id }}
+  cancel-in-progress: true
+
+jobs:
+  publish-results:
+    name: Post Sanitized PR Diff & Upload SARIF
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download sanitized PR artifacts from PR Scan
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: timebomb-pr-artifacts
+          path: pr-artifacts/
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Validate artifact integrity cleanly
+        run: |
+          test -f pr-artifacts/comment.md
+          test -f pr-artifacts/head.sarif
+          test -f pr-artifacts/pr-number.txt

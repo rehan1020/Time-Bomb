@@ -2,6 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
   "runs": [
     {
+      "automationDetails": {
+        "id": "timebomb/scan/cascade-basic"
+      },
       "invocations": [
         {
           "executionSuccessful": true,
@@ -38,6 +41,9 @@
           "message": {
             "text": "X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a"
+          },
           "ruleId": "TB-CERT-001"
         },
         {
@@ -69,6 +75,9 @@
           "message": {
             "text": "image node:20-alpine (cycle 20, EOL 2026-04-30, snapshot 2026-11-01) (detonates on 2026-04-30T00:00:00.000Z)"
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6"
+          },
           "ruleId": "TB-EOL-001"
         }
       ],
@@ -94,7 +103,7 @@
               }
             }
           ],
-          "version": "1.1.0"
+          "version": "1.7.0"
         }
       }
     }

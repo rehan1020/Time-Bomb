@@ -2,6 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
   "runs": [
     {
+      "automationDetails": {
+        "id": "timebomb/scan/helm-basic"
+      },
       "invocations": [
         {
           "executionSuccessful": true,
@@ -54,7 +57,7 @@
               }
             }
           ],
-          "version": "1.1.0"
+          "version": "1.7.0"
         }
       }
     }

@@ -1,5 +1,6 @@
 export * from './types.js';
 export * from './runner.js';
+export * from './git-safe.js';
 
 export interface ActionMetadata {
   name: string;

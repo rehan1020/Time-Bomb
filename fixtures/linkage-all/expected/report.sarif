@@ -2,6 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
   "runs": [
     {
+      "automationDetails": {
+        "id": "timebomb/scan/linkage-all"
+      },
       "invocations": [
         {
           "executionSuccessful": true,
@@ -38,6 +41,9 @@
           "message": {
             "text": "X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a"
+          },
           "ruleId": "TB-CERT-001"
         },
         {
@@ -68,6 +74,9 @@
           ],
           "message": {
             "text": "image node:20-alpine (cycle 20, EOL 2026-04-30, snapshot 2026-11-01) (detonates on 2026-04-30T00:00:00.000Z)"
+          },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6"
           },
           "ruleId": "TB-EOL-001"
         },
@@ -100,6 +109,9 @@
           "message": {
             "text": "Action actions/checkout@v2 deprecated on 2023-06-01, snapshot 2026-11-01 (Deprecated Node12 runner) (detonates on 2023-06-01T00:00:00.000Z)"
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_3981e1270c1ebd2ee949b94ba14de3507d00677a32b0c1060fe8a15df616e3ac"
+          },
           "ruleId": "TB-GHA-001"
         },
         {
@@ -130,6 +142,9 @@
           ],
           "message": {
             "text": "engines.node \">=20.0.0\" (cycle 20, EOL 2026-04-30, snapshot 2026-11-01) — semver range \">=20.0.0\" permits newer active cycles, but lowest satisfying cycle \"20\" is tracked against EOL 2026-04-30 (detonates on 2026-04-30T00:00:00.000Z)"
+          },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_8a44a2c62c28760dc30f57ace2e8963f03f2a8a9d72188aaf649a377ff371b79"
           },
           "ruleId": "TB-EOL-001"
         },
@@ -162,6 +177,9 @@
           "message": {
             "text": "Committed JWT token carries an \"exp\" claim (2026-09-11T10:44:16.000Z, seconds) which has expired (detonates on 2026-09-11T10:44:16.000Z)"
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_7b715c6e9068368ce5ee304be1500afe23e6a1bf8b06434251ec739123d9eaa1"
+          },
           "ruleId": "TB-KEY-001"
         },
         {
@@ -192,6 +210,9 @@
           ],
           "message": {
             "text": "Temporal comment marker set for 2026-11-30 has expired (detonates on 2026-11-30T00:00:00.000Z)"
+          },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_e63c993a16e2c2d326ee9c4ff2da8019d217e876ef28595fab4a53703362d347"
           },
           "ruleId": "TB-TODO-001"
         },
@@ -224,6 +245,9 @@
           "message": {
             "text": "License / trial validity marker set to \"2026-12-31\" expires in 21 days (detonates on 2026-12-31T23:59:59.999Z)"
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_cfc4d1a786f6f6497fb52f277a4e98fb2f7111c2b22cdf67bc3d71e486cc4da5"
+          },
           "ruleId": "TB-LICENSE-001"
         },
         {
@@ -254,6 +278,9 @@
           ],
           "message": {
             "text": "Conditional logic contains hardcoded date boundary comparing against \"2026-12-31\". (detonates on 2026-12-31T00:00:00.000Z)"
+          },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_eddb5c55e9714b37484742c0d20477b706b3cff125bea05173e9a6f4d43794ee"
           },
           "ruleId": "TB-DATE-001"
         },
@@ -286,6 +313,9 @@
           "message": {
             "text": "Fixed 86,400-second (24-hour) day arithmetic detected, which breaks during daylight saving time (23h or 25h days)."
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_22b36d69de5475ba41e89bec563e8c0f54b41e6a8df3009e31dc657211a4cc5a"
+          },
           "ruleId": "TB-DST-001"
         },
         {
@@ -317,6 +347,9 @@
           "message": {
             "text": "Hardcoded 365-day year calculation, incomplete modulo-4 rule, or Feb-29 assumption detected, vulnerable to leap-year anomalies (e.g., 2100 is non-leap)."
           },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_a05a25562d3668a3e2d3863cc10729ee251b43e756948a37e65d33e22d02e88f"
+          },
           "ruleId": "TB-LEAP-001"
         },
         {
@@ -347,6 +380,9 @@
           ],
           "message": {
             "text": "Cron (github-actions) \"0 0 31 2 *\" schedules on nonexistent calendar day 31 in month 2 which never exists on the calendar (never fires)."
+          },
+          "partialFingerprints": {
+            "timebombFindingId/v1": "find_ffe54907c0a9fdbaa4b8aba129b2b511a56ad053fb43e6567249ec537ca465a4"
           },
           "ruleId": "TB-CRON-001"
         }
@@ -437,7 +473,7 @@
               }
             }
           ],
-          "version": "1.1.0"
+          "version": "1.7.0"
         }
       }
     }
