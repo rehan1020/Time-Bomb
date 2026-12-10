@@ -311,4 +311,22 @@ describe('Phase R20 Acceptance: CLI Exit Codes, Strict Config, Suppressions & I/
     expect(cliPkg.exports).toBeDefined();
     expect(cliPkg.exports['.']).toBeDefined();
   }, 15000);
+
+  it('inline-waiver-ignores-non-comment-string-literals: scans containing string literals or prose mentioning timebomb-ignore: do not throw TBE-2005', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-waiver-prose-'));
+    try {
+      fs.writeFileSync(
+        path.join(tmp, 'parser.ts'),
+        'const marker = "timebomb-ignore:";\nexport function hasMarker(s: string) { return s.includes(marker); }\n',
+      );
+      fs.writeFileSync(
+        path.join(tmp, 'README.md'),
+        'Use inline `timebomb-ignore:` comments with `reason` and `owner`.\n',
+      );
+      const res = await runPipeline({ repoPath: tmp, now: '2026-12-10T00:00:00.000Z' });
+      expect(res.report.schemaVersion).toBe('1.7.0');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });

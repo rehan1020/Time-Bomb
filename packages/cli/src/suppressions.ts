@@ -92,6 +92,9 @@ export function parseInlineWaivers(parsedFiles: ParsedFile[]): InlineWaiver[] {
       if (lineText.length > 20000) continue;
       const markerIdx = lineText.indexOf('timebomb-ignore:');
       if (markerIdx === -1) continue;
+      // Only parse actual comment directives (//, #, /*, <!--), never string literals or prose
+      const beforeMarker = lineText.slice(0, markerIdx);
+      if (!/(?:^|\s)(\/\/|#|\/\*|<!--)\s*$/.test(beforeMarker)) continue;
 
       const lineNum = idx + 1;
       const afterMarker = lineText.slice(markerIdx + 'timebomb-ignore:'.length).trim();

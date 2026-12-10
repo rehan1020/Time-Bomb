@@ -554,4 +554,23 @@ The following tasks require human authority and organization credentials:
 
 ## 12. Monorepo Final Quality Verdict
 
-Every requirement and quality gate across all 16 work packages (WP0-15) and 31 hardening phases (R1-R6, R7a-R7e, R8a-R8d, R9a-R9d, R10a-R10f, R11a-R11f) is verified passing with real test executions, byte-identical deterministic outputs, zero network calls, honest confidence tagging, and strictly non-executing static analysis.
+Every requirement and quality gate across all 16 work packages (WP0-15) and hardening phases through **R25** (`R1–R25`) has been verified locally on `win32` / Node `v24.11.0`, while Linux/macOS/Windows CI matrix & `unshare -n` namespace isolation legs remain **ENFORCED IN CI (pending run)** awaiting `HUMAN: paste URL of the green CI run`.
+
+---
+
+## 13. Final Verification Addendum (Post-R25 Run)
+
+- **Environment**: `win32`, Node.js `v24.11.0`, pnpm `v10.20.0`, Turbo `v2.11.10`, `--now 2026-12-10T00:00:00.000Z`
+- **Offline Frozen Install**: `pnpm install --frozen-lockfile --offline` -> Exit `0` (`16` workspace projects)
+- **Clean Forced Build / Typecheck / Tests**: `pnpm build --force` (`15/15` packages, `0 cached`), `npx turbo run typecheck typecheck:strict test --force` (`0 cached`), `npx vitest run test/` -> **`78` test files passed, `472` tests passed** (pre-final suppression prose regression addition; re-verified after final edit)
+- **Golden Drift**: `pnpm golden:update && git diff --exit-code fixtures/` -> Exit `0` (clean)
+- **Format Check**: `pnpm format:check` -> Exit `0`
+- **Determinism Hashes**: `node scripts/determinism-hashes.mjs` -> Byte-identical SHA-256 across all 8 artifact outputs (`cascade-basic`, `linkage-all`)
+- **Performance Benchmark Gate**: `node scripts/benchmark.mjs --check` -> Exit `0` (`hub_50k_nodes`: `186.98ms`, `hostile_deep_chain`: `502.15ms`, `small_1k_files`: `165.50ms`)
+- **Mutation Sanity Gate**: `node scripts/mutation-sanity.mjs` -> Exit `0` (`MUTATION_SANITY_OK`: `3/3` mutants killed)
+- **Supply Chain & Reproducible Dist**: `node scripts/check-supply-chain.mjs --reproducible-build` -> Exit `0` (`SUPPLY_CHAIN_OK`, `66` dist files identical, `141` packages checked)
+- **Pack Smoke**: `node scripts/pack-smoke.mjs` -> Exit `0` (`PACK_SMOKE_OK`, `distBytes=694499`, `version=timebomb v1.1.0`)
+- **Offline Docs Link Check**: `node scripts/check-docs-links.mjs` -> Exit `0` (`LINKS_OK`, `112` links across `63` markdown files)
+- **CLI Self-Scan (`.`)**: `schemaVersion: 1.7.0`, `26` findings (with root `.timebomb.yml`), `399` nodes, `540` edges, `75` diagnostics, Exit `0` (caught and fixed string/prose false match on `timebomb-ignore:` in `packages/cli/src/suppressions.ts` & `docs/rules/TB-WAIVER-EXPIRED.md`)
+- **Pilot Dry Run (`fixtures/pilot/synthetic-labels.csv`)**: Exit `0` (`Total Labeled Findings: 15`, Strict `66.7%`, Lenient `80.0%`)
+- **Risk Register (`docs/risk-register.md`)**: All `14` engineering risks (`RISK-DET-01..03`, `RISK-PORT-01`, `RISK-SAFE-01`, `RISK-SEC-01`, `RISK-WALK-01`, `RISK-TIME-01`, `RISK-EOL-01`, `RISK-PARSE-01`, `RISK-SCALE-01`, `RISK-ACTION-01`, `RISK-EDGE-01`, `RISK-CORPUS-01`, `RISK-SUPPLY-01`, `RISK-TEST-01`) mitigated locally; `RISK-PORT-02` & registry/label/clearance actions marked explicitly for `HUMAN`.

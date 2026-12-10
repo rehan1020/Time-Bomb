@@ -6,7 +6,7 @@
 
 ## Signal & Semantics
 
-Emitted automatically when a configured `.timebomb.yml` waiver or inline `timebomb-ignore:` comment has reached or passed its `expires` date relative to `--now`. Expired waivers automatically reactivate the underlying finding so suppressions cannot silently remain permanent.
+Emitted automatically when a configured `.timebomb.yml` waiver or an inline suppression comment has reached or passed its `expires` date relative to `--now`. Expired waivers automatically reactivate the underlying finding so suppressions cannot silently remain permanent.
 
 ## Known Limitations
 
