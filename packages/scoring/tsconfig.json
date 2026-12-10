@@ -5,9 +5,19 @@
     "rootDir": "./src",
     "composite": true,
     "declaration": true,
-    "declarationMap": true
+    "declarationMap": false
   },
   "include": ["src/**/*"],
   "exclude": ["test/**/*", "dist/**/*"],
-  "references": [{ "path": "../schema" }, { "path": "../core" }, { "path": "../graph" }]
+  "references": [
+    {
+      "path": "../schema"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../graph"
+    }
+  ]
 }

@@ -1,0 +1,54 @@
+name: False Positive Report
+description: Report a false-positive finding from Timebomb (please redact all secrets and credentials before submitting)
+title: '[FP] <rule-id>: '
+labels: ['false-positive', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **IMPORTANT — Secret Safety:** Before pasting any snippet, confirm it contains **zero** real private keys, API tokens, passwords, internal hostnames, or customer identifiers. Use `[REDACTED]` or synthetic test values only.
+  - type: input
+    id: rule_id
+    attributes:
+      label: Rule / Detector ID
+      description: 'Example: TB-DATE-001, TB-CERT-001, TB-EOL-001'
+      placeholder: 'TB-DATE-001'
+    validations:
+      required: true
+  - type: input
+    id: finding_id
+    attributes:
+      label: Finding ID & Fingerprint
+      description: Copy the finding ID and confidence tier from the Timebomb report.
+      placeholder: 'finding_... (confidence: heuristic)'
+    validations:
+      required: true
+  - type: input
+    id: tool_version
+    attributes:
+      label: Timebomb Version & Node.js Version
+      placeholder: 'v1.1.0 / Node 22.x'
+    validations:
+      required: true
+  - type: textarea
+    id: redacted_snippet
+    attributes:
+      label: Minimal Redacted Reproduction Snippet
+      description: Paste a minimal 5-15 line synthetic or redacted snippet that reproduces the false positive.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: Why This Is a False Positive
+      description: Explain the intended behavior (e.g., inside a comment, unreachable code, non-expiry integer).
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction_confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I confirm the evidence snippet is minimal and contains no unredacted secrets, private keys, or proprietary data.
+          required: true

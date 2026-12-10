@@ -6,21 +6,22 @@ This document outlines the required CI status checks, local reproduction command
 
 All pull requests targeting `main` must pass the following automated GitHub Actions workflows:
 
-| Gate Name / Job            | Command / Step                                                            | Purpose                                                                                     | Invariant Enforced |
-| -------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------ |
-| **Build**                  | `pnpm build` (`turbo run build`)                                          | Compiles all 14 workspace packages with TypeScript (`tsc -b`)                               | Pure compilation   |
-| **Clean Tree Check**       | `git diff --exit-code`                                                    | Ensures compilation generates no untracked or modified artifacts outside `dist/`            | Build hygiene      |
-| **Typecheck**              | `pnpm typecheck` (`turbo run typecheck`)                                  | Strict TypeScript typecheck across all workspaces                                           | Strict types       |
-| **Format Check**           | `pnpm format:check`                                                       | Verifies Prettier compliance across all TS, JS, JSON, MD, and YAML files                    | Code style         |
-| **Unit & Workspace Tests** | `pnpm test` (`turbo run test`)                                            | Executes Vitest suites in all 14 workspaces with `network-guard.ts` active                  | NET-1, EXEC-1      |
-| **Root Integration Tests** | `npx vitest run test/`                                                    | End-to-end cascade, determinism, confidence, linkage, and declared edges                    | EVID-1, LOWER-1    |
-| **Fixture Goldens Gate**   | `npx vitest run test/goldens.test.ts` & `git diff --exit-code fixtures/`  | Ensures scan outputs match stored goldens byte-for-byte with zero drift                     | DET-1              |
-| **Dependency Cycle Check** | `npx vitest run test/dependency-cycle.test.ts`                            | Validates unidirectional topological dependencies between packages                          | Architecture       |
-| **Wall-Clock Audit**       | `git grep` audit (see command below)                                      | Prohibits un-injected wall clock usage in shipped package and app code                      | Clock Invariant    |
-| **Cross-Path Determinism** | `npx vitest run test/determinism.test.ts`                                 | Verifies byte-identical output across distinct checkout directories and timestamp mutations | DET-1              |
-| **Process-Launch Matrix**  | `node scripts/determinism-hashes.mjs`                                     | Multi-environment process-launch hash validation against stored goldens                     | DET-1              |
-| **Cross-OS Matrix**        | `determinism-cross-os` (ubuntu, windows, macos x Node 20.x, 22.x)         | Verifies byte-identical hashes across OSes and Node versions                                | PORT-1, DET-1      |
-| **Network-Denied Scan**    | `sudo unshare -n` execution of `scripts/net-isolation-probe.mjs` and scan | Validates zero-network execution in an isolated Linux network namespace                     | NET-1              |
+| Gate Name / Job               | Command / Step                                                            | Purpose                                                                                        | Invariant Enforced |
+| ----------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------ |
+| **Build**                     | `pnpm build` (`turbo run build`)                                          | Compiles all 14 workspace packages with TypeScript (`tsc -b`)                                  | Pure compilation   |
+| **Clean Tree Check**          | `git diff --exit-code`                                                    | Ensures compilation generates no untracked or modified artifacts outside `dist/`               | Build hygiene      |
+| **Typecheck**                 | `pnpm typecheck` (`turbo run typecheck`)                                  | Strict TypeScript typecheck across all workspaces                                              | Strict types       |
+| **Format Check**              | `pnpm format:check`                                                       | Verifies Prettier compliance across all TS, JS, JSON, MD, and YAML files                       | Code style         |
+| **Unit & Workspace Tests**    | `pnpm test` (`turbo run test`)                                            | Executes Vitest suites in all 14 workspaces with `network-guard.ts` active                     | NET-1, EXEC-1      |
+| **Root Integration Tests**    | `npx vitest run test/`                                                    | End-to-end cascade, determinism, confidence, linkage, and declared edges                       | EVID-1, LOWER-1    |
+| **Fixture Goldens Gate**      | `npx vitest run test/goldens.test.ts` & `git diff --exit-code fixtures/`  | Ensures scan outputs match stored goldens byte-for-byte with zero drift                        | DET-1              |
+| **Dependency Cycle Check**    | `npx vitest run test/dependency-cycle.test.ts`                            | Validates unidirectional topological dependencies between packages                             | Architecture       |
+| **Wall-Clock Audit**          | `git grep` audit (see command below)                                      | Prohibits un-injected wall clock usage in shipped package and app code                         | Clock Invariant    |
+| **Cross-Path Determinism**    | `npx vitest run test/determinism.test.ts`                                 | Verifies byte-identical output across distinct checkout directories and timestamp mutations    | DET-1              |
+| **Process-Launch Matrix**     | `node scripts/determinism-hashes.mjs`                                     | Multi-environment process-launch hash validation against stored goldens                        | DET-1              |
+| **Cross-OS Matrix**           | `determinism-cross-os` (ubuntu, windows, macos x Node 20.x, 22.x)         | Verifies byte-identical hashes across OSes and Node versions                                   | PORT-1, DET-1      |
+| **Network-Denied Scan**       | `sudo unshare -n` execution of `scripts/net-isolation-probe.mjs` and scan | Validates zero-network execution in an isolated Linux network namespace                        | NET-1              |
+| **Pack Smoke & Supply Chain** | `pack-smoke` (`ubuntu, windows, macos` x Node `20.x, 22.x`)               | Validates `.npmrc`, license allowlist, pack `files` whitelist, `pack-smoke.mjs`, and doc links | COMPAT-1, DET-1    |
 
 ## 2. Local Reproduction Commands
 

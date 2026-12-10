@@ -68,7 +68,7 @@ To evaluate real-world precision and false-positive rates, we conducted a pilot 
 
 - Overall Strict Precision: `HUMAN: insert strict precision percentage (e.g. >= 80%)`
 - Overall Lenient Precision: `HUMAN: insert lenient precision percentage (e.g. >= 90%)`
-- Detailed confusion matrices and per-detector precision breakdowns are documented in [`docs/corpus-pilot-summary.md`](../corpus-pilot-summary.md).
+- Detailed confusion matrices and pilot publication gates are governed by [Corpus Publication Gate](../corpus-publication-gate.md) (`HUMAN: link published corpus pilot summary once completed`).
 
 ---
 

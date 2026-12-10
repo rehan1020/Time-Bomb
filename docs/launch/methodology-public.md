@@ -34,7 +34,7 @@ Timebomb guarantees byte-identical reports, SARIF artifacts, markdown summaries,
 
 Timebomb is evaluated against real-world open-source repositories using a standardized labeling rubric.
 
-- All precision benchmarks and confusion matrices are documented in [`docs/corpus-pilot-summary.md`](../corpus-pilot-summary.md).
+- Publication & statistical gate criteria are defined in [Corpus Publication Gate](../corpus-publication-gate.md) (`HUMAN: link published pilot summary once completed`).
 - Target strict precision benchmark: `HUMAN: target strict precision percentage (e.g. >= 80%)`.
 - Pilot study findings and verified confusion matrices: `HUMAN: cite official pilot benchmark run once completed`.
 

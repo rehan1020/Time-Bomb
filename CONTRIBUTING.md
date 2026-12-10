@@ -56,14 +56,15 @@ We enforce [Conventional Commits](https://www.conventionalcommits.org/):
 
 ## Adding a Detector
 
-1. Check `docs/taxonomy.md` to ensure the detector ID (`TB-*`) is cataloged or propose it first.
+1. Check `docs/taxonomy.md` and `docs/compatibility.md` to ensure the detector ID (`TB-*`) is cataloged cleanly (rule IDs are never reused).
 2. Add the detector implementation in `packages/detectors/src/tb-<id>/`.
 3. Add fixtures in `fixtures/tb-<id>/`:
    - At least 1 true positive
    - At least 1 near-miss false positive
    - At least 1 edge case
-4. Add documentation in `docs/detectors/TB-<ID>.md`.
-5. Ensure tests pass without network access and with stable ordering.
+4. Add documentation in `docs/rules/TB-<ID>.md`.
+5. Update golden outputs via `pnpm golden:update` if report output changes and verify all offline link checks (`node scripts/check-docs-links.mjs`).
+6. Ensure tests pass without network access and with stable ordering.
 
 ## Golden Fixture Governance
 
