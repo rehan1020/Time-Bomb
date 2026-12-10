@@ -3,7 +3,7 @@
 - **Target Repository**: `cascade-declared`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.5.0`
+- **Schema Version**: `1.6.0`
 - **Analyzed Technologies**: `compose`, `docker`, `javascript`
 
 ## Graph & Execution Summary
@@ -13,7 +13,7 @@
 | Total Nodes Analyzed | 13 |
 | Total Dependency Edges | 7 |
 | Latent Findings Detected | 2 |
-| Critical Chokepoints (SPOF) | 6 |
+| Critical Chokepoints (SPOF) | 4 |
 
 ## Latent Temporal Findings
 
@@ -74,7 +74,5 @@
 | #1 | `certs/server.crt` | **5 downstream nodes** | 4.70 | `node_1057c88` |
 | #2 | `node:20-alpine` | **4 downstream nodes** | 3.52 | `node_f9f1b9a` |
 | #3 | `express` | **2 downstream nodes** | 1.64 | `node_19a5427` |
-| #4 | `web` | **1 downstream nodes** | 0.94 | `node_906355f` |
-| #5 | `redis:7-alpine` | **1 downstream nodes** | 0.88 | `node_5639d0b` |
-| #6 | `src/server.js` | **1 downstream nodes** | 0.76 | `node_9f16ff6` |
+| #4 | `src/server.js` | **1 downstream nodes** | 0.76 | `node_9f16ff6` |
 

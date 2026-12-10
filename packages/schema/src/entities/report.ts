@@ -80,6 +80,8 @@ export interface Report {
   chokepoints: Chokepoint[];
   impacts?: Impact[];
   diagnostics?: Diagnostic[];
+  incomplete?: boolean;
+  incompleteReasons?: string[];
 }
 
 export const ReportSchema: z.ZodType<Report> = z.object({
@@ -100,4 +102,6 @@ export const ReportSchema: z.ZodType<Report> = z.object({
   chokepoints: z.array(ChokepointSchema),
   impacts: z.array(ImpactSchema).optional(),
   diagnostics: z.array(DiagnosticSchema).optional(),
+  incomplete: z.boolean().optional(),
+  incompleteReasons: z.array(z.string()).optional(),
 });

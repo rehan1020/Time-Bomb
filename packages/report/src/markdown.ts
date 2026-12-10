@@ -4,6 +4,7 @@ import { ScoreBreakdown, computeFailureModeFactor } from '@timebomb/scoring';
 
 export interface MarkdownReportOptions {
   breakdowns?: Map<string, ScoreBreakdown>;
+  maxBytes?: number;
 }
 
 function escapeTableCell(value: string): string {
@@ -40,6 +41,14 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
     );
   }
   lines.push('');
+
+  if (report.incomplete) {
+    const reasons = report.incompleteReasons?.join(', ') || 'SCAN_BUDGET_REACHED';
+    lines.push(
+      `> **WARNING: INCOMPLETE SCAN** — Analysis terminated under deterministic bounds (${escapeTableCell(reasons)}). Results are partial and lower-bound.`,
+    );
+    lines.push('');
+  }
 
   // Summary Metrics
   lines.push('## Graph & Execution Summary');
@@ -275,5 +284,12 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
     lines.push('');
   }
 
-  return lines.join('\n');
+  const rawMarkdown = lines.join('\n');
+  const maxBytes = options?.maxBytes ?? 1_048_576;
+  if (Buffer.byteLength(rawMarkdown, 'utf-8') <= maxBytes) {
+    return rawMarkdown;
+  }
+  const notice = '\n\n> *[Report truncated deterministically due to maxBytes output budget.]*';
+  const budget = Math.max(0, maxBytes - Buffer.byteLength(notice, 'utf-8'));
+  return Buffer.from(rawMarkdown, 'utf-8').subarray(0, budget).toString('utf-8') + notice;
 }

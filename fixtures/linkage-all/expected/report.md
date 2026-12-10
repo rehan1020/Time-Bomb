@@ -3,7 +3,7 @@
 - **Target Repository**: `linkage-all`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.5.0`
+- **Schema Version**: `1.6.0`
 - **Analyzed Technologies**: `compose`, `docker`, `github-actions`, `javascript`
 
 ## Graph & Execution Summary
@@ -13,7 +13,7 @@
 | Total Nodes Analyzed | 14 |
 | Total Dependency Edges | 7 |
 | Latent Findings Detected | 11 |
-| Critical Chokepoints (SPOF) | 6 |
+| Critical Chokepoints (SPOF) | 3 |
 
 ## Latent Temporal Findings
 
@@ -206,12 +206,9 @@
 
 | Rank | Node Label | Reach (Blast Radius) | SPOF Score | Node ID |
 |---|---|---|---|---|
-| #1 | `certs/server.crt` | **3 downstream nodes** | 2.82 | `node_1057c88` |
-| #2 | `node:20-alpine` | **2 downstream nodes** | 1.76 | `node_f9f1b9a` |
-| #3 | `node (&gt;=20.0.0)` | **1 downstream nodes** | 0.82 | `node_4106cd1` |
-| #4 | `actions/checkout\@v2` | **2 downstream nodes** | 0.52 | `node_cdc76e1` |
-| #5 | `0 0 31 2 *` | **1 downstream nodes** | 0.50 | `node_3973d2c` |
-| #6 | `build` | **1 downstream nodes** | 0.32 | `node_28c06de` |
+| #1 | `actions/checkout\@v2` | **2 downstream nodes** | 0.52 | `node_cdc76e1` |
+| #2 | `0 0 31 2 *` | **1 downstream nodes** | 0.50 | `node_3973d2c` |
+| #3 | `build` | **1 downstream nodes** | 0.32 | `node_28c06de` |
 
 ## Findings Beyond Scan Horizon (> 730d)
 

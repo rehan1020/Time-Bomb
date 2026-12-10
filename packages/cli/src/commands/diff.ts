@@ -35,10 +35,19 @@ export interface DiffChangedFinding {
   newEdges: DiffNewEdge[];
 }
 
+export interface DiffRenamedFinding {
+  before: Finding;
+  after: Finding;
+  oldPath: string;
+  newPath: string;
+  matchReason: string;
+}
+
 export interface DiffResult {
   addedFindings: Finding[];
   resolvedFindings: Finding[];
   changedFindings: DiffChangedFinding[];
+  renamedFindings?: DiffRenamedFinding[];
   totalHardReachDelta: number;
   totalDegradedReachDelta: number;
 }
@@ -69,6 +78,49 @@ function escapeTableCell(value: string): string {
   return sanitizeForMarkdownProse(value, { escapePipes: true });
 }
 
+function extractCertFingerprint(f: Finding): string | undefined {
+  for (const ev of f.evidence) {
+    const m = /SHA256:\s*([0-9A-Fa-f:]{16,})/.exec(ev.snippet ?? '');
+    if (m && m[1]) return m[1].toUpperCase();
+    const sm = /\(serial\s+([0-9A-Fa-f]+)\)/.exec(ev.message ?? '');
+    if (sm && sm[1]) return `SERIAL:${sm[1].toUpperCase()}:${f.detonatesAt ?? ''}`;
+  }
+  return undefined;
+}
+
+function pathSimilarityScore(a: string, b: string): number {
+  const baseA = a.split('/').pop() ?? a;
+  const baseB = b.split('/').pop() ?? b;
+  if (baseA === baseB) return 0.7;
+  const segsA = new Set(a.split('/'));
+  const segsB = new Set(b.split('/'));
+  let overlap = 0;
+  for (const s of segsA) if (segsB.has(s)) overlap++;
+  const union = new Set([...segsA, ...segsB]).size;
+  return union === 0 ? 0 : overlap / union;
+}
+
+function findRenameMatchReason(a: Finding, b: Finding): string | undefined {
+  if (a.detectorId !== b.detectorId) return undefined;
+  const fpA = extractCertFingerprint(a);
+  const fpB = extractCertFingerprint(b);
+  if (fpA && fpB && fpA === fpB) {
+    return 'identical certificate fingerprint across moved path';
+  }
+  const fileA = a.evidence[0]?.file ?? '';
+  const fileB = b.evidence[0]?.file ?? '';
+  if (!fileA || !fileB || fileA === fileB) return undefined;
+  const sim = pathSimilarityScore(fileA, fileB);
+  if (
+    sim >= 0.4 &&
+    a.detonatesAt === b.detonatesAt &&
+    (a.evidence[0]?.snippet ?? '') === (b.evidence[0]?.snippet ?? '')
+  ) {
+    return 'matching signature and similar filename/path across rename';
+  }
+  return undefined;
+}
+
 export async function runDiff(options: DiffCommandOptions): Promise<{
   diff: DiffResult;
   formatted: string;
@@ -89,15 +141,16 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
     headMap.set(f.id, f);
   }
 
-  const addedFindings: Finding[] = [];
-  const resolvedFindings: Finding[] = [];
+  const rawAdded: Finding[] = [];
+  const rawResolved: Finding[] = [];
   const changedFindings: DiffChangedFinding[] = [];
+  const renamedFindings: DiffRenamedFinding[] = [];
 
   const headIdsSorted = [...headMap.keys()].sort(compareCodepoints);
   for (const id of headIdsSorted) {
     const headFinding = headMap.get(id)!;
     if (!baseMap.has(id)) {
-      addedFindings.push(headFinding);
+      rawAdded.push(headFinding);
     } else {
       const baseFinding = baseMap.get(id)!;
       const headHard = getHardReach(headReport, id);
@@ -218,13 +271,44 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
   for (const id of baseIdsSorted) {
     const baseFinding = baseMap.get(id)!;
     if (!headMap.has(id)) {
-      resolvedFindings.push(baseFinding);
+      rawResolved.push(baseFinding);
     }
   }
+
+  // Rename-aware matching for unmatched findings (e.g., moved certificate or renamed file)
+  const usedBaseIds = new Set<string>();
+  const addedFindings: Finding[] = [];
+  for (const headF of rawAdded) {
+    let matchedBase: Finding | undefined;
+    let matchReason: string | undefined;
+    for (const baseF of rawResolved) {
+      if (usedBaseIds.has(baseF.id)) continue;
+      const reason = findRenameMatchReason(baseF, headF);
+      if (reason) {
+        matchedBase = baseF;
+        matchReason = reason;
+        break;
+      }
+    }
+    if (matchedBase && matchReason) {
+      usedBaseIds.add(matchedBase.id);
+      renamedFindings.push({
+        before: matchedBase,
+        after: headF,
+        oldPath: matchedBase.evidence[0]?.file ?? '',
+        newPath: headF.evidence[0]?.file ?? '',
+        matchReason,
+      });
+    } else {
+      addedFindings.push(headF);
+    }
+  }
+  const resolvedFindings = rawResolved.filter((b) => !usedBaseIds.has(b.id));
 
   addedFindings.sort((a, b) => compareCodepoints(a.id, b.id));
   resolvedFindings.sort((a, b) => compareCodepoints(a.id, b.id));
   changedFindings.sort((a, b) => compareCodepoints(a.before.id, b.before.id));
+  renamedFindings.sort((a, b) => compareCodepoints(a.after.id, b.after.id));
 
   const baseHardReach = (baseReport.impacts ?? []).reduce((acc, i) => acc + i.hardReach, 0);
   const headHardReach = (headReport.impacts ?? []).reduce((acc, i) => acc + i.hardReach, 0);
@@ -235,6 +319,7 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
     addedFindings,
     resolvedFindings,
     changedFindings,
+    ...(renamedFindings.length > 0 ? { renamedFindings } : {}),
     totalHardReachDelta: headHardReach - baseHardReach,
     totalDegradedReachDelta: headDegradedReach - baseDegradedReach,
   };
@@ -332,7 +417,24 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
     }
   }
 
-  if (addedFindings.length === 0 && resolvedFindings.length === 0 && changedFindings.length === 0) {
+  if (renamedFindings.length > 0) {
+    lines.push(`#### 📦 Renamed / Moved Findings (${renamedFindings.length})`);
+    lines.push(`| Detector | Old Location | New Location | Reason |`);
+    lines.push(`|---|---|---|---|`);
+    for (const rn of renamedFindings) {
+      lines.push(
+        `| \`${rn.after.detectorId}\` | \`${escapeTableCell(rn.oldPath)}\` | \`${escapeTableCell(rn.newPath)}\` | ${escapeTableCell(rn.matchReason)} |`,
+      );
+    }
+    lines.push(``);
+  }
+
+  if (
+    addedFindings.length === 0 &&
+    resolvedFindings.length === 0 &&
+    changedFindings.length === 0 &&
+    renamedFindings.length === 0
+  ) {
     lines.push(`No temporal failure changes detected.`);
   }
 

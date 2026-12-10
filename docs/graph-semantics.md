@@ -86,3 +86,10 @@ In Timebomb's impact propagation model:
   - Non-blocking dependencies (`observes`) never propagate reach.
 - **Entry Points**: The subset of reachable affected nodes that represent external ingress routes, execution entrypoints, or automated triggers (specifically nodes of type `endpoint`, `cron`, or `workflow`).
 - **Lower Bound Guarantee (LOWER-1)**: Reach numbers represent a strict lower bound (`lowerBound: true`). Hard and degraded reach are calculated and presented separately.
+
+---
+
+## 6. Dominator Chokepoints & Rename-Aware Diff
+
+- **Dominator Analysis (SPOFs)**: Single points of failure (`chokepoints`) are evaluated using iterative Cooper-Harvey-Kennedy reverse-graph dominators from terminal sink nodes to entry points (`endpoint | cron | workflow`), combined with Tarjan iterative SCC condensation for cycle safety. Nodes that strictly dominate hard (`requires`) paths to entry points rank above optional-only hubs, and redundant parallel diamond branches with alternate paths are excluded.
+- **Rename-Aware Diff Matching**: In `timebomb diff`, findings unmatched by hash ID across base and head are matched as moved/renamed (`renamedFindings`) rather than removed+added when they share `(detectorId)` and identical certificate X.509 SHA-256 fingerprint or identical `(detonatesAt, evidence snippet)` with similar file path.

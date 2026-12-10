@@ -14,6 +14,7 @@
     "golden:update": "node ./scripts/update-goldens.mjs",
     "pilot:scan": "node ./corpus/pilot/scan.mjs",
     "pilot:summarize": "node ./corpus/pilot/summarize.mjs",
+    "benchmark": "node ./scripts/benchmark.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,yaml}\""
   },

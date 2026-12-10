@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "platformReference": "ubuntu-latest / Node 20-22",
+  "toleranceMultiplier": 4,
+  "profiles": {
+    "small_1k_files": {
+      "files": 1000,
+      "p95Ms": 3000,
+      "peakRssMb": 512
+    },
+    "hub_50k_nodes": {
+      "nodes": 50000,
+      "p95Ms": 2000,
+      "peakRssMb": 512
+    },
+    "medium_100k_loc": {
+      "loc": 100000,
+      "p95Ms": 8000,
+      "peakRssMb": 768
+    },
+    "hostile_deep_chain": {
+      "depth": 400,
+      "p95Ms": 3000,
+      "peakRssMb": 512
+    }
+  }
+}

@@ -19,18 +19,6 @@
       "score": 1.64
     },
     {
-      "label": "web",
-      "nodeId": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
-      "reach": 1,
-      "score": 0.94
-    },
-    {
-      "label": "redis:7-alpine",
-      "nodeId": "node_5639d0b9a5153564d161c2e70c5c9fdb1bcce5e0a745401a92a15f8dcd61f3f4",
-      "reach": 1,
-      "score": 0.88
-    },
-    {
       "label": "src/server.js",
       "nodeId": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
       "reach": 1,
@@ -205,7 +193,7 @@
   ],
   "repoRef": "cascade-declared",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.5.0",
+  "schemaVersion": "1.6.0",
   "technologyCoverage": {
     "analyzed": [
       "compose",

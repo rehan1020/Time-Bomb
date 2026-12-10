@@ -3,7 +3,7 @@
 - **Target Repository**: `cascade-observes`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.5.0`
+- **Schema Version**: `1.6.0`
 - **Analyzed Technologies**: `compose`, `docker`
 
 ## Graph & Execution Summary

@@ -3,7 +3,7 @@
 - **Target Repository**: `callgraph-basic`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.5.0`
+- **Schema Version**: `1.6.0`
 - **Analyzed Technologies**: `typescript`
 
 ## Graph & Execution Summary
@@ -13,7 +13,7 @@
 | Total Nodes Analyzed | 11 |
 | Total Dependency Edges | 9 |
 | Latent Findings Detected | 2 |
-| Critical Chokepoints (SPOF) | 7 |
+| Critical Chokepoints (SPOF) | 6 |
 
 ## Latent Temporal Findings
 
@@ -74,10 +74,9 @@
 | #1 | `node (18.x)` | **7 downstream nodes** | 5.74 | `node_4106cd1` |
 | #2 | `package.json` | **6 downstream nodes** | 4.56 | `node_a76202c` |
 | #3 | `src/helpers.ts` | **5 downstream nodes** | 3.80 | `node_36b33dd` |
-| #4 | `src/services/payment.ts` | **4 downstream nodes** | 3.04 | `node_2ab314b` |
-| #5 | `express` | **3 downstream nodes** | 2.46 | `node_19a5427` |
-| #6 | `src/services/index.ts` | **3 downstream nodes** | 2.28 | `node_9458307` |
-| #7 | `src/server.ts` | **2 downstream nodes** | 1.52 | `node_abeab50` |
+| #4 | `express` | **3 downstream nodes** | 2.46 | `node_19a5427` |
+| #5 | `src/services/index.ts` | **3 downstream nodes** | 2.28 | `node_9458307` |
+| #6 | `src/server.ts` | **2 downstream nodes** | 1.52 | `node_abeab50` |
 
 ## Diagnostics
 

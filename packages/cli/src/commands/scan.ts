@@ -7,7 +7,8 @@ import {
   renderSarifJson,
   renderHtmlReport,
 } from '@timebomb/report';
-import { FindingSeverity, Report, stableStringify } from '@timebomb/schema';
+import { FindingSeverity, Report } from '@timebomb/schema';
+import { writeGraphStreaming } from '@timebomb/graph';
 import { redactGraph } from '@timebomb/redact';
 
 export function writeAtomicFileSync(targetPath: string, content: string): void {
@@ -32,6 +33,7 @@ export interface ScanCommandOptions extends PipelineOptions {
   output?: string;
   outputGraph?: string;
   failOn?: FindingSeverity;
+  failOnIncomplete?: boolean;
 }
 
 const SEVERITY_LEVELS: Record<FindingSeverity, number> = {
@@ -57,6 +59,12 @@ export async function runScan(options: ScanCommandOptions): Promise<{
     includeExperimental: options.includeExperimental,
     walkFilesOverride: options.walkFilesOverride,
     onFileBudgetHook: options.onFileBudgetHook,
+    cacheDir: options.cacheDir,
+    noCache: options.noCache,
+    workers: options.workers,
+    maxGraphNodes: options.maxGraphNodes,
+    maxGraphEdges: options.maxGraphEdges,
+    simulateWorkerFailure: options.simulateWorkerFailure,
   });
 
   if (result.staleSnapshot) {
@@ -91,12 +99,9 @@ export async function runScan(options: ScanCommandOptions): Promise<{
 
   // Write graph file only when explicitly requested via outputGraph / --graph-out
   if (options.outputGraph) {
-    writeAtomicFileSync(
+    await writeGraphStreaming(
+      redactGraph(result.graphStore.toGraph(undefined, result.report.clock.now)),
       options.outputGraph,
-      stableStringify(
-        redactGraph(result.graphStore.toGraph(undefined, result.report.clock.now)),
-        2,
-      ),
     );
   }
 
@@ -105,9 +110,11 @@ export async function runScan(options: ScanCommandOptions): Promise<{
     writeAtomicFileSync(options.output, formattedOutput);
   }
 
-  // Check fail-on condition
+  // Check fail-on conditions (incomplete scan cannot silently pass when failOnIncomplete is set)
   let exitCode = 0;
-  if (options.failOn) {
+  if (options.failOnIncomplete && result.report.incomplete) {
+    exitCode = 5;
+  } else if (options.failOn) {
     const threshold = SEVERITY_LEVELS[options.failOn] ?? 0;
     const hasFailingFinding = result.report.findings.some(
       (f) => SEVERITY_LEVELS[f.severity] >= threshold,

@@ -27,24 +27,6 @@
   ],
   "chokepoints": [
     {
-      "label": "certs/server.crt",
-      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-      "reach": 3,
-      "score": 2.82
-    },
-    {
-      "label": "node:20-alpine",
-      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-      "reach": 2,
-      "score": 1.76
-    },
-    {
-      "label": "node (>=20.0.0)",
-      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
-      "reach": 1,
-      "score": 0.82
-    },
-    {
       "label": "actions/checkout@v2",
       "nodeId": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
       "reach": 2,
@@ -656,7 +638,7 @@
   ],
   "repoRef": "linkage-all",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.5.0",
+  "schemaVersion": "1.6.0",
   "technologyCoverage": {
     "analyzed": [
       "compose",

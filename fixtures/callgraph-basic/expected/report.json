@@ -19,12 +19,6 @@
       "score": 3.8
     },
     {
-      "label": "src/services/payment.ts",
-      "nodeId": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
-      "reach": 4,
-      "score": 3.04
-    },
-    {
       "label": "express",
       "nodeId": "node_19a54277f69e91796ba49445a021da4620947f6553c8658da5bfbb1b80fd6648",
       "reach": 3,
@@ -501,7 +495,7 @@
   ],
   "repoRef": "callgraph-basic",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.5.0",
+  "schemaVersion": "1.6.0",
   "technologyCoverage": {
     "analyzed": [
       "typescript"

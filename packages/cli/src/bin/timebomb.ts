@@ -34,6 +34,10 @@ Global Options:
   --graph-out <file>       Write dependency graph JSON to file (opt-in)
   --repo-ref <ref>         Repository name or commit reference (default: not specified)
   --include-experimental   Include experimental tier detectors in analysis
+  --fail-on-incomplete     Exit code 5 if scan was truncated/incomplete
+  --cache-dir <dir>        Store external content-hash parse cache in <dir>
+  --no-cache               Disable parse cache
+  --workers <n>            Number of parse worker threads (default: 1)
   --watchdog-ms <ms>       Outer kill-switch timeout in ms (default: 300000; 0 to disable)
   --help, -h               Show this help text
   --version, -v            Show Timebomb version
@@ -66,6 +70,10 @@ async function main() {
       'output-graph': { type: 'string' },
       'repo-ref': { type: 'string' },
       'include-experimental': { type: 'boolean' },
+      'fail-on-incomplete': { type: 'boolean' },
+      'cache-dir': { type: 'string' },
+      'no-cache': { type: 'boolean' },
+      workers: { type: 'string' },
       'watchdog-ms': { type: 'string' },
       date: { type: 'string' },
       top: { type: 'string' },
@@ -121,6 +129,10 @@ async function main() {
           configPath: values.config as string | undefined,
           minConfidence: values['min-confidence'] as any,
           failOn: values['fail-on'] as any,
+          failOnIncomplete: Boolean(values['fail-on-incomplete']),
+          cacheDir: values['cache-dir'] as string | undefined,
+          noCache: Boolean(values['no-cache']),
+          workers: values.workers ? Math.max(1, Number(values.workers) || 1) : undefined,
           includeExperimental: Boolean(values['include-experimental']),
           output: values.output as string | undefined,
           outputGraph: (values['graph-out'] ?? values['output-graph']) as string | undefined,

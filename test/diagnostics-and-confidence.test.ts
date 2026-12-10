@@ -18,8 +18,8 @@ describe('Phase R7c: Diagnostics, Schema Compatibility, and Confidence Audit', (
   const clockNow = '2026-12-10T00:00:00.000Z';
 
   it('schema-1.0-compat: stored 1.0.0, 1.1.0, 1.2.0, and 1.3.0 reports validate against updated schema', () => {
-    // Current version must be 1.5.0
-    expect(CURRENT_SCHEMA_VERSION).toBe('1.5.0');
+    // Current version must be 1.6.0
+    expect(CURRENT_SCHEMA_VERSION).toBe('1.6.0');
 
     // Read stored schema 1.0.0 fixture
     const fixturePath = path.resolve(__dirname, '../fixtures/wp1-schema/valid-report.json');

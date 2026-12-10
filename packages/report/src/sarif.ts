@@ -68,8 +68,13 @@ function mapSeverityToSarif(severity: FindingSeverity): 'error' | 'warning' | 'n
   }
 }
 
-export function renderSarifReport(rawReport: Report): SarifLog {
+export interface SarifOptions {
+  maxResults?: number;
+}
+
+export function renderSarifReport(rawReport: Report, options?: SarifOptions): SarifLog {
   const report = redactReport(rawReport);
+  const maxResults = options?.maxResults ?? 5000;
   const ruleMap = new Map<
     string,
     { id: string; name: string; shortDescription: { text: string }; helpUri?: string }
@@ -159,6 +164,34 @@ export function renderSarifReport(rawReport: Report): SarifLog {
     }
   }
 
+  const truncatedResultsCount = Math.max(0, sarifResults.length - maxResults);
+  const boundedResults =
+    truncatedResultsCount > 0 ? sarifResults.slice(0, maxResults) : sarifResults;
+
+  const notifications: SarifNotification[] = (report.diagnostics ?? []).map((d) => ({
+    message: { text: d.message },
+    level: d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'note',
+    descriptor: { id: d.code },
+  }));
+  if (report.incomplete) {
+    notifications.push({
+      message: {
+        text: `Incomplete scan: ${report.incompleteReasons?.join(', ') || 'SCAN_BUDGET_REACHED'}`,
+      },
+      level: 'warning',
+      descriptor: { id: 'INCOMPLETE_SCAN' },
+    });
+  }
+  if (truncatedResultsCount > 0) {
+    notifications.push({
+      message: {
+        text: `SARIF results deterministically truncated at ${maxResults} (${truncatedResultsCount} omitted)`,
+      },
+      level: 'warning',
+      descriptor: { id: 'SARIF_RESULTS_TRUNCATED' },
+    });
+  }
+
   return {
     $schema:
       'https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json',
@@ -175,16 +208,11 @@ export function renderSarifReport(rawReport: Report): SarifLog {
         },
         invocations: [
           {
-            executionSuccessful: true,
-            toolExecutionNotifications: (report.diagnostics ?? []).map((d) => ({
-              message: { text: d.message },
-              level:
-                d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'note',
-              descriptor: { id: d.code },
-            })),
+            executionSuccessful: !report.incomplete,
+            toolExecutionNotifications: notifications,
           },
         ],
-        results: sarifResults,
+        results: boundedResults,
       },
     ],
   };

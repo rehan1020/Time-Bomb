@@ -4,9 +4,11 @@ import {
   TimebombClock,
   loadTimebombConfig,
   classifyEnvironment,
+  DiskParseCache,
   type ScannedFile,
 } from '@timebomb/core';
-import { parseFile, ParsedFile, checkLongLines } from '@timebomb/parsers';
+import { ParsedFile, checkLongLines } from '@timebomb/parsers';
+import { parseFilesParallelDeterministic } from './workers.js';
 import { runAllDetectors, ALL_DETECTORS, type Detector } from '@timebomb/detectors';
 import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
@@ -21,7 +23,9 @@ import {
   sanitizePathForDisplay,
   analyzeRepoPathPortability,
   IdCollisionRegistry,
+  stableStringify,
 } from '@timebomb/schema';
+import crypto from 'node:crypto';
 import { redactReport, redactGraph, capSnippet, sanitizeForTerminal } from '@timebomb/redact';
 
 export interface PipelineOptions {
@@ -38,6 +42,17 @@ export interface PipelineOptions {
   walkFilesOverride?: ScannedFile[];
   /** Test-only async delay hook (DET-2 slow-machine verification; must never affect outputs) */
   onFileBudgetHook?: (file: ScannedFile) => Promise<void> | void;
+  /** Optional external parse cache directory (must be outside repoPath) */
+  cacheDir?: string;
+  /** Disable disk parse cache even if cacheDir is provided */
+  noCache?: boolean;
+  /** Number of worker threads for parsing (1 = in-process) */
+  workers?: number;
+  /** Max graph nodes / edges before deterministic truncation */
+  maxGraphNodes?: number;
+  maxGraphEdges?: number;
+  /** Test-only hook to simulate worker thread failure */
+  simulateWorkerFailure?: boolean;
 }
 
 export interface PipelineResult {
@@ -140,33 +155,45 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     ),
   );
 
-  // Stage 2: Parse
+  const eolSnapshot = options.eolSnapshot ?? loadDefaultSnapshot();
+  const snapshotId = eolSnapshot.id ?? `eol-snapshot-${eolSnapshot.version}`;
+  const configHash = crypto
+    .createHash('sha256')
+    .update(stableStringify(config), 'utf-8')
+    .digest('hex');
+
+  const parseCache =
+    options.cacheDir && !options.noCache
+      ? new DiskParseCache(options.cacheDir, repoPath)
+      : undefined;
+
+  // Stage 2: Parse (deterministic worker pool + optional external content-hash cache)
+  const poolRes = await parseFilesParallelDeterministic(files, {
+    workers: options.workers,
+    maxLines: config.limits.maxLinesPerFile,
+    maxBytes: config.limits.maxFileSizeKb * 1024,
+    cache: parseCache,
+    toolVersion: CURRENT_SCHEMA_VERSION,
+    configHash,
+    snapshotId,
+    onFileBudgetHook: options.onFileBudgetHook,
+    simulateWorkerFailure: options.simulateWorkerFailure,
+  });
+
   const analyzedTech = new Set<string>();
-  const parsedFiles: ParsedFile[] = [];
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i]!;
-    if ((i & 15) === 15) {
-      await new Promise<void>((resolve) => setImmediate(resolve));
-    }
-    if (options.onFileBudgetHook) {
-      await options.onFileBudgetHook(file);
-    }
-    const canonicalRel = canonicalizeRepoPath(file.relativePath ?? file.path);
-    const parsed = parseFile(file.path, file.content, {
-      relativePath: canonicalRel,
-      maxLines: config.limits.maxLinesPerFile,
-      maxBytes: config.limits.maxFileSizeKb * 1024,
-    });
+  const parsedFiles: ParsedFile[] = poolRes.parsedFiles;
+  for (const parsed of parsedFiles) {
     const pfLang = parsed.language;
     if (pfLang === 'javascript' || pfLang === 'typescript' || pfLang === 'python') {
       analyzedTech.add(pfLang);
     } else if (
       pfLang === 'yaml' &&
-      /(?:^|\n)kind:\s*(?:Deployment|Service|Ingress|CronJob|Secret|ConfigMap)\b/.test(file.content)
+      /(?:^|\n)kind:\s*(?:Deployment|Service|Ingress|CronJob|Secret|ConfigMap)\b/.test(
+        parsed.content,
+      )
     ) {
       analyzedTech.add('kubernetes');
     }
-    parsedFiles.push(parsed);
   }
 
   // Stage 3: Detect
@@ -182,7 +209,11 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     },
   };
 
-  const diagnostics: Diagnostic[] = [];
+  const diagnostics: Diagnostic[] = [...poolRes.diagnostics];
+  const incompleteReasons = new Set<string>();
+  if (poolRes.workerFailed) {
+    incompleteReasons.add('WORKER_FAILURE');
+  }
 
   // Record deterministic skip, encoding, path collision, and portability diagnostics
   let maxFilesTruncatedCount = 0;
@@ -196,6 +227,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         severity: 'warning',
       });
     } else if (skipped.reason === 'total_bytes_exceeded') {
+      incompleteReasons.add('TOTAL_BYTES_EXCEEDED');
       diagnostics.push({
         code: 'TOTAL_BYTES_EXCEEDED',
         message:
@@ -206,6 +238,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         severity: 'warning',
       });
     } else if (skipped.reason === 'max_files_reached') {
+      incompleteReasons.add('MAX_FILES_TRUNCATED');
       maxFilesTruncatedCount++;
     } else if (skipped.reason === 'non_regular_file') {
       diagnostics.push({
@@ -460,8 +493,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     });
   }
 
-  const eolSnapshot = options.eolSnapshot ?? loadDefaultSnapshot();
-
   const rawFindings = runAllDetectors(
     {
       files: parsedFiles,
@@ -642,6 +673,19 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     }
   }
 
+  // Apply deterministic graph size limits (DET-2 / R19)
+  const maxNodes = options.maxGraphNodes ?? config.limits.maxNodes ?? 100000;
+  const maxEdges = options.maxGraphEdges ?? config.limits.maxEdges ?? 250000;
+  const trunc = graphStore.truncateDeterministic(maxNodes, maxEdges);
+  if (trunc.truncated) {
+    incompleteReasons.add('GRAPH_TRUNCATED');
+    diagnostics.push({
+      code: 'GRAPH_TRUNCATED',
+      message: `Graph exceeded deterministic size caps (maxNodes=${maxNodes}, maxEdges=${maxEdges}); dropped ${trunc.droppedNodes} node(s) and ${trunc.droppedEdges} edge(s)`,
+      severity: 'warning',
+    });
+  }
+
   const enrichedFindings = rawFindings.map((finding) => {
     const evFile = finding.evidence[0]?.file;
     const normEvFile = evFile ? canonicalizeRepoPath(evFile) : undefined;
@@ -785,6 +829,9 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     chokepoints,
     impacts,
     diagnostics: diagnostics.length > 0 ? diagnostics : undefined,
+    incomplete: incompleteReasons.size > 0 ? true : undefined,
+    incompleteReasons:
+      incompleteReasons.size > 0 ? [...incompleteReasons].sort(compareCodepoints) : undefined,
   };
 
   const report = redactReport(rawReport);

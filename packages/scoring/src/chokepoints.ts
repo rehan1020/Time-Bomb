@@ -1,5 +1,5 @@
 import { Chokepoint, compareCodepoints } from '@timebomb/schema';
-import { GraphStore, calculateImpact } from '@timebomb/graph';
+import { GraphStore, computeReverseDominators, reverseTraverse } from '@timebomb/graph';
 import { calculateNodeCriticalityHundredths } from './criticality.js';
 
 export interface ChokepointOptions {
@@ -7,43 +7,79 @@ export interface ChokepointOptions {
 }
 
 /**
- * Calculates Single Points of Failure (SPOFs) ranked by downstream reach.
- * Ranks are stable across runs (deterministic sorting by score, reach, nodeId)
- * and computed via exact integer arithmetic (DET-3).
+ * Calculates Single Points of Failure (SPOFs) using reverse-graph dominator analysis
+ * combined with downstream reach and integer criticality arithmetic (DET-3).
+ * Skips zero-in-degree nodes in O(1) so 50k+ fan-in hub graphs scale linearly.
  */
 export function calculateChokepoints(store: GraphStore, options?: ChokepointOptions): Chokepoint[] {
   const nodes = store.getAllNodes();
-  const scoredPoints: Chokepoint[] = [];
+  const dominators = computeReverseDominators(store);
+  const hasAnyEntryPoints = nodes.some(
+    (n) => n.type === 'endpoint' || n.type === 'cron' || n.type === 'workflow',
+  );
+
+  interface RankedPoint {
+    chokepoint: Chokepoint;
+    domHard: number;
+    domAll: number;
+  }
+
+  const scoredPoints: RankedPoint[] = [];
 
   for (const node of nodes) {
-    const impact = calculateImpact(node.id, store);
-    const totalReach = impact.hardReach + impact.degradedReach;
+    const incoming = store.getIncomingEdges(node.id);
+    if (!incoming.some((e) => e.kind !== 'observes')) {
+      continue;
+    }
 
-    // Only nodes that actually have downstream impact count as chokepoints
-    if (totalReach > 0) {
-      const criticalityHundredths = calculateNodeCriticalityHundredths(node);
-      const scoreHundredths = totalReach * criticalityHundredths;
+    const rev = reverseTraverse(node.id, store);
+    const totalReach = rev.hardNodes.size + rev.degradedNodes.size;
+    if (totalReach === 0) continue;
 
-      scoredPoints.push({
+    const domHard = dominators.dominatedHard.get(node.id) ?? 0;
+    const domAll = dominators.dominatedAll.get(node.id) ?? 0;
+
+    // When explicit entrypoints exist, exclude non-dominator redundant diamond branches
+    // (nodes that disconnect zero entrypoints on any leaf-to-entrypoint path).
+    if (hasAnyEntryPoints && domHard === 0 && domAll === 0) {
+      continue;
+    }
+
+    const criticalityHundredths = calculateNodeCriticalityHundredths(node);
+    const scoreHundredths = totalReach * criticalityHundredths;
+
+    scoredPoints.push({
+      chokepoint: {
         nodeId: node.id,
         reach: totalReach,
         label: node.label,
         score: scoreHundredths / 100,
-      });
-    }
+      },
+      domHard,
+      domAll,
+    });
   }
 
-  // Sort descending by score, tiebreak by reach desc, tiebreak by nodeId asc
+  // Sort strictly by:
+  // 1. Hard SPOF dominator presence (hard-dominating bottlenecks outrank optional-only hubs)
+  // 2. Score desc (exact reach * criticality)
+  // 3. Dominated count desc
+  // 4. Reach desc
+  // 5. Codepoint nodeId asc
   scoredPoints.sort((a, b) => {
-    if (b.score !== a.score) {
-      return b.score - a.score;
+    const aHard = a.domHard > 0 ? 1 : 0;
+    const bHard = b.domHard > 0 ? 1 : 0;
+    if (bHard !== aHard) return bHard - aHard;
+    if (b.chokepoint.score !== a.chokepoint.score) {
+      return b.chokepoint.score - a.chokepoint.score;
     }
-    if (b.reach !== a.reach) {
-      return b.reach - a.reach;
+    if (b.domHard !== a.domHard) return b.domHard - a.domHard;
+    if (b.chokepoint.reach !== a.chokepoint.reach) {
+      return b.chokepoint.reach - a.chokepoint.reach;
     }
-    return compareCodepoints(a.nodeId, b.nodeId);
+    return compareCodepoints(a.chokepoint.nodeId, b.chokepoint.nodeId);
   });
 
   const topN = options?.topN ?? 10;
-  return scoredPoints.slice(0, topN);
+  return scoredPoints.slice(0, topN).map((r) => r.chokepoint);
 }

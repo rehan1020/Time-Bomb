@@ -2,6 +2,12 @@
 
 This file tracks all changes to the Timebomb domain schema (`packages/schema`).
 
+## Version 1.6.0 (Hardening Phase R19)
+
+- **Additive Changes**:
+  - `Report`: Added optional `incomplete?: boolean` and `incompleteReasons?: string[]` to flag partial reports caused by file-budget truncation, graph truncation (`GRAPH_TRUNCATED`), or worker failures so incomplete scans cannot pass clean gates silently.
+  - Backward compatibility: Version 1.6.0 validator accepts `1.0.0` through `1.6.0` reports (`SUPPORTED_SCHEMA_VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0']`).
+
 ## Version 1.5.0 (Hardening Phase R17)
 
 - **Additive Changes**:

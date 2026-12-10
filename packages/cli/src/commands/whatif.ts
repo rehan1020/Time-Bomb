@@ -1,6 +1,8 @@
 import { runPipeline } from '../pipeline.js';
-import { calculateImpact } from '@timebomb/graph';
+import { calculateImpact, reverseTraverse } from '@timebomb/graph';
 import { sanitizeForTerminal } from '@timebomb/redact';
+import { compareCodepoints } from '@timebomb/schema';
+import { parseStrictIsoInstant } from '@timebomb/core';
 
 export interface WhatIfCommandOptions {
   repoPath: string;
@@ -20,10 +22,12 @@ export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> 
   const lines: string[] = [];
 
   if (options.date) {
-    const targetDate = new Date(options.date).getTime();
+    const parsedTarget = parseStrictIsoInstant(options.date);
+    const targetMs = parsedTarget.ok ? parsedTarget.utcMs : Date.parse(options.date);
     const detonatingFindings = result.report.findings.filter((f) => {
       if (!f.detonatesAt) return false;
-      return new Date(f.detonatesAt).getTime() <= targetDate;
+      const dtMs = Date.parse(f.detonatesAt);
+      return Number.isFinite(dtMs) && dtMs <= targetMs;
     });
 
     lines.push(`⚡ What-If Simulation: All Failures by Date ${options.date}`);
@@ -40,6 +44,16 @@ export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> 
     const unionEntryPoints = new Map<string, string>();
 
     for (const f of detonatingFindings) {
+      const rev = reverseTraverse(f.nodeId, result.graphStore);
+      for (const hid of rev.hardNodes) {
+        unionHardNodes.add(hid);
+        unionDegradedNodes.delete(hid);
+      }
+      for (const did of rev.degradedNodes) {
+        if (!unionHardNodes.has(did)) {
+          unionDegradedNodes.add(did);
+        }
+      }
       const impact = calculateImpact(f.nodeId, result.graphStore);
       for (const epId of impact.entryPoints) {
         const epNode = result.graphStore.getNode(epId);
@@ -47,15 +61,6 @@ export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> 
           epId,
           `[${epNode?.type ?? 'entrypoint'}] ${sanitizeForTerminal(epNode?.label ?? epId)}`,
         );
-      }
-      for (const p of impact.paths) {
-        for (const e of p.edges) {
-          if (e.kind === 'requires') {
-            unionHardNodes.add(e.to);
-          } else if (e.kind === 'optional') {
-            unionDegradedNodes.add(e.to);
-          }
-        }
       }
     }
 
@@ -65,7 +70,9 @@ export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> 
 
     if (unionEntryPoints.size > 0) {
       lines.push(`\n🚨 Entrypoints Affected:`);
-      for (const [id, label] of unionEntryPoints.entries()) {
+      for (const [id, label] of [...unionEntryPoints.entries()].sort(([a], [b]) =>
+        compareCodepoints(a, b),
+      )) {
         lines.push(`  - ${label} (${id})`);
       }
     }

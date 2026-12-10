@@ -1,7 +1,7 @@
 # Timebomb Domain Schema Reference
 
-- **Current Schema Version**: `1.5.0`
-- **Supported Schema Versions**: `1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0`
+- **Current Schema Version**: `1.6.0`
+- **Supported Schema Versions**: `1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0`
 
 ## 1. Node Entity
 
@@ -70,7 +70,7 @@ The top-level output emitted by the `timebomb scan` CLI command.
 
 | Field           | Type           | Description                                                  |
 | --------------- | -------------- | ------------------------------------------------------------ |
-| `schemaVersion` | `string`       | Target schema version (`1.5.0`)                              |
+| `schemaVersion` | `string`       | Target schema version (`1.6.0`)                              |
 | `repoRef`       | `string`       | Repository URL or commit ref                                 |
 | `scannedAt`     | `string`       | ISO 8601 timestamp of scan execution                         |
 | `clock`         | `ClockInfo`    | Clock timestamp and simulation status                        |
@@ -85,7 +85,7 @@ Complete serialized dependency graph representation.
 
 | Field           | Type                      | Description                     |
 | --------------- | ------------------------- | ------------------------------- |
-| `schemaVersion` | `string`                  | Target schema version (`1.5.0`) |
+| `schemaVersion` | `string`                  | Target schema version (`1.6.0`) |
 | `createdAt`     | `string`                  | Optional creation timestamp     |
 | `nodes`         | `Node[]`                  | All extracted graph nodes       |
 | `edges`         | `Edge[]`                  | All extracted dependency edges  |
