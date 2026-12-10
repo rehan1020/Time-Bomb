@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "Dockerfile",
+    "content": "FROM node:18-alpine\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "package.json",
+    "content": "{\"engines\":{\"node\":\">=16.0.0 <18.0.0\"}}\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "Dockerfile",
+    "content": "FROM node:22-alpine\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": ".nvmrc",
+    "content": "22\n",
+    "expectedMatch": false
+  }
+]

@@ -43,6 +43,7 @@ export interface DeclaredEdgeConfig {
 export interface TimebombConfig {
   version: string;
   repoRef?: string;
+  horizonDays?: number;
   maxLineLength?: number;
   respectGitignore?: boolean;
   skipGenerated?: boolean;
@@ -55,6 +56,7 @@ export interface TimebombConfig {
 
 export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
   version: '1.0',
+  horizonDays: 730,
   respectGitignore: false,
   skipGenerated: true,
   envRules: [],
@@ -193,6 +195,10 @@ export function loadTimebombConfig(targetPath: string): TimebombConfig {
     return {
       version: parsed.version ?? DEFAULT_TIMEBOMB_CONFIG.version,
       repoRef: parsed.repoRef,
+      horizonDays:
+        typeof parsed.horizonDays === 'number' && parsed.horizonDays >= 0
+          ? Math.floor(parsed.horizonDays)
+          : DEFAULT_TIMEBOMB_CONFIG.horizonDays,
       maxLineLength,
       respectGitignore: parsed.respectGitignore ?? DEFAULT_TIMEBOMB_CONFIG.respectGitignore,
       skipGenerated: parsed.skipGenerated ?? DEFAULT_TIMEBOMB_CONFIG.skipGenerated,

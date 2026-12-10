@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "src/billing.ts",
+    "content": "const yearSec = 365 * 86400;\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/leap.ts",
+    "content": "const isLeap = (year % 4 === 0);\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/gregorian.ts",
+    "content": "const isLeap = (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0));\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "README.md",
+    "content": "February 29 is leap day.\n",
+    "expectedMatch": false
+  }
+]

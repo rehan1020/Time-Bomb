@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "src/service.ts",
+    "content": "// TODO(2026-06-01: remove deprecated v1 fallback)\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/worker.ts",
+    "content": "# FIXME(2027-01): drop temporary queue compat\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/utils.ts",
+    "content": "// TODO: clean up error handling later\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "src/bad.ts",
+    "content": "// TODO(2026-02-30): impossible calendar date\n",
+    "expectedMatch": false
+  }
+]

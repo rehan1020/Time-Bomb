@@ -1,3 +1,16 @@
+import { parseStrictIsoInstant } from './datetime.js';
+
+/**
+ * Thrown when an invalid `--now` timestamp or time argument is supplied.
+ */
+export class InvalidTimeArgumentError extends Error {
+  public readonly exitCode = 2;
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidTimeArgumentError';
+  }
+}
+
 /**
  * Deterministic Clock for Timebomb.
  *
@@ -12,19 +25,29 @@ export class TimebombClock {
   /**
    * Initializes the clock.
    * If simulatedNow is provided (from --now), time is frozen to that exact instant.
-   * If omitted, the creation time is captured once and remains frozen for the entire scan run.
+   * Date-only strings mean 00:00:00.000Z; timestamps without Z or explicit offset are rejected.
    */
   constructor(simulatedNow?: string | Date) {
-    if (simulatedNow) {
+    if (simulatedNow !== undefined && simulatedNow !== '') {
       this.simulated = true;
-      const parsed = typeof simulatedNow === 'string' ? new Date(simulatedNow) : simulatedNow;
-      if (isNaN(parsed.getTime())) {
-        throw new Error(
-          `Invalid simulated clock timestamp provided to TimebombClock: "${simulatedNow}"`,
-        );
+      if (typeof simulatedNow === 'string') {
+        const res = parseStrictIsoInstant(simulatedNow);
+        if (!res.ok) {
+          throw new InvalidTimeArgumentError(
+            `Invalid --now timestamp "${simulatedNow}" (${res.reason}). Expected YYYY-MM-DD or full ISO-8601 with Z or explicit offset.`,
+          );
+        }
+        this.isoString = res.iso;
+        this.timestampMs = res.utcMs;
+      } else {
+        if (isNaN(simulatedNow.getTime())) {
+          throw new InvalidTimeArgumentError(
+            `Invalid simulated clock Date provided to TimebombClock.`,
+          );
+        }
+        this.isoString = simulatedNow.toISOString();
+        this.timestampMs = simulatedNow.getTime();
       }
-      this.isoString = parsed.toISOString();
-      this.timestampMs = parsed.getTime();
     } else {
       this.simulated = false;
       const initial = new Date();

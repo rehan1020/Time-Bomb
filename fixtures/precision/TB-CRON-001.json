@@ -1,0 +1,22 @@
+[
+  {
+    "filename": ".github/workflows/nightly.yml",
+    "content": "on:\n  schedule:\n    - cron: \"0 0 30 2 *\"\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "deploy/cronjob.yaml",
+    "content": "kind: CronJob\nspec:\n  timeZone: \"America/New_York\"\n  schedule: \"30 2 * * *\"\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": ".github/workflows/ci.yml",
+    "content": "on:\n  schedule:\n    - cron: \"0 3 * * 1\"\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "deploy/reboot.yaml",
+    "content": "kind: CronJob\nspec:\n  schedule: \"@reboot\"\n",
+    "expectedMatch": false
+  }
+]

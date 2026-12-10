@@ -1,4 +1,11 @@
-import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
+import {
+  Finding,
+  FindingStatus,
+  computeDaysRemaining,
+  createFindingId,
+  createModuleNodeId,
+} from '@timebomb/schema';
+import { parseCalendarDate } from '@timebomb/core';
 import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -10,7 +17,7 @@ export class TodoDetector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
-    // Matches TODO(YYYY-MM-DD), FIXME(YYYY-MM-DD), TODO(YYYY), FIXME(YYYY)
+    const nowMs = context.clock.nowMs();
     const todoRegex =
       /\b(?:TODO|FIXME)\s*\(\s*(\d{4}(?:-\d{2}(?:-\d{2})?)?)(?:\s*:\s*([^)]*))?\s*\)/i;
 
@@ -29,36 +36,34 @@ export class TodoDetector implements Detector {
           const rawDate = match[1] ?? '';
           const note = match[2]?.trim();
 
-          // Normalize date format
-          let targetIso: string;
-          if (rawDate.length === 4) {
-            targetIso = `${rawDate}-01-01T00:00:00.000Z`;
-          } else if (rawDate.length === 7) {
-            targetIso = `${rawDate}-01T00:00:00.000Z`;
-          } else {
-            targetIso = `${rawDate}T00:00:00.000Z`;
-          }
+          const normalizedRaw =
+            rawDate.length === 4
+              ? `${rawDate}-01-01`
+              : rawDate.length === 7
+                ? `${rawDate}-01`
+                : rawDate;
 
-          const targetDate = new Date(targetIso);
-          if (isNaN(targetDate.getTime())) {
+          const parsed = parseCalendarDate(normalizedRaw, { role: 'start' });
+          if (!parsed.ok) {
             continue;
           }
 
-          const diffMs = targetDate.getTime() - context.clock.nowMs();
-          const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-          const isExpired = daysRemaining <= 0;
+          const daysRemaining = computeDaysRemaining(parsed.utcMs, nowMs);
+          const isExpired = parsed.utcMs <= nowMs;
+          const status: FindingStatus = isExpired ? 'expired' : 'upcoming';
 
           const nodeId = createModuleNodeId(file.path);
-          const findingId = createFindingId(this.id, nodeId, file.path, lineNum, targetIso);
+          const findingId = createFindingId(this.id, nodeId, file.path, lineNum, parsed.iso);
 
           findings.push({
             id: findingId,
             detectorId: this.id,
             nodeId,
-            detonatesAt: targetIso,
+            detonatesAt: parsed.iso,
             daysRemaining,
             severity: isExpired ? 'high' : daysRemaining <= 30 ? 'medium' : 'low',
             confidence: this.defaultConfidence,
+            status,
             evidence: [
               {
                 file: file.path,

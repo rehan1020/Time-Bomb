@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import process from 'node:process';
+import { InvalidTimeArgumentError, parseHorizonDuration } from '@timebomb/core';
 import { runScan } from '../commands/scan.js';
 import { runExplain } from '../commands/explain.js';
 import { runWhatIf } from '../commands/whatif.js';
@@ -23,7 +24,8 @@ Commands:
   diff <base> <head>       Compare two reports or scans and show failure/reach deltas
 
 Global Options:
-  --now <date>             Inject simulated clock (ISO 8601, e.g. 2026-03-01T00:00:00Z)
+  --now <date>             Inject simulated clock (YYYY-MM-DD or ISO-8601 with Z/offset)
+  --horizon <duration>     Upcoming finding horizon window (default: 730d)
   --format <fmt>           Output format: markdown, json, sarif, html (default: markdown)
   --config <path>          Path to .timebomb.yml configuration file
   --min-confidence <conf>  Minimum detector confidence: exact or heuristic
@@ -54,6 +56,7 @@ async function main() {
     args: rawArgs,
     options: {
       now: { type: 'string' },
+      horizon: { type: 'string' },
       format: { type: 'string' },
       config: { type: 'string' },
       'min-confidence': { type: 'string' },
@@ -91,6 +94,18 @@ async function main() {
     if (watchdogTimer) clearTimeout(watchdogTimer);
   };
 
+  const rawHorizon = values.horizon as string | undefined;
+  let horizonDays: number | undefined;
+  if (rawHorizon !== undefined) {
+    try {
+      horizonDays = parseHorizonDuration(rawHorizon);
+    } catch (err: any) {
+      clearWatchdog();
+      console.error(`Error: ${err.message || err}`);
+      process.exit(2);
+    }
+  }
+
   const command = positionals[0];
 
   try {
@@ -101,6 +116,7 @@ async function main() {
           repoPath,
           repoRef: values['repo-ref'] as string | undefined,
           now: values.now as string | undefined,
+          horizonDays,
           format: values.format as any,
           configPath: values.config as string | undefined,
           minConfidence: values['min-confidence'] as any,
@@ -211,6 +227,9 @@ async function main() {
   } catch (err: any) {
     clearWatchdog();
     console.error(`Error: ${err.message || err}`);
+    if (err instanceof InvalidTimeArgumentError || err?.exitCode === 2) {
+      process.exit(2);
+    }
     process.exit(1);
   }
 }

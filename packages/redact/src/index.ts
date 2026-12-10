@@ -234,6 +234,24 @@ export function encodeSarifUri(filePath: string): string {
     .join('/');
 }
 
+function redactFindingEntry(f: Report['findings'][number], snippetMaxChars: number) {
+  return {
+    ...f,
+    evidence: f.evidence.map((ev) => ({
+      ...ev,
+      file: sanitizeForTerminal(ev.file ?? ''),
+      startLine: Math.max(1, Math.trunc(ev.startLine || 1)),
+      endLine: Math.max(Math.max(1, Math.trunc(ev.startLine || 1)), Math.trunc(ev.endLine || 1)),
+      snippet: ev.snippet !== undefined ? capSnippet(ev.snippet, snippetMaxChars) : undefined,
+      message: ev.message !== undefined ? sanitizeForTerminal(ev.message) : undefined,
+    })),
+    remediation: {
+      ...f.remediation,
+      suggestion: sanitizeForTerminal(f.remediation?.suggestion ?? ''),
+    },
+  };
+}
+
 /**
  * Applies redaction and sanitization across all fields of a Report (SEC-1, SAFE-1).
  */
@@ -241,21 +259,10 @@ export function redactReport(report: Report, snippetMaxChars = DEFAULT_SNIPPET_C
   return {
     ...report,
     repoRef: sanitizeForTerminal(report.repoRef),
-    findings: report.findings.map((f) => ({
-      ...f,
-      evidence: f.evidence.map((ev) => ({
-        ...ev,
-        file: sanitizeForTerminal(ev.file ?? ''),
-        startLine: Math.max(1, Math.trunc(ev.startLine || 1)),
-        endLine: Math.max(Math.max(1, Math.trunc(ev.startLine || 1)), Math.trunc(ev.endLine || 1)),
-        snippet: ev.snippet !== undefined ? capSnippet(ev.snippet, snippetMaxChars) : undefined,
-        message: ev.message !== undefined ? sanitizeForTerminal(ev.message) : undefined,
-      })),
-      remediation: {
-        ...f.remediation,
-        suggestion: sanitizeForTerminal(f.remediation?.suggestion ?? ''),
-      },
-    })),
+    findings: report.findings.map((f) => redactFindingEntry(f, snippetMaxChars)),
+    beyondHorizonFindings: report.beyondHorizonFindings?.map((f) =>
+      redactFindingEntry(f, snippetMaxChars),
+    ),
     chokepoints: report.chokepoints.map((cp) => ({
       ...cp,
       label: sanitizeForTerminal(cp.label),

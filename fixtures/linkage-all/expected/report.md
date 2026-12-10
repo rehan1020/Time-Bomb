@@ -3,7 +3,7 @@
 - **Target Repository**: `linkage-all`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.2.0`
+- **Schema Version**: `1.3.0`
 
 ## Graph & Execution Summary
 
@@ -11,7 +11,7 @@
 |---|---|
 | Total Nodes Analyzed | 14 |
 | Total Dependency Edges | 7 |
-| Latent Findings Detected | 12 |
+| Latent Findings Detected | 11 |
 | Critical Chokepoints (SPOF) | 6 |
 
 ## Latent Temporal Findings
@@ -24,9 +24,8 @@
 | `find_8a44a2c` | `TB-EOL-001` | **CRITICAL** | exact | 2026-04-30 | **EXPIRED (-224d)** | `package.json:1` |
 | `find_7b715c6` | `TB-KEY-001` | **CRITICAL** | heuristic | 2026-09-11 | **EXPIRED (-90d)** | `src/index.js:25` |
 | `find_e63c993` | `TB-TODO-001` | **HIGH** | heuristic | 2026-11-30 | **EXPIRED (-10d)** | `src/index.js:9` |
-| `find_0ac69d6` | `TB-LICENSE-001` | **HIGH** | heuristic | 2026-12-31 | 21d | `src/index.js:12` |
+| `find_cfc4d1a` | `TB-LICENSE-001` | **HIGH** | heuristic | 2026-12-31 | 21d | `src/index.js:12` |
 | `find_eddb5c5` | `TB-DATE-001` | **HIGH** | heuristic | 2026-12-31 | 21d | `src/index.js:4` |
-| `find_99e8e01` | `TB-Y2038-001` | **MEDIUM** | heuristic | 2038-01-19 | 4058d | `src/index.js:15` |
 | `find_22b36d6` | `TB-DST-001` | **LOW** | heuristic | None | Indefinite | `src/index.js:18` |
 | `find_a05a255` | `TB-LEAP-001` | **LOW** | heuristic | None | Indefinite | `src/index.js:21` |
 | `find_ffe5490` | `TB-CRON-001` | **HIGH** | heuristic | None | Indefinite | `.github/workflows/ci.yml:4` |
@@ -41,9 +40,8 @@
 | `find_8a44a2c` | `TB-EOL-001` | 1.00 | 0.82 | 1.00 | 2.00x | **0.82** | 2026-04-30 | **EXPIRED (-224d)** |
 | `find_7b715c6` | `TB-KEY-001` | 1.00 | 0.76 | 1.00 | 2.00x | **0.76** | 2026-09-11 | **EXPIRED (-90d)** |
 | `find_e63c993` | `TB-TODO-001` | 1.00 | 0.76 | 1.00 | 2.00x | **0.76** | 2026-11-30 | **EXPIRED (-10d)** |
-| `find_0ac69d6` | `TB-LICENSE-001` | 1.00 | 0.76 | 1.00 | 1.50x | **0.76** | 2026-12-31 | 21d |
+| `find_cfc4d1a` | `TB-LICENSE-001` | 1.00 | 0.76 | 1.00 | 1.50x | **0.76** | 2026-12-31 | 21d |
 | `find_eddb5c5` | `TB-DATE-001` | 1.00 | 0.76 | 1.00 | 1.50x | **0.76** | 2026-12-31 | 21d |
-| `find_99e8e01` | `TB-Y2038-001` | 1.00 | 0.76 | 1.00 | 1.00x | **0.76** | 2038-01-19 | 4058d |
 | `find_22b36d6` | `TB-DST-001` | 1.00 | 0.76 | 1.00 | 1.00x | **0.76** | None | Indefinite |
 | `find_a05a255` | `TB-LEAP-001` | 1.00 | 0.76 | 1.00 | 1.00x | **0.76** | None | Indefinite |
 | `find_ffe5490` | `TB-CRON-001` | 1.00 | 0.59 | 1.00 | 1.00x | **0.59** | None | Indefinite |
@@ -58,12 +56,11 @@
 | #4 | `find_8a44a2c` | `TB-EOL-001` | **0.82** | **CRITICAL** | exact | `package.json:1` |
 | #5 | `find_7b715c6` | `TB-KEY-001` | **0.76** | **CRITICAL** | heuristic | `src/index.js:25` |
 | #6 | `find_e63c993` | `TB-TODO-001` | **0.76** | **HIGH** | heuristic | `src/index.js:9` |
-| #7 | `find_0ac69d6` | `TB-LICENSE-001` | **0.76** | **HIGH** | heuristic | `src/index.js:12` |
+| #7 | `find_cfc4d1a` | `TB-LICENSE-001` | **0.76** | **HIGH** | heuristic | `src/index.js:12` |
 | #8 | `find_eddb5c5` | `TB-DATE-001` | **0.76** | **HIGH** | heuristic | `src/index.js:4` |
-| #9 | `find_99e8e01` | `TB-Y2038-001` | **0.76** | **MEDIUM** | heuristic | `src/index.js:15` |
-| #10 | `find_22b36d6` | `TB-DST-001` | **0.76** | **LOW** | heuristic | `src/index.js:18` |
-| #11 | `find_a05a255` | `TB-LEAP-001` | **0.76** | **LOW** | heuristic | `src/index.js:21` |
-| #12 | `find_ffe5490` | `TB-CRON-001` | **0.59** | **HIGH** | heuristic | `.github/workflows/ci.yml:4` |
+| #9 | `find_22b36d6` | `TB-DST-001` | **0.76** | **LOW** | heuristic | `src/index.js:18` |
+| #10 | `find_a05a255` | `TB-LEAP-001` | **0.76** | **LOW** | heuristic | `src/index.js:21` |
+| #11 | `find_ffe5490` | `TB-CRON-001` | **0.59** | **HIGH** | heuristic | `.github/workflows/ci.yml:4` |
 
 ### Findings Ordered by Time (Detonation Urgency)
 
@@ -75,12 +72,11 @@
 | #4 | `find_7b715c6` | `TB-KEY-001` | 2026-09-11 | **EXPIRED (-90d)** | 0.76 | `src/index.js:25` |
 | #5 | `find_e63c993` | `TB-TODO-001` | 2026-11-30 | **EXPIRED (-10d)** | 0.76 | `src/index.js:9` |
 | #6 | `find_eee5313` | `TB-CERT-001` | 2026-12-09 | **EXPIRED (-1d)** | 2.82 | `certs/server.crt:1` |
-| #7 | `find_0ac69d6` | `TB-LICENSE-001` | 2026-12-31 | **21d** | 0.76 | `src/index.js:12` |
+| #7 | `find_cfc4d1a` | `TB-LICENSE-001` | 2026-12-31 | **21d** | 0.76 | `src/index.js:12` |
 | #8 | `find_eddb5c5` | `TB-DATE-001` | 2026-12-31 | **21d** | 0.76 | `src/index.js:4` |
-| #9 | `find_99e8e01` | `TB-Y2038-001` | 2038-01-19 | **4058d** | 0.76 | `src/index.js:15` |
-| #10 | `find_22b36d6` | `TB-DST-001` | None | Indefinite | 0.76 | `src/index.js:18` |
-| #11 | `find_a05a255` | `TB-LEAP-001` | None | Indefinite | 0.76 | `src/index.js:21` |
-| #12 | `find_ffe5490` | `TB-CRON-001` | None | Indefinite | 0.59 | `.github/workflows/ci.yml:4` |
+| #9 | `find_22b36d6` | `TB-DST-001` | None | Indefinite | 0.76 | `src/index.js:18` |
+| #10 | `find_a05a255` | `TB-LEAP-001` | None | Indefinite | 0.76 | `src/index.js:21` |
+| #11 | `find_ffe5490` | `TB-CRON-001` | None | Indefinite | 0.59 | `.github/workflows/ci.yml:4` |
 
 ### Finding Details & Remediation
 
@@ -90,9 +86,9 @@
 - **Remediation**: Rotate certificate for subject "CN=cascade.example.com" before 2026-12-09T07:05:13.000Z.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-CERT-001)
 - **Evidence**:
-  - `certs/server.crt:1-19`: X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)
+  - `certs/server.crt:1-19`: X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining)
     ```
-    Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]
+    Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: 2026-12- ...[truncated]
     ```
 
 #### [CRITICAL] TB-EOL-001 (`find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6`)
@@ -134,9 +130,9 @@
 - **Remediation**: Rotate expired token and store credentials in secure secret management instead of committed files.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-KEY-001)
 - **Evidence**:
-  - `src/index.js:25-25`: Committed token carries an expiration claim ("exp": 1789123456) that expired on 2026-09-11T10:44:16.000Z
+  - `src/index.js:25-25`: Committed JWT token carries an "exp" claim (2026-09-11T10:44:16.000Z, seconds) which has expired
     ```
-    JWT exp claim: 1789123456 (2026-09-11T10:44:16.000Z)
+    JWT claims: exp=1789123456 [seconds] (2026-09-11T10:44:16.000Z)
     ```
 
 #### [HIGH] TB-TODO-001 (`find_e63c993a16e2c2d326ee9c4ff2da8019d217e876ef28595fab4a53703362d347`)
@@ -150,9 +146,9 @@
     // TODO(2026-11-30): migrate legacy token validation
     ```
 
-#### [HIGH] TB-LICENSE-001 (`find_0ac69d6854b15134e6046b550ae3ce65beceb0cb7687e6827b40d9feaf5f7557`)
+#### [HIGH] TB-LICENSE-001 (`find_cfc4d1a786f6f6497fb52f277a4e98fb2f7111c2b22cdf67bc3d71e486cc4da5`)
 - **Node**: `node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b`
-- **Detonation Date**: 2026-12-31T00:00:00.000Z
+- **Detonation Date**: 2026-12-31T23:59:59.999Z
 - **Remediation**: Renew commercial software license or update test fixture validity date.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-LICENSE-001)
 - **Evidence**:
@@ -172,17 +168,6 @@
     if (Date.now() &lt; new Date('2026-12-31')) {
     ```
 
-#### [MEDIUM] TB-Y2038-001 (`find_99e8e018dbc91a68131ada71234771cdaff21e3cc7f4804b9e01576c1240573d`)
-- **Node**: `node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b`
-- **Detonation Date**: 2038-01-19T03:14:07.000Z
-- **Remediation**: Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE.
-- **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-Y2038-001)
-- **Evidence**:
-  - `src/index.js:15-15`: 32-bit signed integer used for timestamp storage (expires_at INT), subject to Year 2038 integer overflow.
-    ```
-    // CREATE TABLE sessions (expires_at INT NOT NULL);
-    ```
-
 #### [LOW] TB-DST-001 (`find_22b36d69de5475ba41e89bec563e8c0f54b41e6a8df3009e31dc657211a4cc5a`)
 - **Node**: `node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b`
 - **Detonation Date**: Indefinite
@@ -197,10 +182,10 @@
 #### [LOW] TB-LEAP-001 (`find_a05a25562d3668a3e2d3863cc10729ee251b43e756948a37e65d33e22d02e88f`)
 - **Node**: `node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b`
 - **Detonation Date**: Indefinite
-- **Remediation**: Use calendar-aware year-addition methods or explicit leap year calculations.
+- **Remediation**: Use calendar-aware year-addition methods or full Gregorian leap-year rules (divisible by 4, except 100 unless 400).
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-LEAP-001)
 - **Evidence**:
-  - `src/index.js:21-21`: Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies.
+  - `src/index.js:21-21`: Hardcoded 365-day year calculation, incomplete modulo-4 rule, or Feb-29 assumption detected, vulnerable to leap-year anomalies (e.g., 2100 is non-leap).
     ```
     const leapDate = '2028-02-29';
     ```
@@ -211,7 +196,7 @@
 - **Remediation**: Adjust cron schedule to a valid day (e.g. day 1 or 28/30) to avoid missed triggers.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-CRON-001)
 - **Evidence**:
-  - `.github/workflows/ci.yml:4-4`: Cron schedule "cron: '0 0 31 2 *'" attempts to schedule on day 31 of month 2, which never exists on the calendar.
+  - `.github/workflows/ci.yml:4-4`: Cron (github-actions) "0 0 31 2 *" schedules on nonexistent calendar day 31 in month 2 which never exists on the calendar (never fires).
     ```
     - cron: '0 0 31 2 *'
     ```
@@ -226,4 +211,10 @@
 | #4 | `actions/checkout\@v2` | **2 downstream nodes** | 0.52 | `node_cdc76e1` |
 | #5 | `0 0 31 2 *` | **1 downstream nodes** | 0.50 | `node_3973d2c` |
 | #6 | `build` | **1 downstream nodes** | 0.32 | `node_28c06de` |
+
+## Findings Beyond Scan Horizon (> 730d)
+
+| ID | Detector | Severity | Detonates At | Days Remaining | Primary Location |
+|---|---|---|---|---|---|
+| `find_99e8e01` | `TB-Y2038-001` | **MEDIUM** | 2038-01-19 | 4058d | `src/index.js:15` |
 

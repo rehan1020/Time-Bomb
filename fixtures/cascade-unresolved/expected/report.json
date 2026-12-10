@@ -42,13 +42,15 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
         "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
       },
-      "severity": "critical"
+      "severity": "critical",
+      "status": "expired"
     }
   ],
   "graphStats": {
     "edgeCount": 1,
     "nodeCount": 4
   },
+  "horizonDays": 730,
   "impacts": [
     {
       "degradedReach": 0,
@@ -62,5 +64,5 @@
   ],
   "repoRef": "cascade-unresolved",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.2.0"
+  "schemaVersion": "1.3.0"
 }

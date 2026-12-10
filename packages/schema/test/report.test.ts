@@ -94,5 +94,18 @@ describe('Report Entity & Schema', () => {
     if (parseResult120.success) {
       expect(parseResult120.data.schemaVersion).toBe('1.2.0');
     }
+
+    // 4. 1.3.0 with horizon separation & finding status validates cleanly
+    const report130 = {
+      ...report120,
+      schemaVersion: '1.3.0',
+      horizonDays: 730,
+      beyondHorizonFindings: [],
+    };
+    const parseResult130 = ReportSchema.safeParse(report130);
+    expect(parseResult130.success).toBe(true);
+    if (parseResult130.success) {
+      expect(parseResult130.data.schemaVersion).toBe('1.3.0');
+    }
   });
 });

@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "src/auth.ts",
+    "content": "const jwt = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTg2NzUyMDB9.fake_sig\";\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/ms_auth.ts",
+    "content": "const jwt = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTg2NzUyMDAwMDB9.fake_sig\";\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/noexp.ts",
+    "content": "const jwt = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMSJ9.fake_sig\";\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "src/plain.ts",
+    "content": "const label = \"token without jwt format\";\n",
+    "expectedMatch": false
+  }
+]

@@ -1,4 +1,12 @@
-import { Finding, createFindingId, createKeyNodeId, createModuleNodeId } from '@timebomb/schema';
+import {
+  Finding,
+  FindingStatus,
+  computeDaysRemaining,
+  createFindingId,
+  createKeyNodeId,
+  createModuleNodeId,
+} from '@timebomb/schema';
+import { parseEpochTimestamp } from '@timebomb/core';
 import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -9,6 +17,8 @@ export class KeyExpiryDetector implements Detector {
 
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
+    const nowMs = context.clock.nowMs();
+    const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     // Matches JWT-like structure: eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+
     const jwtRegex = /\beyJ[a-zA-Z0-9_-]+\.(eyJ[a-zA-Z0-9_-]+)\.[a-zA-Z0-9_-]+\b/g;
 
@@ -21,6 +31,9 @@ export class KeyExpiryDetector implements Detector {
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';
+        if (line.length > maxLineLength) {
+          continue;
+        }
         jwtRegex.lastIndex = 0;
         let match: RegExpExecArray | null;
 
@@ -28,15 +41,40 @@ export class KeyExpiryDetector implements Detector {
           const payloadBase64 = match[1] ?? '';
           try {
             const jsonStr = Buffer.from(payloadBase64, 'base64url').toString('utf-8');
-            const payload = JSON.parse(jsonStr) as { exp?: number; sub?: string };
+            const payload = JSON.parse(jsonStr) as {
+              exp?: number;
+              nbf?: number;
+              iat?: number;
+              sub?: string;
+            };
 
             if (typeof payload.exp === 'number' && payload.exp > 0) {
+              const expParsed = parseEpochTimestamp(payload.exp);
+              if (!expParsed.ok) continue;
+
+              const nbfParsed =
+                typeof payload.nbf === 'number' && payload.nbf > 0
+                  ? parseEpochTimestamp(payload.nbf)
+                  : null;
+              const iatParsed =
+                typeof payload.iat === 'number' && payload.iat > 0
+                  ? parseEpochTimestamp(payload.iat)
+                  : null;
+
+              const unitMismatch =
+                (nbfParsed?.ok && nbfParsed.unit !== expParsed.unit) ||
+                (iatParsed?.ok && iatParsed.unit !== expParsed.unit);
+
               const lineNum = i + 1;
-              const expDate = new Date(payload.exp * 1000);
-              const expIso = expDate.toISOString();
-              const diffMs = expDate.getTime() - context.clock.nowMs();
-              const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-              const isExpired = daysRemaining <= 0;
+              const expIso = expParsed.iso;
+              const daysRemaining = computeDaysRemaining(expParsed.utcMs, nowMs);
+
+              let status: FindingStatus = 'upcoming';
+              if (nbfParsed?.ok && nbfParsed.utcMs > nowMs) {
+                status = 'not-yet-valid';
+              } else if (expParsed.utcMs <= nowMs) {
+                status = 'expired';
+              }
 
               const isKeyFile =
                 file.path.endsWith('.key') ||
@@ -47,23 +85,31 @@ export class KeyExpiryDetector implements Detector {
                 : createModuleNodeId(file.path);
               const findingId = createFindingId(this.id, nodeId, file.path, lineNum, expIso);
 
+              const mismatchNote = unitMismatch ? ' [unit mismatch between exp and nbf/iat]' : '';
+
               findings.push({
                 id: findingId,
                 detectorId: this.id,
                 nodeId,
                 detonatesAt: expIso,
                 daysRemaining,
-                severity: isExpired ? 'critical' : daysRemaining <= 30 ? 'high' : 'medium',
+                severity:
+                  status === 'expired' ? 'critical' : daysRemaining <= 30 ? 'high' : 'medium',
                 confidence: this.defaultConfidence,
+                status,
                 evidence: [
                   {
                     file: file.path,
                     startLine: lineNum,
                     endLine: lineNum,
-                    snippet: `JWT exp claim: ${payload.exp} (${expIso})`,
-                    message: `Committed token carries an expiration claim ("exp": ${payload.exp}) that ${
-                      isExpired ? 'expired' : 'expires'
-                    } on ${expIso}`,
+                    snippet: `JWT claims: exp=${payload.exp} [${expParsed.unit}] (${expIso})${nbfParsed?.ok ? ` nbf=${nbfParsed.iso}` : ''}`,
+                    message: `Committed JWT token carries an "exp" claim (${expIso}, ${expParsed.unit}) which ${
+                      status === 'expired'
+                        ? 'has expired'
+                        : status === 'not-yet-valid'
+                          ? 'is not yet valid'
+                          : 'expires cleanly in ' + daysRemaining + 'd'
+                    }${mismatchNote}`,
                   },
                 ],
                 remediation: {

@@ -1,4 +1,4 @@
-import { Report, Finding, compareCodepoints } from '@timebomb/schema';
+import { Report, Finding, compareCodepoints, formatDaysRemaining } from '@timebomb/schema';
 import { redactReport, sanitizeForMarkdownProse, formatSafeMarkdownFence } from '@timebomb/redact';
 import { ScoreBreakdown, computeFailureModeFactor } from '@timebomb/scoring';
 
@@ -54,12 +54,11 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
 
     for (const f of report.findings) {
       const loc = f.evidence[0] ? `${f.evidence[0].file}:${f.evidence[0].startLine}` : 'unknown';
+      const badge = formatDaysRemaining(f.daysRemaining, f.status);
       const days =
-        f.daysRemaining !== null
-          ? f.daysRemaining <= 0
-            ? `**EXPIRED (${f.daysRemaining}d)**`
-            : `${f.daysRemaining}d`
-          : 'Indefinite';
+        f.daysRemaining !== null && (f.status === 'expired' || f.daysRemaining <= 0)
+          ? `**${badge}**`
+          : badge;
       const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
       lines.push(
         `| \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | **${escapeTableCell(f.severity.toUpperCase())}** | ${escapeTableCell(f.confidence)} | ${date} | ${days} | \`${escapeTableCell(loc)}\` |`,
@@ -111,12 +110,11 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
 
     for (const f of report.findings) {
       const bd = breakdowns.get(f.id)!;
+      const badge = formatDaysRemaining(f.daysRemaining, f.status);
       const days =
-        f.daysRemaining !== null
-          ? f.daysRemaining <= 0
-            ? `**EXPIRED (${f.daysRemaining}d)**`
-            : `${f.daysRemaining}d`
-          : 'Indefinite';
+        f.daysRemaining !== null && (f.status === 'expired' || f.daysRemaining <= 0)
+          ? `**${badge}**`
+          : badge;
       const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
       lines.push(
         `| \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | ${bd.reachFactor.toFixed(2)} | ${bd.criticalityFactor.toFixed(2)} | ${bd.failureModeFactor.toFixed(2)} | ${bd.urgencyFactor.toFixed(2)}x | **${bd.finalScore.toFixed(2)}** | ${date} | ${days} |`,
@@ -177,12 +175,8 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
     byTime.forEach((f, idx) => {
       const bd = breakdowns.get(f.id)!;
       const loc = f.evidence[0] ? `${f.evidence[0].file}:${f.evidence[0].startLine}` : 'unknown';
-      const days =
-        f.daysRemaining !== null
-          ? f.daysRemaining <= 0
-            ? `**EXPIRED (${f.daysRemaining}d)**`
-            : `**${f.daysRemaining}d**`
-          : 'Indefinite';
+      const badge = formatDaysRemaining(f.daysRemaining, f.status);
+      const days = badge === 'Indefinite' ? 'Indefinite' : `**${badge}**`;
       const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
       lines.push(
         `| #${idx + 1} | \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | ${date} | ${days} | ${bd.finalScore.toFixed(2)} | \`${escapeTableCell(loc)}\` |`,
@@ -230,6 +224,23 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
       const cp = report.chokepoints[i]!;
       lines.push(
         `| #${i + 1} | \`${escapeTableCell(cp.label)}\` | **${cp.reach} downstream nodes** | ${cp.score.toFixed(2)} | \`${escapeTableCell(cp.nodeId.slice(0, 12))}\` |`,
+      );
+    }
+    lines.push('');
+  }
+
+  // Long-Horizon Findings Beyond Scan Horizon
+  if (report.beyondHorizonFindings && report.beyondHorizonFindings.length > 0) {
+    lines.push(`## Findings Beyond Scan Horizon (> ${report.horizonDays ?? 730}d)`);
+    lines.push('');
+    lines.push('| ID | Detector | Severity | Detonates At | Days Remaining | Primary Location |');
+    lines.push('|---|---|---|---|---|---|');
+    for (const f of report.beyondHorizonFindings) {
+      const loc = f.evidence[0] ? `${f.evidence[0].file}:${f.evidence[0].startLine}` : 'unknown';
+      const date = f.detonatesAt ? f.detonatesAt.split('T')[0] : 'None';
+      const badge = formatDaysRemaining(f.daysRemaining, f.status);
+      lines.push(
+        `| \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | **${escapeTableCell(f.severity.toUpperCase())}** | ${date} | ${badge} | \`${escapeTableCell(loc)}\` |`,
       );
     }
     lines.push('');

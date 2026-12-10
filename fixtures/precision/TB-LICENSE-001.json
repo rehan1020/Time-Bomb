@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "config.yml",
+    "content": "license_expiry: \"2026-12-31\"\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "license.env",
+    "content": "trial_end=2027-01-15\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "session.yml",
+    "content": "session_expires: \"2026-12-31\"\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "cookie.ts",
+    "content": "const cookie_expires = \"2026-12-31\";\n",
+    "expectedMatch": false
+  }
+]

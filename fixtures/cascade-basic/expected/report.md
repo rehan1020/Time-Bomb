@@ -3,7 +3,7 @@
 - **Target Repository**: `cascade-basic`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.2.0`
+- **Schema Version**: `1.3.0`
 
 ## Graph & Execution Summary
 
@@ -50,9 +50,9 @@
 - **Remediation**: Rotate certificate for subject "CN=cascade.example.com" before 2026-12-09T07:05:13.000Z.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-CERT-001)
 - **Evidence**:
-  - `certs/server.crt:1-19`: X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)
+  - `certs/server.crt:1-19`: X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining)
     ```
-    Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]
+    Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: 2026-12- ...[truncated]
     ```
 
 #### [CRITICAL] TB-EOL-001 (`find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6`)

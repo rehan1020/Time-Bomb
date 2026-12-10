@@ -2,6 +2,13 @@
 
 This file tracks all changes to the Timebomb domain schema (`packages/schema`).
 
+## Version 1.3.0 (Hardening Phase R15)
+
+- **Additive Changes**:
+  - `Finding`: Added optional `status?: FindingStatus` (`'expired' | 'upcoming' | 'unknown' | 'not-yet-valid' | 'already-triggered-cutoff'`).
+  - `Report`: Added optional `horizonDays?: number` and `beyondHorizonFindings?: Finding[]` to separate long-horizon upcoming hazards (e.g. Y2038) from headline findings while retaining expired items.
+  - Backward compatibility: Version 1.3.0 validator accepts `1.0.0`, `1.1.0`, `1.2.0`, and `1.3.0` reports (`SUPPORTED_SCHEMA_VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0']`).
+
 ## Version 1.2.0 (Hardening Phase R14)
 
 - **Additive Changes**:

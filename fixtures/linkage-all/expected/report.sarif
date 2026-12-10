@@ -27,7 +27,7 @@
                 "region": {
                   "endLine": 19,
                   "snippet": {
-                    "text": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]"
+                    "text": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: 2026-12- ...[truncated]"
                   },
                   "startColumn": 1,
                   "startLine": 1
@@ -36,7 +36,7 @@
             }
           ],
           "message": {
-            "text": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
+            "text": "X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
           },
           "ruleId": "TB-CERT-001"
         },
@@ -151,7 +151,7 @@
                 "region": {
                   "endLine": 25,
                   "snippet": {
-                    "text": "JWT exp claim: 1789123456 (2026-09-11T10:44:16.000Z)"
+                    "text": "JWT claims: exp=1789123456 [seconds] (2026-09-11T10:44:16.000Z)"
                   },
                   "startColumn": 1,
                   "startLine": 25
@@ -160,7 +160,7 @@
             }
           ],
           "message": {
-            "text": "Committed token carries an expiration claim (\"exp\": 1789123456) that expired on 2026-09-11T10:44:16.000Z (detonates on 2026-09-11T10:44:16.000Z)"
+            "text": "Committed JWT token carries an \"exp\" claim (2026-09-11T10:44:16.000Z, seconds) which has expired (detonates on 2026-09-11T10:44:16.000Z)"
           },
           "ruleId": "TB-KEY-001"
         },
@@ -222,7 +222,7 @@
             }
           ],
           "message": {
-            "text": "License / trial validity marker set to \"2026-12-31\" expires in 21 days (detonates on 2026-12-31T00:00:00.000Z)"
+            "text": "License / trial validity marker set to \"2026-12-31\" expires in 21 days (detonates on 2026-12-31T23:59:59.999Z)"
           },
           "ruleId": "TB-LICENSE-001"
         },
@@ -261,37 +261,6 @@
           "fixes": [
             {
               "description": {
-                "text": "Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE."
-              }
-            }
-          ],
-          "level": "warning",
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/index.js"
-                },
-                "region": {
-                  "endLine": 15,
-                  "snippet": {
-                    "text": "// CREATE TABLE sessions (expires_at INT NOT NULL);"
-                  },
-                  "startColumn": 1,
-                  "startLine": 15
-                }
-              }
-            }
-          ],
-          "message": {
-            "text": "32-bit signed integer used for timestamp storage (expires_at INT), subject to Year 2038 integer overflow. (detonates on 2038-01-19T03:14:07.000Z)"
-          },
-          "ruleId": "TB-Y2038-001"
-        },
-        {
-          "fixes": [
-            {
-              "description": {
                 "text": "Use calendar-aware date arithmetic (e.g. Temporal, date-fns addDays, or luxon) instead of adding fixed milliseconds."
               }
             }
@@ -323,7 +292,7 @@
           "fixes": [
             {
               "description": {
-                "text": "Use calendar-aware year-addition methods or explicit leap year calculations."
+                "text": "Use calendar-aware year-addition methods or full Gregorian leap-year rules (divisible by 4, except 100 unless 400)."
               }
             }
           ],
@@ -346,7 +315,7 @@
             }
           ],
           "message": {
-            "text": "Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies."
+            "text": "Hardcoded 365-day year calculation, incomplete modulo-4 rule, or Feb-29 assumption detected, vulnerable to leap-year anomalies (e.g., 2100 is non-leap)."
           },
           "ruleId": "TB-LEAP-001"
         },
@@ -377,7 +346,7 @@
             }
           ],
           "message": {
-            "text": "Cron schedule \"cron: '0 0 31 2 *'\" attempts to schedule on day 31 of month 2, which never exists on the calendar."
+            "text": "Cron (github-actions) \"0 0 31 2 *\" schedules on nonexistent calendar day 31 in month 2 which never exists on the calendar (never fires)."
           },
           "ruleId": "TB-CRON-001"
         }
@@ -465,14 +434,6 @@
               "name": "TB-TODO-001",
               "shortDescription": {
                 "text": "Timebomb detector TB-TODO-001"
-              }
-            },
-            {
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-Y2038-001",
-              "id": "TB-Y2038-001",
-              "name": "TB-Y2038-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-Y2038-001"
               }
             }
           ],

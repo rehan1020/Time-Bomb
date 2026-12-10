@@ -51,6 +51,7 @@ export async function runScan(options: ScanCommandOptions): Promise<{
     repoPath: options.repoPath,
     repoRef: options.repoRef,
     now: options.now,
+    horizonDays: options.horizonDays,
     configPath: options.configPath,
     minConfidence: options.minConfidence,
     includeExperimental: options.includeExperimental,

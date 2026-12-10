@@ -1,4 +1,5 @@
 import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
+import { VENDORED_DST_ZONES, findNextDstTransition } from '@timebomb/core';
 import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -10,7 +11,9 @@ export class DstSensitivityDetector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
-    // Fixed 24h day arithmetic added to dates: 86400 * 1000, 86400000, 24 * 3600
+    const nowMs = context.clock.nowMs();
+
+    // Fixed 24h day arithmetic added to dates: 86400 * 1000, 86400000, 24 * 3600, or .addDays(1)
     const dstArithmeticRegex =
       /(?:\+\s*86400000|\+\s*\(?24\s*\*\s*60\s*\*\s*60\s*\*\s*1000\)?|\.addDays\s*\(\s*1\s*\))/;
 
@@ -22,6 +25,16 @@ export class DstSensitivityDetector implements Detector {
       ) {
         continue;
       }
+
+      // Detect any documented IANA zone referenced in this file without calling host tz APIs
+      let matchedZone: string | undefined;
+      for (const z of VENDORED_DST_ZONES) {
+        if (z !== 'UTC' && z !== 'Etc/UTC' && file.content.includes(z)) {
+          matchedZone = z;
+          break;
+        }
+      }
+      const nextTransition = matchedZone ? findNextDstTransition(matchedZone, nowMs) : null;
 
       const { lines } = splitLines(file.content);
 
@@ -37,6 +50,10 @@ export class DstSensitivityDetector implements Detector {
           const nodeId = createModuleNodeId(file.path);
           const findingId = createFindingId(this.id, nodeId, file.path, lineNum);
 
+          const zoneDetail = matchedZone
+            ? ` (zone ${matchedZone}; next vendored DST ${nextTransition?.kind ?? 'transition'} at ${nextTransition?.utcIso ?? 'unknown'})`
+            : '';
+
           findings.push({
             id: findingId,
             detectorId: this.id,
@@ -45,13 +62,14 @@ export class DstSensitivityDetector implements Detector {
             daysRemaining: null,
             severity: 'low',
             confidence: this.defaultConfidence,
+            status: 'unknown',
             evidence: [
               {
                 file: file.path,
                 startLine: lineNum,
                 endLine: lineNum,
                 snippet: line.trim(),
-                message: `Fixed 86,400-second (24-hour) day arithmetic detected, which breaks during daylight saving time (23h or 25h days).`,
+                message: `Fixed 86,400-second (24-hour) day arithmetic detected, which breaks during daylight saving time (23h or 25h days)${zoneDetail}.`,
               },
             ],
             remediation: {

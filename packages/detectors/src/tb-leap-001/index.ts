@@ -11,7 +11,7 @@ export class LeapYearDetector implements Detector {
     const findings: Finding[] = [];
     const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
     const leapRegex =
-      /(?:365\s*\*\s*24\s*\*\s*3600|365\s*\*\s*86400|['"]02-29['"]|['"]20\d\d-02-29['"])/;
+      /(?:365\s*\*\s*24\s*\*\s*3600|365\s*\*\s*86400|['"]02-29['"]|['"]20\d\d-02-29['"]|\byear\s*%\s*4\s*===\s*0(?!\s*&&))/;
 
     for (const file of context.files) {
       if (
@@ -44,18 +44,19 @@ export class LeapYearDetector implements Detector {
             daysRemaining: null,
             severity: 'low',
             confidence: this.defaultConfidence,
+            status: 'unknown',
             evidence: [
               {
                 file: file.path,
                 startLine: lineNum,
                 endLine: lineNum,
                 snippet: line.trim(),
-                message: `Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies.`,
+                message: `Hardcoded 365-day year calculation, incomplete modulo-4 rule, or Feb-29 assumption detected, vulnerable to leap-year anomalies (e.g., 2100 is non-leap).`,
               },
             ],
             remediation: {
               suggestion:
-                'Use calendar-aware year-addition methods or explicit leap year calculations.',
+                'Use calendar-aware year-addition methods or full Gregorian leap-year rules (divisible by 4, except 100 unless 400).',
               docsUrl: 'https://docs.timebomb.dev/detectors/TB-LEAP-001',
             },
           });

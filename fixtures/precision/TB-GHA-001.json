@@ -1,0 +1,17 @@
+[
+  {
+    "filename": ".github/workflows/build.yml",
+    "content": "steps:\n  - uses: actions/checkout@v2\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": ".github/workflows/build.yml",
+    "content": "steps:\n  - uses: actions/checkout@v4\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "README.md",
+    "content": "uses: actions/checkout@v2 in example documentation\n",
+    "expectedMatch": false
+  }
+]

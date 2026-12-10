@@ -1,4 +1,10 @@
-import { Finding, createFindingId, createActionNodeId } from '@timebomb/schema';
+import {
+  Finding,
+  computeDaysRemaining,
+  createFindingId,
+  createActionNodeId,
+} from '@timebomb/schema';
+import { parseCalendarDate } from '@timebomb/core';
 import { splitLines } from '@timebomb/parsers';
 import { lookupActionDeprecation } from '@timebomb/eol-data';
 import { Detector, DetectorContext } from '../types.js';
@@ -40,9 +46,9 @@ export class GhaDeprecationDetector implements Detector {
               dep.deprecatedAt,
             );
 
-            const depDate = new Date(dep.deprecatedAt);
-            const diffMs = depDate.getTime() - context.clock.nowMs();
-            const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const parsedDep = parseCalendarDate(dep.deprecatedAt, { role: 'start' });
+            const depMs = parsedDep.ok ? parsedDep.utcMs : Date.parse(dep.deprecatedAt);
+            const daysRemaining = computeDaysRemaining(depMs, context.clock.nowMs());
 
             findings.push({
               id: findingId,
@@ -52,6 +58,7 @@ export class GhaDeprecationDetector implements Detector {
               daysRemaining,
               severity: daysRemaining <= 0 ? 'critical' : 'high',
               confidence: this.defaultConfidence,
+              status: daysRemaining <= 0 ? 'expired' : 'upcoming',
               evidence: [
                 {
                   file: file.path,

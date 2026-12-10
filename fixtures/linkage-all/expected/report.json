@@ -1,4 +1,30 @@
 {
+  "beyondHorizonFindings": [
+    {
+      "confidence": "heuristic",
+      "daysRemaining": 4058,
+      "detectorId": "TB-Y2038-001",
+      "detonatesAt": "2038-01-19T03:14:07.000Z",
+      "env": "prod",
+      "evidence": [
+        {
+          "endLine": 15,
+          "file": "src/index.js",
+          "message": "signed 32-bit epoch overflow (expires_at INT) overflows at UTC instant 2038-01-19T03:14:07.000Z.",
+          "snippet": "// CREATE TABLE sessions (expires_at INT NOT NULL);",
+          "startLine": 15
+        }
+      ],
+      "id": "find_99e8e018dbc91a68131ada71234771cdaff21e3cc7f4804b9e01576c1240573d",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-Y2038-001",
+        "suggestion": "Migrate 32-bit integer or 2-digit-year timestamp representations to 64-bit integer (BIGINT / int64) or ISO-8601 UTC timestamps."
+      },
+      "severity": "medium",
+      "status": "upcoming"
+    }
+  ],
   "chokepoints": [
     {
       "label": "certs/server.crt",
@@ -52,8 +78,8 @@
         {
           "endLine": 19,
           "file": "certs/server.crt",
-          "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
-          "snippet": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]",
+          "message": "X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
+          "snippet": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: 2026-12- ...[truncated]",
           "startLine": 1
         }
       ],
@@ -63,7 +89,8 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001",
         "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
       },
-      "severity": "critical"
+      "severity": "critical",
+      "status": "expired"
     },
     {
       "confidence": "exact",
@@ -86,7 +113,8 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
         "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
       },
-      "severity": "critical"
+      "severity": "critical",
+      "status": "expired"
     },
     {
       "confidence": "exact",
@@ -109,7 +137,8 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-GHA-001",
         "suggestion": "Upgrade action from actions/checkout@v2 to actions/checkout@v4."
       },
-      "severity": "critical"
+      "severity": "critical",
+      "status": "expired"
     },
     {
       "confidence": "exact",
@@ -132,7 +161,8 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
         "suggestion": "Update engines.node field to an active LTS release."
       },
-      "severity": "critical"
+      "severity": "critical",
+      "status": "expired"
     },
     {
       "confidence": "heuristic",
@@ -144,8 +174,8 @@
         {
           "endLine": 25,
           "file": "src/index.js",
-          "message": "Committed token carries an expiration claim (\"exp\": 1789123456) that expired on 2026-09-11T10:44:16.000Z",
-          "snippet": "JWT exp claim: 1789123456 (2026-09-11T10:44:16.000Z)",
+          "message": "Committed JWT token carries an \"exp\" claim (2026-09-11T10:44:16.000Z, seconds) which has expired",
+          "snippet": "JWT claims: exp=1789123456 [seconds] (2026-09-11T10:44:16.000Z)",
           "startLine": 25
         }
       ],
@@ -155,7 +185,8 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-KEY-001",
         "suggestion": "Rotate expired token and store credentials in secure secret management instead of committed files."
       },
-      "severity": "critical"
+      "severity": "critical",
+      "status": "expired"
     },
     {
       "confidence": "heuristic",
@@ -178,13 +209,14 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-TODO-001",
         "suggestion": "Address the pending work flagged by \"TODO(2026-11-30)\"."
       },
-      "severity": "high"
+      "severity": "high",
+      "status": "expired"
     },
     {
       "confidence": "heuristic",
       "daysRemaining": 21,
       "detectorId": "TB-LICENSE-001",
-      "detonatesAt": "2026-12-31T00:00:00.000Z",
+      "detonatesAt": "2026-12-31T23:59:59.999Z",
       "env": "prod",
       "evidence": [
         {
@@ -195,13 +227,14 @@
           "startLine": 12
         }
       ],
-      "id": "find_0ac69d6854b15134e6046b550ae3ce65beceb0cb7687e6827b40d9feaf5f7557",
+      "id": "find_cfc4d1a786f6f6497fb52f277a4e98fb2f7111c2b22cdf67bc3d71e486cc4da5",
       "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "remediation": {
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-LICENSE-001",
         "suggestion": "Renew commercial software license or update test fixture validity date."
       },
-      "severity": "high"
+      "severity": "high",
+      "status": "upcoming"
     },
     {
       "confidence": "heuristic",
@@ -224,30 +257,8 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-DATE-001",
         "suggestion": "Refactor hardcoded date cutoff to use a dynamic feature flag or configuration setting."
       },
-      "severity": "high"
-    },
-    {
-      "confidence": "heuristic",
-      "daysRemaining": 4058,
-      "detectorId": "TB-Y2038-001",
-      "detonatesAt": "2038-01-19T03:14:07.000Z",
-      "env": "prod",
-      "evidence": [
-        {
-          "endLine": 15,
-          "file": "src/index.js",
-          "message": "32-bit signed integer used for timestamp storage (expires_at INT), subject to Year 2038 integer overflow.",
-          "snippet": "// CREATE TABLE sessions (expires_at INT NOT NULL);",
-          "startLine": 15
-        }
-      ],
-      "id": "find_99e8e018dbc91a68131ada71234771cdaff21e3cc7f4804b9e01576c1240573d",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "remediation": {
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-Y2038-001",
-        "suggestion": "Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE."
-      },
-      "severity": "medium"
+      "severity": "high",
+      "status": "upcoming"
     },
     {
       "confidence": "heuristic",
@@ -270,7 +281,8 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-DST-001",
         "suggestion": "Use calendar-aware date arithmetic (e.g. Temporal, date-fns addDays, or luxon) instead of adding fixed milliseconds."
       },
-      "severity": "low"
+      "severity": "low",
+      "status": "unknown"
     },
     {
       "confidence": "heuristic",
@@ -282,7 +294,7 @@
         {
           "endLine": 21,
           "file": "src/index.js",
-          "message": "Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies.",
+          "message": "Hardcoded 365-day year calculation, incomplete modulo-4 rule, or Feb-29 assumption detected, vulnerable to leap-year anomalies (e.g., 2100 is non-leap).",
           "snippet": "const leapDate = '2028-02-29';",
           "startLine": 21
         }
@@ -291,9 +303,10 @@
       "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "remediation": {
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-LEAP-001",
-        "suggestion": "Use calendar-aware year-addition methods or explicit leap year calculations."
+        "suggestion": "Use calendar-aware year-addition methods or full Gregorian leap-year rules (divisible by 4, except 100 unless 400)."
       },
-      "severity": "low"
+      "severity": "low",
+      "status": "unknown"
     },
     {
       "confidence": "heuristic",
@@ -305,7 +318,7 @@
         {
           "endLine": 4,
           "file": ".github/workflows/ci.yml",
-          "message": "Cron schedule \"cron: '0 0 31 2 *'\" attempts to schedule on day 31 of month 2, which never exists on the calendar.",
+          "message": "Cron (github-actions) \"0 0 31 2 *\" schedules on nonexistent calendar day 31 in month 2 which never exists on the calendar (never fires).",
           "snippet": "- cron: '0 0 31 2 *'",
           "startLine": 4
         }
@@ -316,23 +329,16 @@
         "docsUrl": "https://docs.timebomb.dev/detectors/TB-CRON-001",
         "suggestion": "Adjust cron schedule to a valid day (e.g. day 1 or 28/30) to avoid missed triggers."
       },
-      "severity": "high"
+      "severity": "high",
+      "status": "unknown"
     }
   ],
   "graphStats": {
     "edgeCount": 7,
     "nodeCount": 14
   },
+  "horizonDays": 730,
   "impacts": [
-    {
-      "degradedReach": 0,
-      "entryPoints": [],
-      "findingId": "find_0ac69d6854b15134e6046b550ae3ce65beceb0cb7687e6827b40d9feaf5f7557",
-      "hardReach": 0,
-      "lowerBound": true,
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "paths": []
-    },
     {
       "degradedReach": 0,
       "entryPoints": [],
@@ -492,6 +498,15 @@
     {
       "degradedReach": 0,
       "entryPoints": [],
+      "findingId": "find_cfc4d1a786f6f6497fb52f277a4e98fb2f7111c2b22cdf67bc3d71e486cc4da5",
+      "hardReach": 0,
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
+    },
+    {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_e63c993a16e2c2d326ee9c4ff2da8019d217e876ef28595fab4a53703362d347",
       "hardReach": 0,
       "lowerBound": true,
@@ -632,5 +647,5 @@
   ],
   "repoRef": "linkage-all",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.2.0"
+  "schemaVersion": "1.3.0"
 }

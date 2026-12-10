@@ -27,7 +27,7 @@
                 "region": {
                   "endLine": 19,
                   "snippet": {
-                    "text": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]"
+                    "text": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: 2026-12- ...[truncated]"
                   },
                   "startColumn": 1,
                   "startLine": 1
@@ -36,7 +36,7 @@
             }
           ],
           "message": {
-            "text": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
+            "text": "X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
           },
           "ruleId": "TB-CERT-001"
         },

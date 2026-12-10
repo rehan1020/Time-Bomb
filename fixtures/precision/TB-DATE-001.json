@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "src/cutoff.ts",
+    "content": "if (now < \"2027-01-15\") { runLegacy(); }\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/utc.ts",
+    "content": "if (now >= Date.UTC(2025, 0, 1)) { newFlow(); }\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/copyright.ts",
+    "content": "// Copyright (c) 2024-2026 Example Inc.\nconst x = 1;\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "src/version.ts",
+    "content": "// v2026.01.15 changelog release entry\nexport const version = \"2026.01.15\";\n",
+    "expectedMatch": false
+  }
+]

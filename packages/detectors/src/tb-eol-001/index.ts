@@ -50,6 +50,12 @@ export class EolDetector implements Detector {
                   daysRemaining: eolInfo.daysRemaining,
                   severity: eolInfo.isEol ? 'critical' : 'high',
                   confidence: this.defaultConfidence,
+                  status:
+                    eolInfo.daysRemaining === null
+                      ? 'unknown'
+                      : eolInfo.isEol
+                        ? 'expired'
+                        : 'upcoming',
                   evidence: [
                     {
                       file: file.path,
@@ -93,6 +99,8 @@ export class EolDetector implements Detector {
             daysRemaining: eolInfo.daysRemaining,
             severity: eolInfo.isEol ? 'critical' : 'high',
             confidence: this.defaultConfidence,
+            status:
+              eolInfo.daysRemaining === null ? 'unknown' : eolInfo.isEol ? 'expired' : 'upcoming',
             evidence: [
               {
                 file: file.path,
@@ -136,6 +144,12 @@ export class EolDetector implements Detector {
                 daysRemaining: eolInfo.daysRemaining,
                 severity: eolInfo.isEol ? 'critical' : 'high',
                 confidence: this.defaultConfidence,
+                status:
+                  eolInfo.daysRemaining === null
+                    ? 'unknown'
+                    : eolInfo.isEol
+                      ? 'expired'
+                      : 'upcoming',
                 evidence: [
                   {
                     file: file.path,

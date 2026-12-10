@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "src/sched.ts",
+    "content": "const tomorrow = today + 86400000;\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/ny.ts",
+    "content": "// TZ: America/New_York\nconst nextDay = d.addDays(1);\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "src/retry.ts",
+    "content": "const timeoutMs = 86400;\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "README.md",
+    "content": "Do not add 86400000 ms to timestamps directly.\n",
+    "expectedMatch": false
+  }
+]

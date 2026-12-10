@@ -28,6 +28,7 @@ export interface PipelineOptions {
   repoPath: string;
   repoRef?: string;
   now?: string;
+  horizonDays?: number;
   configPath?: string;
   minConfidence?: 'exact' | 'heuristic';
   includeExperimental?: boolean;
@@ -260,6 +261,16 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         line: 1,
         severity: 'info',
       });
+    } else if (skipped.reason === 'unsupported_cert_container') {
+      diagnostics.push({
+        code: 'UNSUPPORTED_CERT_CONTAINER',
+        message:
+          skipped.details ??
+          `Unsupported password-protected certificate container: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'warning',
+      });
     }
   }
 
@@ -376,6 +387,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       files: parsedFiles,
       clock,
       config: effectiveConfig,
+      diagnostics,
     },
     activeDetectors,
   );
@@ -608,7 +620,24 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     return compareCodepoints(a.message, b.message);
   });
 
-  // Stage 8: Formulate Report (apply redaction & sanitization before returning to any sink)
+  // Stage 8: Formulate Report (apply horizon separation, redaction & sanitization)
+  const horizonDays = options.horizonDays ?? config.horizonDays ?? 730;
+  const headlineFindings: typeof sortedFindings = [];
+  const beyondHorizonFindings: typeof sortedFindings = [];
+  for (const f of sortedFindings) {
+    const isUpcomingBeyond =
+      f.daysRemaining !== null &&
+      f.daysRemaining > horizonDays &&
+      f.status !== 'expired' &&
+      f.status !== 'not-yet-valid' &&
+      f.status !== 'already-triggered-cutoff';
+    if (isUpcomingBeyond) {
+      beyondHorizonFindings.push(f);
+    } else {
+      headlineFindings.push(f);
+    }
+  }
+
   const rawReport: Report = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     repoRef: options.repoRef ?? 'repository',
@@ -617,7 +646,9 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       now: clock.nowIso(),
       isSimulated: clock.isSimulated(),
     },
-    findings: sortedFindings,
+    horizonDays,
+    findings: headlineFindings,
+    beyondHorizonFindings: beyondHorizonFindings.length > 0 ? beyondHorizonFindings : undefined,
     graphStats: {
       nodeCount: graphStore.getAllNodes().length,
       edgeCount: graphStore.getAllEdges().length,

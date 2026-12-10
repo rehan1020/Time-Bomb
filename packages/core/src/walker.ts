@@ -18,6 +18,7 @@ export interface ScannedFile {
 
 export type SkipReason =
   | 'binary_file'
+  | 'unsupported_cert_container'
   | 'utf16_encoding'
   | 'size_exceeded'
   | 'total_bytes_exceeded'
@@ -724,6 +725,45 @@ export async function walkRepository(
           path: relativePath,
           reason: 'total_bytes_exceeded',
           details: `Total repo bytes budget ${maxTotalBytes}B exceeded`,
+        });
+        continue;
+      }
+
+      const lowerRel = relativePath.toLowerCase();
+      if (
+        lowerRel.endsWith('.p12') ||
+        lowerRel.endsWith('.pfx') ||
+        lowerRel.endsWith('.jks') ||
+        lowerRel.endsWith('.keystore')
+      ) {
+        skipped.push({
+          path: relativePath,
+          reason: 'unsupported_cert_container',
+          details:
+            'Binary certificate container (.p12/.pfx/.jks/.keystore) requires password decryption; skipped deterministically',
+        });
+        continue;
+      }
+
+      // Support raw binary ASN.1 DER certificates (.der / .cer starting with SEQUENCE 0x30) up to 64 KB
+      if (
+        (lowerRel.endsWith('.der') || lowerRel.endsWith('.cer')) &&
+        buffer.length <= 65536 &&
+        buffer.length >= 4 &&
+        buffer[0] === 0x30 &&
+        isBinaryBuffer(buffer)
+      ) {
+        const derMarker = `__TIMEBOMB_DER_BASE64__:${buffer.toString('base64')}`;
+        const contentHash = createHash('sha256').update(derMarker).digest('hex');
+        totalBytesRead += buffer.length;
+        files.push({
+          path: filePath,
+          relativePath,
+          rawRelativePath,
+          content: derMarker,
+          contentHash,
+          sizeBytes: buffer.length,
+          envTag: classifyEnvironment(relativePath, config.envRules),
         });
         continue;
       }

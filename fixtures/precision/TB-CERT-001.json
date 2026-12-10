@@ -1,0 +1,17 @@
+[
+  {
+    "filename": "certs/expired.crt",
+    "content": "-----BEGIN CERTIFICATE-----\nMIIDHTCCAgWgAwIBAgIUZwSbZy+CN0uSJtKvKEPoMOaDI9gwDQYJKoZIhvcNAQEL\nBQAwHjEcMBoGA1UEAwwTY2FzY2FkZS5leGFtcGxlLmNvbTAeFw0yNjExMDkwNzA1\nMTNaFw0yNjEyMDkwNzA1MTNaMB4xHDAaBgNVBAMME2Nhc2NhZGUuZXhhbXBsZS5j\nb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCeRx02BCZdNVRXJQG9\nwJj+nzoKlPG8Xdolb9qGulfYU5EGQ4YzXLoIS5EiaLd6ic0kNbu0tl9qdc8It0Aa\nRXxUUzyk8twhbQTa/6+jUvcrJJMJeK+Y71sISJdb0ilzqaY0wK2/NG80dvWLXfFh\nQz7KVxNQWvzSvtEYbJiJHGwihYPi/zYYq2RgWf7MSiFCyaQa8KZSIGGUUVLHppxm\nUuMfvBQ4DA2XZhG/EB5MnzCKGrj5r6UzoxcmyXv+6sm4SARzdCvO9lN3aDpKGeNv\n64IONthBOlcSD/yTEIflWg20AHYSlHqAqiDxJdKDxAeQOBfSkqCTOYIr+vv8MtW5\nlF/zAgMBAAGjUzBRMB0GA1UdDgQWBBTwV5+lMBr0L5tvvfy6ADgYtDx4OTAfBgNV\nHSMEGDAWgBTwV5+lMBr0L5tvvfy6ADgYtDx4OTAPBgNVHRMBAf8EBTADAQH/MA0G\nCSqGSIb3DQEBCwUAA4IBAQA9ZWM97tsJkn6yxyoVKS+A76WH6HmJ4/+HpX2AQgMl\nw9lRXGsJ8saFjjqTn7GBKsfUwGqlJwd9zEtr0APa3+uXBWNIimodzxCt5OqNfQFR\nSo/5kjMgVDbgnxvpeYEHE0vmuS6OFVwV9CkF2mul59CW4QnIeIYHqzpTFlH093ie\nde7kpRx/DKA3+4ugVgc1gIrA+zi0fUuUtx/dAKN1nHuLR99mmqY2Wvy5pYw6xhkQ\nxicd3Gdj1rJhc4XfaDj0nzgo0V5buy2+RJiqJ4lwyHN9z8hGVQPyUPNYNbBhwa66\nc+nYNNA4V+dD3I8gOMfH/9hAD2l+akBg/c1c1mO61DW3\n-----END CERTIFICATE-----\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "certs/truncated.pem",
+    "content": "-----BEGIN CERTIFICATE-----\nMIIBROKEN_TRUNCATED\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "README.md",
+    "content": "How to generate certs using openssl req -x509.\n",
+    "expectedMatch": false
+  }
+]

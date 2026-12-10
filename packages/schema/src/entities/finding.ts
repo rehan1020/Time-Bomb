@@ -7,6 +7,46 @@ export type FindingSeverity = (typeof FINDING_SEVERITIES)[number];
 export const FINDING_CONFIDENCES = ['exact', 'heuristic'] as const;
 export type FindingConfidence = (typeof FINDING_CONFIDENCES)[number];
 
+export const FINDING_STATUSES = [
+  'expired',
+  'upcoming',
+  'unknown',
+  'not-yet-valid',
+  'already-triggered-cutoff',
+] as const;
+export type FindingStatus = (typeof FINDING_STATUSES)[number];
+
+export const MS_PER_DAY = 86_400_000;
+
+/**
+ * Deterministic signed integer day-difference calculation using floor toward negative infinity.
+ * Returns floor((deadlineMs - nowMs) / 86_400_000).
+ */
+export function computeDaysRemaining(deadlineMs: number, nowMs: number): number {
+  return Math.floor((deadlineMs - nowMs) / MS_PER_DAY);
+}
+
+/**
+ * Canonical shared formatter for daysRemaining & status across all Timebomb outputs.
+ */
+export function formatDaysRemaining(daysRemaining: number | null, status?: FindingStatus): string {
+  if (status === 'not-yet-valid') {
+    return daysRemaining !== null && daysRemaining > 0
+      ? `NOT YET VALID (${daysRemaining}d)`
+      : 'NOT YET VALID';
+  }
+  if (status === 'already-triggered-cutoff') {
+    return daysRemaining !== null ? `TRIGGERED (${daysRemaining}d)` : 'TRIGGERED';
+  }
+  if (status === 'unknown' || daysRemaining === null) {
+    return 'Indefinite';
+  }
+  if (status === 'expired' || daysRemaining < 0 || (status !== 'upcoming' && daysRemaining <= 0)) {
+    return `EXPIRED (${daysRemaining}d)`;
+  }
+  return `${daysRemaining}d`;
+}
+
 export interface FindingEvidence {
   file: string;
   startLine: number;
@@ -43,6 +83,7 @@ export interface Finding {
   daysRemaining: number | null;
   severity: FindingSeverity;
   confidence: FindingConfidence;
+  status?: FindingStatus;
   env?: Environment;
   evidence: FindingEvidence[];
   remediation: FindingRemediation;
@@ -64,6 +105,7 @@ export const FindingSchema: z.ZodType<Finding> = z.object({
       message: `Invalid finding confidence. Must be one of: ${FINDING_CONFIDENCES.join(', ')}`,
     }),
   }),
+  status: z.enum(FINDING_STATUSES).optional(),
   env: z.enum(ENVIRONMENTS).optional(),
   evidence: z.array(FindingEvidenceSchema).min(1, 'Finding must carry at least one evidence item'),
   remediation: FindingRemediationSchema,

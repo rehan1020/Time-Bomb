@@ -1,4 +1,11 @@
-import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
+import {
+  Finding,
+  FindingStatus,
+  computeDaysRemaining,
+  createFindingId,
+  createModuleNodeId,
+} from '@timebomb/schema';
+import { parseCalendarDate } from '@timebomb/core';
 import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -10,9 +17,11 @@ export class LicenseExpiryDetector implements Detector {
   public detect(context: DetectorContext): Finding[] {
     const findings: Finding[] = [];
     const maxLineLength = context.config?.limits?.maxLineLength ?? 20000;
-    // Key/field names like license_expires, trial_end, valid_until, license_expiry
+    const nowMs = context.clock.nowMs();
+
+    // Require explicit license / trial / subscription / evaluation context (reject generic session/cookie expires)
     const licenseKeyRegex =
-      /(?:license_expiry|license_expires|trial_end|valid_until|licenseExpiry|trialEnd)\s*[:=]\s*['"]?(\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]?/i;
+      /(?:license_expiry|license_expires|licenseExpiry|trial_end|trialEnd|subscription_end|subscription_expires|evaluation_end|(?:commercial\s+)?license(?:\s+\w+){0,2}\s+(?:expires?|valid_until)|(?:trial|subscription|evaluation)\s+(?:expires?|valid_until))\s*[:=]?\s*['"]?(\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]?/i;
 
     for (const file of context.files) {
       const { lines } = splitLines(file.content);
@@ -22,33 +31,35 @@ export class LicenseExpiryDetector implements Detector {
         if (line.length > maxLineLength) {
           continue;
         }
-        const match = line.match(licenseKeyRegex);
+        if (/\b(?:session|cookie|cache|csrf|oauth)_?(?:expires?|expiry|ttl)\b/i.test(line)) {
+          continue;
+        }
 
+        const match = line.match(licenseKeyRegex);
         if (match) {
           const rawDate = match[1] ?? '';
-          const targetIso = rawDate.includes('T') ? rawDate : `${rawDate}T00:00:00.000Z`;
-          const parsed = new Date(targetIso);
-
-          if (isNaN(parsed.getTime())) {
+          const parsed = parseCalendarDate(rawDate, { role: 'end' });
+          if (!parsed.ok) {
             continue;
           }
 
           const lineNum = i + 1;
-          const diffMs = parsed.getTime() - context.clock.nowMs();
-          const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-          const isExpired = daysRemaining <= 0;
+          const daysRemaining = computeDaysRemaining(parsed.utcMs, nowMs);
+          const isExpired = parsed.utcMs <= nowMs;
+          const status: FindingStatus = isExpired ? 'expired' : 'upcoming';
 
           const nodeId = createModuleNodeId(file.path);
-          const findingId = createFindingId(this.id, nodeId, file.path, lineNum, targetIso);
+          const findingId = createFindingId(this.id, nodeId, file.path, lineNum, parsed.iso);
 
           findings.push({
             id: findingId,
             detectorId: this.id,
             nodeId,
-            detonatesAt: targetIso,
+            detonatesAt: parsed.iso,
             daysRemaining,
             severity: isExpired ? 'critical' : daysRemaining <= 30 ? 'high' : 'medium',
             confidence: this.defaultConfidence,
+            status,
             evidence: [
               {
                 file: file.path,

@@ -3,7 +3,7 @@
 - **Target Repository**: `cascade-unresolved`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.2.0`
+- **Schema Version**: `1.3.0`
 
 ## Graph & Execution Summary
 

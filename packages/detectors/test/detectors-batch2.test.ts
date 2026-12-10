@@ -97,7 +97,8 @@ describe('Detectors Batch 2 (WP4) & Registry', () => {
 
       expect(findings.length).toBe(1);
       expect(findings[0]?.detectorId).toBe('TB-LICENSE-001');
-      expect(findings[0]?.detonatesAt).toBe('2026-12-15T00:00:00.000Z');
+      // R15: date-only expiry ("expires on that date") resolves to inclusive end-of-day UTC
+      expect(findings[0]?.detonatesAt).toBe('2026-12-15T23:59:59.999Z');
     });
   });
 

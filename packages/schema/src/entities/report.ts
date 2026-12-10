@@ -47,7 +47,9 @@ export interface Report {
   repoRef: string;
   scannedAt: string;
   clock: ClockInfo;
+  horizonDays?: number;
   findings: Finding[];
+  beyondHorizonFindings?: Finding[];
   graphStats: GraphStats;
   chokepoints: Chokepoint[];
   impacts?: Impact[];
@@ -63,7 +65,9 @@ export const ReportSchema: z.ZodType<Report> = z.object({
   repoRef: z.string().min(1, 'repoRef cannot be empty'),
   scannedAt: z.string().datetime(),
   clock: ClockInfoSchema,
+  horizonDays: z.number().int().nonnegative().optional(),
   findings: z.array(FindingSchema),
+  beyondHorizonFindings: z.array(FindingSchema).optional(),
   graphStats: GraphStatsSchema,
   chokepoints: z.array(ChokepointSchema),
   impacts: z.array(ImpactSchema).optional(),

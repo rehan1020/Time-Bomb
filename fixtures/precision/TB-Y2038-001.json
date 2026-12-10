@@ -1,0 +1,22 @@
+[
+  {
+    "filename": "db/schema.sql",
+    "content": "CREATE TABLE sessions (created_at INT NOT NULL);\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "db/ntp.c",
+    "content": "uint32_t ntp_time = 0;\n",
+    "expectedMatch": true
+  },
+  {
+    "filename": "db/bigint.sql",
+    "content": "CREATE TABLE sessions (created_at BIGINT NOT NULL);\n",
+    "expectedMatch": false
+  },
+  {
+    "filename": "db/counter.sql",
+    "content": "CREATE TABLE metrics (request_count INT NOT NULL);\n",
+    "expectedMatch": false
+  }
+]

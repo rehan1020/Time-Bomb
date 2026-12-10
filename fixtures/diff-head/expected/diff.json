@@ -23,7 +23,8 @@
           "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
           "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
         },
-        "severity": "critical"
+        "severity": "critical",
+        "status": "expired"
       },
       "before": {
         "confidence": "exact",
@@ -46,7 +47,8 @@
           "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
           "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
         },
-        "severity": "critical"
+        "severity": "critical",
+        "status": "expired"
       },
       "daysDelta": 0,
       "degradedReachDelta": 0,
@@ -99,8 +101,8 @@
           {
             "endLine": 19,
             "file": "certs/server.crt",
-            "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
-            "snippet": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]",
+            "message": "X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
+            "snippet": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: 2026-12- ...[truncated]",
             "startLine": 1
           }
         ],
@@ -110,7 +112,8 @@
           "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001",
           "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
         },
-        "severity": "critical"
+        "severity": "critical",
+        "status": "expired"
       },
       "before": {
         "confidence": "exact",
@@ -122,8 +125,8 @@
           {
             "endLine": 19,
             "file": "certs/server.crt",
-            "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
-            "snippet": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]",
+            "message": "X.509 CA certificate (serial 67049B672F82374B9226D2AF2843E830E68323D8) expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
+            "snippet": "Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: 2026-12- ...[truncated]",
             "startLine": 1
           }
         ],
@@ -133,7 +136,8 @@
           "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001",
           "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
         },
-        "severity": "critical"
+        "severity": "critical",
+        "status": "expired"
       },
       "daysDelta": 0,
       "degradedReachDelta": 0,
