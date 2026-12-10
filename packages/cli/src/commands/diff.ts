@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { Report, Finding, compareCodepoints } from '@timebomb/schema';
+import { Report, Finding, compareCodepoints, stableStringify } from '@timebomb/schema';
 import { GraphStore, reverseTraverse } from '@timebomb/graph';
 import { runPipeline } from '../pipeline.js';
 
@@ -92,7 +92,9 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
   const resolvedFindings: Finding[] = [];
   const changedFindings: DiffChangedFinding[] = [];
 
-  for (const [id, headFinding] of headMap.entries()) {
+  const headIdsSorted = [...headMap.keys()].sort(compareCodepoints);
+  for (const id of headIdsSorted) {
+    const headFinding = headMap.get(id)!;
     if (!baseMap.has(id)) {
       addedFindings.push(headFinding);
     } else {
@@ -211,11 +213,17 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
     }
   }
 
-  for (const [id, baseFinding] of baseMap.entries()) {
+  const baseIdsSorted = [...baseMap.keys()].sort(compareCodepoints);
+  for (const id of baseIdsSorted) {
+    const baseFinding = baseMap.get(id)!;
     if (!headMap.has(id)) {
       resolvedFindings.push(baseFinding);
     }
   }
+
+  addedFindings.sort((a, b) => compareCodepoints(a.id, b.id));
+  resolvedFindings.sort((a, b) => compareCodepoints(a.id, b.id));
+  changedFindings.sort((a, b) => compareCodepoints(a.before.id, b.before.id));
 
   const baseHardReach = (baseReport.impacts ?? []).reduce((acc, i) => acc + i.hardReach, 0);
   const headHardReach = (headReport.impacts ?? []).reduce((acc, i) => acc + i.hardReach, 0);
@@ -233,7 +241,7 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
   if (options.format === 'json') {
     return {
       diff,
-      formatted: JSON.stringify(diff, null, 2),
+      formatted: stableStringify(diff, 2),
     };
   }
 

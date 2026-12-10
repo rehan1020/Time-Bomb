@@ -1,0 +1,21 @@
+* text=auto eol=lf
+
+# Force LF on all source files, docs, YAML, JSON, and expected goldens
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sarif text eol=lf
+fixtures/**/expected/** text eol=lf
+
+# Mark binary certificate/keystore/image fixtures as binary (-text)
+*.der binary
+*.p12 binary
+*.pfx binary
+*.jks binary
+*.png binary
+*.wasm binary

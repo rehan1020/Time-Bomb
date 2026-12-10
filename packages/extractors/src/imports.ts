@@ -1,4 +1,5 @@
 import { Node, Edge, createModuleNodeId, createDependencyNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import path from 'node:path';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
@@ -24,7 +25,7 @@ export class ImportsExtractor implements Extractor {
         id: modNodeId,
         type: 'module',
         label: rel,
-        location: { file: file.path, startLine: 1, endLine: file.content.split('\n').length },
+        location: { file: file.path, startLine: 1, endLine: splitLines(file.content).lines.length },
         env: file.path.includes('test') ? 'test' : 'prod',
       });
 
@@ -74,7 +75,7 @@ export class ImportsExtractor implements Extractor {
       const fromModuleId = fileByRelPath.get(fileRel);
       if (!fromModuleId) continue;
 
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
 
       if (file.language === 'typescript' || file.language === 'javascript') {
         for (let i = 0; i < lines.length; i++) {

@@ -1,13 +1,79 @@
 {
   "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
-  "version": "2.1.0",
   "runs": [
     {
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "descriptor": {
+                "id": "EXTRACTOR_UNRESOLVED_ASSET"
+              },
+              "level": "warning",
+              "message": {
+                "text": "Dockerfile references unresolved certificate asset nonexistent/cert.pem"
+              }
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "fixes": [
+            {
+              "description": {
+                "text": "Upgrade node:20-alpine to an active supported release cycle."
+              }
+            }
+          ],
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile"
+                },
+                "region": {
+                  "endLine": 1,
+                  "snippet": {
+                    "text": "FROM node:20-alpine"
+                  },
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30 (detonates on 2026-04-30T00:00:00.000Z)"
+          },
+          "ruleId": "TB-EOL-001"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile"
+                },
+                "region": {
+                  "endLine": 3,
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Dockerfile references unresolved certificate asset nonexistent/cert.pem"
+          },
+          "ruleId": "EXTRACTOR_UNRESOLVED_ASSET"
+        }
+      ],
       "tool": {
         "driver": {
-          "name": "Timebomb",
-          "version": "1.1.0",
           "informationUri": "https://github.com/timebomb-dev/timebomb",
+          "name": "Timebomb",
           "rules": [
             {
               "id": "EXTRACTOR_UNRESOLVED_ASSET",
@@ -17,84 +83,18 @@
               }
             },
             {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-EOL-001",
               "id": "TB-EOL-001",
               "name": "TB-EOL-001",
               "shortDescription": {
                 "text": "Timebomb detector TB-EOL-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-            }
-          ]
-        }
-      },
-      "invocations": [
-        {
-          "executionSuccessful": true,
-          "toolExecutionNotifications": [
-            {
-              "message": {
-                "text": "Dockerfile references unresolved certificate asset nonexistent/cert.pem"
-              },
-              "level": "warning",
-              "descriptor": {
-                "id": "EXTRACTOR_UNRESOLVED_ASSET"
-              }
-            }
-          ]
-        }
-      ],
-      "results": [
-        {
-          "ruleId": "TB-EOL-001",
-          "level": "error",
-          "message": {
-            "text": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30 (detonates on 2026-04-30T00:00:00.000Z)"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "Dockerfile"
-                },
-                "region": {
-                  "startLine": 1,
-                  "endLine": 1,
-                  "snippet": {
-                    "text": "FROM node:20-alpine"
-                  }
-                }
               }
             }
           ],
-          "fixes": [
-            {
-              "description": {
-                "text": "Upgrade node:20-alpine to an active supported release cycle."
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "EXTRACTOR_UNRESOLVED_ASSET",
-          "level": "warning",
-          "message": {
-            "text": "Dockerfile references unresolved certificate asset nonexistent/cert.pem"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "Dockerfile"
-                },
-                "region": {
-                  "startLine": 3,
-                  "endLine": 3
-                }
-              }
-            }
-          ]
+          "version": "1.1.0"
         }
-      ]
+      }
     }
-  ]
+  ],
+  "version": "2.1.0"
 }

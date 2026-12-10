@@ -25,15 +25,16 @@ export function calculateImpact(
   const { hardNodes, degradedNodes } = reverseTraverse(failedNodeId, store);
 
   // Identify entry points among affected nodes (endpoints, cron triggers, external ingress)
-  const allAffected = new Set([...hardNodes, ...degradedNodes]);
+  const allAffectedSorted = [...new Set([...hardNodes, ...degradedNodes])].sort(compareCodepoints);
   const entryPoints: string[] = [];
 
-  for (const nodeId of allAffected) {
+  for (const nodeId of allAffectedSorted) {
     const node = store.getNode(nodeId);
     if (node && (node.type === 'endpoint' || node.type === 'cron' || node.type === 'workflow')) {
       entryPoints.push(nodeId);
     }
   }
+  entryPoints.sort(compareCodepoints);
 
   // Generate top-K paths from entry points down to the failed node
   const paths: ImpactPath[] = [];
@@ -46,8 +47,8 @@ export function calculateImpact(
   }
 
   // If no entry points found but affected nodes exist, generate paths from roots
-  if (paths.length === 0 && allAffected.size > 0) {
-    for (const affected of allAffected) {
+  if (paths.length === 0 && allAffectedSorted.length > 0) {
+    for (const affected of allAffectedSorted) {
       if (paths.length >= maxPaths) break;
       const rootPaths = findPaths(affected, failedNodeId, store, 1);
       paths.push(...rootPaths);

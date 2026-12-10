@@ -7,6 +7,7 @@ import {
   createCertNodeId,
   createKeyNodeId,
 } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 export class DockerExtractor implements Extractor {
@@ -21,7 +22,7 @@ export class DockerExtractor implements Extractor {
     for (const file of context.files) {
       if (file.language !== 'dockerfile') continue;
 
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
       let currentImageId: string | null = null;
 
       for (let i = 0; i < lines.length; i++) {
@@ -82,7 +83,7 @@ export class DockerExtractor implements Extractor {
                   location: {
                     file: matchedFile.path,
                     startLine: 1,
-                    endLine: matchedFile.content.split('\n').length,
+                    endLine: splitLines(matchedFile.content).lines.length,
                   },
                   env: 'prod',
                   meta: { copiedTo: match[2] },

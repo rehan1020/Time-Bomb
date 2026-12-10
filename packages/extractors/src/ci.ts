@@ -1,6 +1,7 @@
 import {
   Node,
   Edge,
+  compareCodepoints,
   createWorkflowNodeId,
   createJobNodeId,
   createActionNodeId,
@@ -86,8 +87,9 @@ export class CiExtractor implements Extractor {
         }
 
         const jobNodeMap = new Map<string, string>();
+        const sortedJobs = Object.entries(doc.jobs).sort(([a], [b]) => compareCodepoints(a, b));
 
-        for (const [jobId, jobConfig] of Object.entries(doc.jobs)) {
+        for (const [jobId, jobConfig] of sortedJobs) {
           const jobNodeId = createJobNodeId(file.path, `${wfName}:${jobId}`);
           jobNodeMap.set(jobId, jobNodeId);
 
@@ -146,7 +148,7 @@ export class CiExtractor implements Extractor {
         }
 
         // Job needs dependencies
-        for (const [jobId, jobConfig] of Object.entries(doc.jobs)) {
+        for (const [jobId, jobConfig] of sortedJobs) {
           const fromJobId = jobNodeMap.get(jobId);
           if (!fromJobId || !jobConfig.needs) continue;
 

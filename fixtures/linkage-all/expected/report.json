@@ -1,624 +1,624 @@
 {
-  "schemaVersion": "1.1.0",
-  "repoRef": "linkage-all",
-  "scannedAt": "2026-12-10T00:00:00.000Z",
-  "clock": {
-    "now": "2026-12-10T00:00:00.000Z",
-    "isSimulated": true
-  },
-  "findings": [
-    {
-      "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
-      "detectorId": "TB-CERT-001",
-      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-      "detonatesAt": "2026-12-09T07:05:13.000Z",
-      "daysRemaining": -1,
-      "severity": "critical",
-      "confidence": "exact",
-      "evidence": [
-        {
-          "file": "certs/server.crt",
-          "startLine": 1,
-          "endLine": 19,
-          "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
-          "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001"
-      }
-    },
-    {
-      "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-      "detectorId": "TB-EOL-001",
-      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-      "detonatesAt": "2026-04-30T00:00:00.000Z",
-      "daysRemaining": -224,
-      "severity": "critical",
-      "confidence": "exact",
-      "evidence": [
-        {
-          "file": "Dockerfile",
-          "startLine": 1,
-          "endLine": 1,
-          "snippet": "FROM node:20-alpine",
-          "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Upgrade node:20-alpine to an active supported release cycle.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-      }
-    },
-    {
-      "id": "find_3981e1270c1ebd2ee949b94ba14de3507d00677a32b0c1060fe8a15df616e3ac",
-      "detectorId": "TB-GHA-001",
-      "nodeId": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
-      "detonatesAt": "2023-06-01T00:00:00.000Z",
-      "daysRemaining": -1288,
-      "severity": "critical",
-      "confidence": "exact",
-      "evidence": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "startLine": 9,
-          "endLine": 9,
-          "snippet": "- uses: actions/checkout@v2",
-          "message": "Action actions/checkout@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner)"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Upgrade action from actions/checkout@v2 to actions/checkout@v4.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-GHA-001"
-      }
-    },
-    {
-      "id": "find_8a44a2c62c28760dc30f57ace2e8963f03f2a8a9d72188aaf649a377ff371b79",
-      "detectorId": "TB-EOL-001",
-      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
-      "detonatesAt": "2026-04-30T00:00:00.000Z",
-      "daysRemaining": -224,
-      "severity": "critical",
-      "confidence": "exact",
-      "evidence": [
-        {
-          "file": "package.json",
-          "startLine": 1,
-          "endLine": 1,
-          "snippet": "\"node\": \">=20.0.0\"",
-          "message": "engines.node \">=20.0.0\" targets EOL cycle 20"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Update engines.node field to an active LTS release.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-      }
-    },
-    {
-      "id": "find_7b715c6e9068368ce5ee304be1500afe23e6a1bf8b06434251ec739123d9eaa1",
-      "detectorId": "TB-KEY-001",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "detonatesAt": "2026-09-11T10:44:16.000Z",
-      "daysRemaining": -90,
-      "severity": "critical",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": "src/index.js",
-          "startLine": 25,
-          "endLine": 25,
-          "snippet": "JWT exp claim: 1789123456 (2026-09-11T10:44:16.000Z)",
-          "message": "Committed token carries an expiration claim (\"exp\": 1789123456) that expired on 2026-09-11T10:44:16.000Z"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Rotate expired token and store credentials in secure secret management instead of committed files.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-KEY-001"
-      }
-    },
-    {
-      "id": "find_e63c993a16e2c2d326ee9c4ff2da8019d217e876ef28595fab4a53703362d347",
-      "detectorId": "TB-TODO-001",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "detonatesAt": "2026-11-30T00:00:00.000Z",
-      "daysRemaining": -10,
-      "severity": "high",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": "src/index.js",
-          "startLine": 9,
-          "endLine": 9,
-          "snippet": "// TODO(2026-11-30): migrate legacy token validation",
-          "message": "Temporal comment marker set for 2026-11-30 has expired"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Address the pending work flagged by \"TODO(2026-11-30)\".",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-TODO-001"
-      }
-    },
-    {
-      "id": "find_0ac69d6854b15134e6046b550ae3ce65beceb0cb7687e6827b40d9feaf5f7557",
-      "detectorId": "TB-LICENSE-001",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "detonatesAt": "2026-12-31T00:00:00.000Z",
-      "daysRemaining": 21,
-      "severity": "high",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": "src/index.js",
-          "startLine": 12,
-          "endLine": 12,
-          "snippet": "const license_expiry = '2026-12-31';",
-          "message": "License / trial validity marker set to \"2026-12-31\" expires in 21 days"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Renew commercial software license or update test fixture validity date.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-LICENSE-001"
-      }
-    },
-    {
-      "id": "find_eddb5c55e9714b37484742c0d20477b706b3cff125bea05173e9a6f4d43794ee",
-      "detectorId": "TB-DATE-001",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "detonatesAt": "2026-12-31T00:00:00.000Z",
-      "daysRemaining": 21,
-      "severity": "high",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": "src/index.js",
-          "startLine": 4,
-          "endLine": 4,
-          "snippet": "if (Date.now() < new Date('2026-12-31')) {",
-          "message": "Conditional logic contains hardcoded date boundary comparing against \"2026-12-31\"."
-        }
-      ],
-      "remediation": {
-        "suggestion": "Refactor hardcoded date cutoff to use a dynamic feature flag or configuration setting.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-DATE-001"
-      }
-    },
-    {
-      "id": "find_99e8e018dbc91a68131ada71234771cdaff21e3cc7f4804b9e01576c1240573d",
-      "detectorId": "TB-Y2038-001",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "detonatesAt": "2038-01-19T03:14:07.000Z",
-      "daysRemaining": 4058,
-      "severity": "medium",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": "src/index.js",
-          "startLine": 15,
-          "endLine": 15,
-          "snippet": "// CREATE TABLE sessions (expires_at INT NOT NULL);",
-          "message": "32-bit signed integer used for timestamp storage (expires_at INT), subject to Year 2038 integer overflow."
-        }
-      ],
-      "remediation": {
-        "suggestion": "Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-Y2038-001"
-      }
-    },
-    {
-      "id": "find_22b36d69de5475ba41e89bec563e8c0f54b41e6a8df3009e31dc657211a4cc5a",
-      "detectorId": "TB-DST-001",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "detonatesAt": null,
-      "daysRemaining": null,
-      "severity": "low",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": "src/index.js",
-          "startLine": 18,
-          "endLine": 18,
-          "snippet": "const nextDay = Date.now() + 86400000;",
-          "message": "Fixed 86,400-second (24-hour) day arithmetic detected, which breaks during daylight saving time (23h or 25h days)."
-        }
-      ],
-      "remediation": {
-        "suggestion": "Use calendar-aware date arithmetic (e.g. Temporal, date-fns addDays, or luxon) instead of adding fixed milliseconds.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-DST-001"
-      }
-    },
-    {
-      "id": "find_a05a25562d3668a3e2d3863cc10729ee251b43e756948a37e65d33e22d02e88f",
-      "detectorId": "TB-LEAP-001",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-      "detonatesAt": null,
-      "daysRemaining": null,
-      "severity": "low",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": "src/index.js",
-          "startLine": 21,
-          "endLine": 21,
-          "snippet": "const leapDate = '2028-02-29';",
-          "message": "Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies."
-        }
-      ],
-      "remediation": {
-        "suggestion": "Use calendar-aware year-addition methods or explicit leap year calculations.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-LEAP-001"
-      }
-    },
-    {
-      "id": "find_ffe54907c0a9fdbaa4b8aba129b2b511a56ad053fb43e6567249ec537ca465a4",
-      "detectorId": "TB-CRON-001",
-      "nodeId": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
-      "detonatesAt": null,
-      "daysRemaining": null,
-      "severity": "high",
-      "confidence": "heuristic",
-      "evidence": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "startLine": 4,
-          "endLine": 4,
-          "snippet": "- cron: '0 0 31 2 *'",
-          "message": "Cron schedule \"cron: '0 0 31 2 *'\" attempts to schedule on day 31 of month 2, which never exists on the calendar."
-        }
-      ],
-      "remediation": {
-        "suggestion": "Adjust cron schedule to a valid day (e.g. day 1 or 28/30) to avoid missed triggers.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-CRON-001"
-      }
-    }
-  ],
-  "graphStats": {
-    "nodeCount": 14,
-    "edgeCount": 7
-  },
   "chokepoints": [
     {
+      "label": "certs/server.crt",
       "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
       "reach": 3,
-      "label": "certs/server.crt",
       "score": 2.82
     },
     {
+      "label": "node:20-alpine",
       "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
       "reach": 2,
-      "label": "node:20-alpine",
       "score": 1.76
     },
     {
+      "label": "node (>=20.0.0)",
       "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
       "reach": 1,
-      "label": "node (>=20.0.0)",
       "score": 0.82
     },
     {
+      "label": "actions/checkout@v2",
       "nodeId": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
       "reach": 2,
-      "label": "actions/checkout@v2",
       "score": 0.52
     },
     {
+      "label": "0 0 31 2 *",
       "nodeId": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
       "reach": 1,
-      "label": "0 0 31 2 *",
       "score": 0.5
     },
     {
+      "label": "build",
       "nodeId": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
       "reach": 1,
-      "label": "build",
       "score": 0.32
     }
   ],
+  "clock": {
+    "isSimulated": true,
+    "now": "2026-12-10T00:00:00.000Z"
+  },
+  "findings": [
+    {
+      "confidence": "exact",
+      "daysRemaining": -1,
+      "detectorId": "TB-CERT-001",
+      "detonatesAt": "2026-12-09T07:05:13.000Z",
+      "evidence": [
+        {
+          "endLine": 19,
+          "file": "certs/server.crt",
+          "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
+          "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
+          "startLine": 1
+        }
+      ],
+      "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
+      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001",
+        "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
+      },
+      "severity": "critical"
+    },
+    {
+      "confidence": "exact",
+      "daysRemaining": -224,
+      "detectorId": "TB-EOL-001",
+      "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 1,
+          "file": "Dockerfile",
+          "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30",
+          "snippet": "FROM node:20-alpine",
+          "startLine": 1
+        }
+      ],
+      "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
+      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+        "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
+      },
+      "severity": "critical"
+    },
+    {
+      "confidence": "exact",
+      "daysRemaining": -1288,
+      "detectorId": "TB-GHA-001",
+      "detonatesAt": "2023-06-01T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 9,
+          "file": ".github/workflows/ci.yml",
+          "message": "Action actions/checkout@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner)",
+          "snippet": "- uses: actions/checkout@v2",
+          "startLine": 9
+        }
+      ],
+      "id": "find_3981e1270c1ebd2ee949b94ba14de3507d00677a32b0c1060fe8a15df616e3ac",
+      "nodeId": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-GHA-001",
+        "suggestion": "Upgrade action from actions/checkout@v2 to actions/checkout@v4."
+      },
+      "severity": "critical"
+    },
+    {
+      "confidence": "exact",
+      "daysRemaining": -224,
+      "detectorId": "TB-EOL-001",
+      "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 1,
+          "file": "package.json",
+          "message": "engines.node \">=20.0.0\" targets EOL cycle 20",
+          "snippet": "\"node\": \">=20.0.0\"",
+          "startLine": 1
+        }
+      ],
+      "id": "find_8a44a2c62c28760dc30f57ace2e8963f03f2a8a9d72188aaf649a377ff371b79",
+      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+        "suggestion": "Update engines.node field to an active LTS release."
+      },
+      "severity": "critical"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": -90,
+      "detectorId": "TB-KEY-001",
+      "detonatesAt": "2026-09-11T10:44:16.000Z",
+      "evidence": [
+        {
+          "endLine": 25,
+          "file": "src/index.js",
+          "message": "Committed token carries an expiration claim (\"exp\": 1789123456) that expired on 2026-09-11T10:44:16.000Z",
+          "snippet": "JWT exp claim: 1789123456 (2026-09-11T10:44:16.000Z)",
+          "startLine": 25
+        }
+      ],
+      "id": "find_7b715c6e9068368ce5ee304be1500afe23e6a1bf8b06434251ec739123d9eaa1",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-KEY-001",
+        "suggestion": "Rotate expired token and store credentials in secure secret management instead of committed files."
+      },
+      "severity": "critical"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": -10,
+      "detectorId": "TB-TODO-001",
+      "detonatesAt": "2026-11-30T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 9,
+          "file": "src/index.js",
+          "message": "Temporal comment marker set for 2026-11-30 has expired",
+          "snippet": "// TODO(2026-11-30): migrate legacy token validation",
+          "startLine": 9
+        }
+      ],
+      "id": "find_e63c993a16e2c2d326ee9c4ff2da8019d217e876ef28595fab4a53703362d347",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-TODO-001",
+        "suggestion": "Address the pending work flagged by \"TODO(2026-11-30)\"."
+      },
+      "severity": "high"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": 21,
+      "detectorId": "TB-LICENSE-001",
+      "detonatesAt": "2026-12-31T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 12,
+          "file": "src/index.js",
+          "message": "License / trial validity marker set to \"2026-12-31\" expires in 21 days",
+          "snippet": "const license_expiry = '2026-12-31';",
+          "startLine": 12
+        }
+      ],
+      "id": "find_0ac69d6854b15134e6046b550ae3ce65beceb0cb7687e6827b40d9feaf5f7557",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-LICENSE-001",
+        "suggestion": "Renew commercial software license or update test fixture validity date."
+      },
+      "severity": "high"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": 21,
+      "detectorId": "TB-DATE-001",
+      "detonatesAt": "2026-12-31T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 4,
+          "file": "src/index.js",
+          "message": "Conditional logic contains hardcoded date boundary comparing against \"2026-12-31\".",
+          "snippet": "if (Date.now() < new Date('2026-12-31')) {",
+          "startLine": 4
+        }
+      ],
+      "id": "find_eddb5c55e9714b37484742c0d20477b706b3cff125bea05173e9a6f4d43794ee",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-DATE-001",
+        "suggestion": "Refactor hardcoded date cutoff to use a dynamic feature flag or configuration setting."
+      },
+      "severity": "high"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": 4058,
+      "detectorId": "TB-Y2038-001",
+      "detonatesAt": "2038-01-19T03:14:07.000Z",
+      "evidence": [
+        {
+          "endLine": 15,
+          "file": "src/index.js",
+          "message": "32-bit signed integer used for timestamp storage (expires_at INT), subject to Year 2038 integer overflow.",
+          "snippet": "// CREATE TABLE sessions (expires_at INT NOT NULL);",
+          "startLine": 15
+        }
+      ],
+      "id": "find_99e8e018dbc91a68131ada71234771cdaff21e3cc7f4804b9e01576c1240573d",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-Y2038-001",
+        "suggestion": "Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE."
+      },
+      "severity": "medium"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": null,
+      "detectorId": "TB-DST-001",
+      "detonatesAt": null,
+      "evidence": [
+        {
+          "endLine": 18,
+          "file": "src/index.js",
+          "message": "Fixed 86,400-second (24-hour) day arithmetic detected, which breaks during daylight saving time (23h or 25h days).",
+          "snippet": "const nextDay = Date.now() + 86400000;",
+          "startLine": 18
+        }
+      ],
+      "id": "find_22b36d69de5475ba41e89bec563e8c0f54b41e6a8df3009e31dc657211a4cc5a",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-DST-001",
+        "suggestion": "Use calendar-aware date arithmetic (e.g. Temporal, date-fns addDays, or luxon) instead of adding fixed milliseconds."
+      },
+      "severity": "low"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": null,
+      "detectorId": "TB-LEAP-001",
+      "detonatesAt": null,
+      "evidence": [
+        {
+          "endLine": 21,
+          "file": "src/index.js",
+          "message": "Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies.",
+          "snippet": "const leapDate = '2028-02-29';",
+          "startLine": 21
+        }
+      ],
+      "id": "find_a05a25562d3668a3e2d3863cc10729ee251b43e756948a37e65d33e22d02e88f",
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-LEAP-001",
+        "suggestion": "Use calendar-aware year-addition methods or explicit leap year calculations."
+      },
+      "severity": "low"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": null,
+      "detectorId": "TB-CRON-001",
+      "detonatesAt": null,
+      "evidence": [
+        {
+          "endLine": 4,
+          "file": ".github/workflows/ci.yml",
+          "message": "Cron schedule \"cron: '0 0 31 2 *'\" attempts to schedule on day 31 of month 2, which never exists on the calendar.",
+          "snippet": "- cron: '0 0 31 2 *'",
+          "startLine": 4
+        }
+      ],
+      "id": "find_ffe54907c0a9fdbaa4b8aba129b2b511a56ad053fb43e6567249ec537ca465a4",
+      "nodeId": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-CRON-001",
+        "suggestion": "Adjust cron schedule to a valid day (e.g. day 1 or 28/30) to avoid missed triggers."
+      },
+      "severity": "high"
+    }
+  ],
+  "graphStats": {
+    "edgeCount": 7,
+    "nodeCount": 14
+  },
   "impacts": [
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_0ac69d6854b15134e6046b550ae3ce65beceb0cb7687e6827b40d9feaf5f7557",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
     },
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_22b36d69de5475ba41e89bec563e8c0f54b41e6a8df3009e31dc657211a4cc5a",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
     },
     {
-      "findingId": "find_3981e1270c1ebd2ee949b94ba14de3507d00677a32b0c1060fe8a15df616e3ac",
-      "nodeId": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
-      "hardReach": 2,
       "degradedReach": 0,
       "entryPoints": [
         "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d"
       ],
+      "findingId": "find_3981e1270c1ebd2ee949b94ba14de3507d00677a32b0c1060fe8a15df616e3ac",
+      "hardReach": 2,
+      "lowerBound": true,
+      "nodeId": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
       "paths": [
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Workflow CI executes job build",
+                "file": ".github/workflows/ci.yml",
+                "line": 1,
+                "snippetRef": "job: build"
+              },
+              "from": "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
+              "kind": "requires",
+              "to": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d"
+            },
+            {
+              "evidence": {
+                "description": "Job build invokes action actions/checkout@v2",
+                "file": ".github/workflows/ci.yml",
+                "line": 1,
+                "snippetRef": "uses: actions/checkout@v2"
+              },
+              "from": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
+              "kind": "requires",
+              "to": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054"
+            }
+          ],
           "nodes": [
             "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
             "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
             "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054"
-          ],
-          "edges": [
-            {
-              "from": "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
-              "to": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
-              "kind": "requires",
-              "evidence": {
-                "file": ".github/workflows/ci.yml",
-                "line": 1,
-                "snippetRef": "job: build",
-                "description": "Workflow CI executes job build"
-              }
-            },
-            {
-              "from": "node_28c06decc390ca618b5172daf4ccfd38b6d223f0e01b1c0c68a502998dbe368d",
-              "to": "node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054",
-              "kind": "requires",
-              "evidence": {
-                "file": ".github/workflows/ci.yml",
-                "line": 1,
-                "snippetRef": "uses: actions/checkout@v2",
-                "description": "Job build invokes action actions/checkout@v2"
-              }
-            }
           ]
         }
-      ],
-      "lowerBound": true
+      ]
     },
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_7b715c6e9068368ce5ee304be1500afe23e6a1bf8b06434251ec739123d9eaa1",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
     },
     {
-      "findingId": "find_8a44a2c62c28760dc30f57ace2e8963f03f2a8a9d72188aaf649a377ff371b79",
-      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
-      "hardReach": 1,
       "degradedReach": 0,
       "entryPoints": [],
+      "findingId": "find_8a44a2c62c28760dc30f57ace2e8963f03f2a8a9d72188aaf649a377ff371b79",
+      "hardReach": 1,
+      "lowerBound": true,
+      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
       "paths": [
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Package requires Node.js runtime >=20.0.0",
+                "file": "package.json",
+                "line": 1,
+                "snippetRef": "\"node\": \">=20.0.0\""
+              },
+              "from": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+              "kind": "requires",
+              "to": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+            }
+          ],
           "nodes": [
             "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
             "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
-          ],
-          "edges": [
-            {
-              "from": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
-              "to": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
-              "kind": "requires",
-              "evidence": {
-                "file": "package.json",
-                "line": 1,
-                "snippetRef": "\"node\": \">=20.0.0\"",
-                "description": "Package requires Node.js runtime >=20.0.0"
-              }
-            }
           ]
         }
-      ],
-      "lowerBound": true
+      ]
     },
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_99e8e018dbc91a68131ada71234771cdaff21e3cc7f4804b9e01576c1240573d",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
     },
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_a05a25562d3668a3e2d3863cc10729ee251b43e756948a37e65d33e22d02e88f",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
     },
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
       "hardReach": 2,
-      "degradedReach": 0,
-      "entryPoints": [],
+      "lowerBound": true,
+      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
       "paths": [
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Compose service web builds image from Dockerfile",
+                "file": "docker-compose.yml",
+                "line": 4,
+                "snippetRef": "build: ."
+              },
+              "from": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+              "kind": "requires",
+              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
+            }
+          ],
           "nodes": [
             "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
             "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
-          ],
-          "edges": [
-            {
-              "from": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
-              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "kind": "requires",
-              "evidence": {
-                "file": "docker-compose.yml",
-                "line": 4,
-                "snippetRef": "build: .",
-                "description": "Compose service web builds image from Dockerfile"
-              }
-            }
           ]
         },
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Module src/index.js is copied into container image node:20-alpine",
+                "file": "Dockerfile",
+                "line": 3,
+                "snippetRef": "COPY src/ /app/src/"
+              },
+              "from": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+              "kind": "requires",
+              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
+            }
+          ],
           "nodes": [
             "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
             "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
-          ],
-          "edges": [
-            {
-              "from": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 3,
-                "snippetRef": "COPY src/ /app/src/",
-                "description": "Module src/index.js is copied into container image node:20-alpine"
-              }
-            }
           ]
         }
-      ],
-      "lowerBound": true
+      ]
     },
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_e63c993a16e2c2d326ee9c4ff2da8019d217e876ef28595fab4a53703362d347",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
     },
     {
+      "degradedReach": 0,
+      "entryPoints": [],
       "findingId": "find_eddb5c55e9714b37484742c0d20477b706b3cff125bea05173e9a6f4d43794ee",
-      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
       "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
+      "lowerBound": true,
+      "nodeId": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+      "paths": []
     },
     {
-      "findingId": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
-      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-      "hardReach": 3,
       "degradedReach": 0,
       "entryPoints": [],
+      "findingId": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
+      "hardReach": 3,
+      "lowerBound": true,
+      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
       "paths": [
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Compose service web builds image from Dockerfile",
+                "file": "docker-compose.yml",
+                "line": 4,
+                "snippetRef": "build: ."
+              },
+              "from": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
+              "kind": "requires",
+              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
+            },
+            {
+              "evidence": {
+                "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "file": "Dockerfile",
+                "line": 2,
+                "snippetRef": "COPY certs/server.crt /app/certs/server.crt"
+              },
+              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+              "kind": "requires",
+              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
+            }
+          ],
           "nodes": [
             "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
             "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
             "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
-          ],
-          "edges": [
-            {
-              "from": "node_906355fb0381af4fd307ca8d9a2c4b9640372a10b10013c416b6ce981b66e6a4",
-              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "kind": "requires",
-              "evidence": {
-                "file": "docker-compose.yml",
-                "line": 4,
-                "snippetRef": "build: .",
-                "description": "Compose service web builds image from Dockerfile"
-              }
-            },
-            {
-              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 2,
-                "snippetRef": "COPY certs/server.crt /app/certs/server.crt",
-                "description": "Dockerfile copies certificate asset certs/server.crt into image"
-              }
-            }
           ]
         },
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Module src/index.js is copied into container image node:20-alpine",
+                "file": "Dockerfile",
+                "line": 3,
+                "snippetRef": "COPY src/ /app/src/"
+              },
+              "from": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
+              "kind": "requires",
+              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
+            },
+            {
+              "evidence": {
+                "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "file": "Dockerfile",
+                "line": 2,
+                "snippetRef": "COPY certs/server.crt /app/certs/server.crt"
+              },
+              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+              "kind": "requires",
+              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
+            }
+          ],
           "nodes": [
             "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
             "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
             "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
-          ],
-          "edges": [
-            {
-              "from": "node_acca83d028e6cd444328a65a6f410f05aa885c2413cc1552a78ed79164438a1b",
-              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 3,
-                "snippetRef": "COPY src/ /app/src/",
-                "description": "Module src/index.js is copied into container image node:20-alpine"
-              }
-            },
-            {
-              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 2,
-                "snippetRef": "COPY certs/server.crt /app/certs/server.crt",
-                "description": "Dockerfile copies certificate asset certs/server.crt into image"
-              }
-            }
           ]
         },
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "file": "Dockerfile",
+                "line": 2,
+                "snippetRef": "COPY certs/server.crt /app/certs/server.crt"
+              },
+              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+              "kind": "requires",
+              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
+            }
+          ],
           "nodes": [
             "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
             "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
-          ],
-          "edges": [
-            {
-              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 2,
-                "snippetRef": "COPY certs/server.crt /app/certs/server.crt",
-                "description": "Dockerfile copies certificate asset certs/server.crt into image"
-              }
-            }
           ]
         }
-      ],
-      "lowerBound": true
+      ]
     },
     {
-      "findingId": "find_ffe54907c0a9fdbaa4b8aba129b2b511a56ad053fb43e6567249ec537ca465a4",
-      "nodeId": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
-      "hardReach": 1,
       "degradedReach": 0,
       "entryPoints": [
         "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d"
       ],
+      "findingId": "find_ffe54907c0a9fdbaa4b8aba129b2b511a56ad053fb43e6567249ec537ca465a4",
+      "hardReach": 1,
+      "lowerBound": true,
+      "nodeId": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
       "paths": [
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "Workflow CI is scheduled via cron \"0 0 31 2 *\"",
+                "file": ".github/workflows/ci.yml",
+                "line": 1,
+                "snippetRef": "cron: 0 0 31 2 *"
+              },
+              "from": "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
+              "kind": "requires",
+              "to": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f"
+            }
+          ],
           "nodes": [
             "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
             "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f"
-          ],
-          "edges": [
-            {
-              "from": "node_e7b6c530049256a939820dc9820a4fbd0f0f0f41cef75e7f20af61353c14e00d",
-              "to": "node_3973d2ce0a743f70365005597348a33d065eef961fb88fcc82bcee1ec397617f",
-              "kind": "requires",
-              "evidence": {
-                "file": ".github/workflows/ci.yml",
-                "line": 1,
-                "snippetRef": "cron: 0 0 31 2 *",
-                "description": "Workflow CI is scheduled via cron \"0 0 31 2 *\""
-              }
-            }
           ]
         }
-      ],
-      "lowerBound": true
+      ]
     }
-  ]
+  ],
+  "repoRef": "linkage-all",
+  "scannedAt": "2026-12-10T00:00:00.000Z",
+  "schemaVersion": "1.1.0"
 }

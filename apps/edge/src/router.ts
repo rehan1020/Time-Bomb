@@ -1,3 +1,4 @@
+import { stableStringify } from '@timebomb/schema';
 import { handleBadge } from './badge.js';
 import { handleCard } from './card.js';
 import { handleUrlSwap } from './swap.js';
@@ -19,7 +20,7 @@ export async function handleRequest(request: Request): Promise<Response> {
   }
 
   if (pathname === '/healthz' || pathname === '/') {
-    return new Response(JSON.stringify({ status: 'ok', service: 'timebomb-edge' }), {
+    return new Response(stableStringify({ status: 'ok', service: 'timebomb-edge' }), {
       status: 200,
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
     });

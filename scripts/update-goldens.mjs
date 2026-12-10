@@ -5,10 +5,11 @@ import { runPipeline } from '../packages/cli/dist/pipeline.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+import { stableStringify } from '../packages/schema/dist/index.js';
 import {
   renderJsonReport,
   renderMarkdownReport,
-  renderSarifReport,
+  renderSarifJson,
 } from '../packages/report/dist/index.js';
 
 const PINNED_NOW = '2026-12-10T00:00:00.000Z';
@@ -45,10 +46,10 @@ async function updateGoldens() {
 
     const reportJson = renderJsonReport(result.report);
     const graphJson =
-      JSON.stringify(result.graphStore.toGraph(name, result.report.clock.now), null, 2) + '\n';
+      stableStringify(result.graphStore.toGraph(name, result.report.clock.now), 2) + '\n';
     const reportMd =
       renderMarkdownReport(result.report, { breakdowns: result.findingBreakdowns }) + '\n';
-    const reportSarif = JSON.stringify(renderSarifReport(result.report), null, 2) + '\n';
+    const reportSarif = renderSarifJson(result.report) + '\n';
 
     fs.writeFileSync(path.join(expectedDir, 'report.json'), reportJson, 'utf-8');
     fs.writeFileSync(path.join(expectedDir, 'graph.json'), graphJson, 'utf-8');

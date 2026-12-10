@@ -1,5 +1,6 @@
 import { X509Certificate } from 'node:crypto';
 import { Finding, createFindingId, createCertNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class CertExpiryDetector implements Detector {
@@ -25,8 +26,8 @@ export class CertExpiryDetector implements Detector {
 
         // Calculate line range
         const before = file.content.slice(0, matchIndex);
-        const startLine = before.split('\n').length;
-        const lineCount = pem.split('\n').length;
+        const startLine = splitLines(before).lines.length;
+        const lineCount = splitLines(pem).lines.length;
         const endLine = startLine + lineCount - 1;
 
         try {

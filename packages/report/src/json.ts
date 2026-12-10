@@ -1,5 +1,5 @@
-import { Report } from '@timebomb/schema';
+import { Report, stableStringify } from '@timebomb/schema';
 
 export function renderJsonReport(report: Report): string {
-  return JSON.stringify(report, null, 2);
+  return stableStringify(report, 2);
 }

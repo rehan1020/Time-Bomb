@@ -1,8 +1,8 @@
-import { Report, TimebombGraph } from '@timebomb/schema';
+import { Report, TimebombGraph, stableStringify } from '@timebomb/schema';
 
 export function renderHtmlReport(report: Report, graph?: TimebombGraph): string {
-  const jsonReport = JSON.stringify(report);
-  const jsonGraph = JSON.stringify(graph ?? { nodes: [], edges: [] });
+  const jsonReport = stableStringify(report);
+  const jsonGraph = stableStringify(graph ?? { nodes: [], edges: [] });
 
   return `<!DOCTYPE html>
 <html lang="en">

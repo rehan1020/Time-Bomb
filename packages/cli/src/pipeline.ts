@@ -1,5 +1,10 @@
 import path from 'node:path';
-import { walkRepository, TimebombClock, loadTimebombConfig } from '@timebomb/core';
+import {
+  walkRepository,
+  TimebombClock,
+  loadTimebombConfig,
+  type ScannedFile,
+} from '@timebomb/core';
 import { parseFile, ParsedFile, checkLongLines } from '@timebomb/parsers';
 import { runAllDetectors, ALL_DETECTORS, type Detector } from '@timebomb/detectors';
 import { runAllExtractors } from '@timebomb/extractors';
@@ -7,7 +12,15 @@ import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
 import { checkDefaultSnapshotStaleness } from '@timebomb/eol-data';
 import type { Report, Impact, Node, NodeType, Diagnostic } from '@timebomb/schema';
-import { CURRENT_SCHEMA_VERSION, createModuleNodeId, compareCodepoints } from '@timebomb/schema';
+import {
+  CURRENT_SCHEMA_VERSION,
+  createModuleNodeId,
+  compareCodepoints,
+  canonicalizeRepoPath,
+  sanitizePathForDisplay,
+  analyzeRepoPathPortability,
+  IdCollisionRegistry,
+} from '@timebomb/schema';
 
 export interface PipelineOptions {
   repoPath: string;
@@ -17,6 +30,10 @@ export interface PipelineOptions {
   minConfidence?: 'exact' | 'heuristic';
   includeExperimental?: boolean;
   customDetectors?: Detector[];
+  /** Test-only override to inject synthetic or shuffled walked files */
+  walkFilesOverride?: ScannedFile[];
+  /** Test-only async delay hook (DET-2 slow-machine verification; must never affect outputs) */
+  onFileBudgetHook?: (file: ScannedFile) => Promise<void> | void;
 }
 
 export interface PipelineResult {
@@ -107,14 +124,34 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const clock = new TimebombClock(options.now);
   const config = loadTimebombConfig(options.configPath ?? repoPath);
 
-  // Stage 1: Walk
-  const walkResult = await walkRepository(repoPath, config);
-  const files = walkResult.files;
+  // Stage 1: Walk (or use injected override, always sorted by canonical relativePath)
+  const walkResult = options.walkFilesOverride
+    ? { files: [...options.walkFilesOverride], skipped: [] }
+    : await walkRepository(repoPath, config);
+
+  const files = [...walkResult.files].sort((a, b) =>
+    compareCodepoints(
+      canonicalizeRepoPath(a.relativePath ?? a.path),
+      canonicalizeRepoPath(b.relativePath ?? b.path),
+    ),
+  );
 
   // Stage 2: Parse
   const parsedFiles: ParsedFile[] = [];
-  for (const file of files) {
-    const parsed = parseFile(file.path, file.content, { relativePath: file.relativePath });
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i]!;
+    if ((i & 15) === 15) {
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    }
+    if (options.onFileBudgetHook) {
+      await options.onFileBudgetHook(file);
+    }
+    const canonicalRel = canonicalizeRepoPath(file.relativePath ?? file.path);
+    const parsed = parseFile(file.path, file.content, {
+      relativePath: canonicalRel,
+      maxLines: config.limits.maxLinesPerFile,
+      maxBytes: config.limits.maxFileSizeKb * 1024,
+    });
     parsedFiles.push(parsed);
   }
 
@@ -132,6 +169,97 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   };
 
   const diagnostics: Diagnostic[] = [];
+
+  // Record deterministic skip, encoding, path collision, and portability diagnostics
+  for (const skipped of walkResult.skipped) {
+    if (skipped.reason === 'utf16_encoding') {
+      diagnostics.push({
+        code: 'FILE_SKIPPED_UTF16',
+        message: skipped.details ?? `Skipped UTF-16 file: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'warning',
+      });
+    } else if (skipped.reason === 'total_bytes_exceeded') {
+      diagnostics.push({
+        code: 'TOTAL_BYTES_EXCEEDED',
+        message:
+          skipped.details ??
+          `Skipped file due to repo byte budget: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'warning',
+      });
+    }
+  }
+
+  const byLowerPath = new Map<string, string[]>();
+  const byNfcPath = new Map<string, string[]>();
+  for (const file of files) {
+    const rawRel = (file.rawRelativePath ?? file.relativePath ?? file.path)
+      .replace(/\\/g, '/')
+      .replace(/^\.\//, '');
+    const nfcRel = canonicalizeRepoPath(rawRel);
+    const lowerRel = nfcRel.toLowerCase();
+
+    const lowerList = byLowerPath.get(lowerRel) ?? [];
+    if (!lowerList.includes(rawRel)) lowerList.push(rawRel);
+    byLowerPath.set(lowerRel, lowerList);
+
+    const nfcList = byNfcPath.get(nfcRel) ?? [];
+    if (!nfcList.includes(rawRel)) nfcList.push(rawRel);
+    byNfcPath.set(nfcRel, nfcList);
+
+    if (file.replacedInvalidUtf8) {
+      diagnostics.push({
+        code: 'INVALID_UTF8_REPLACED',
+        message: `File ${sanitizePathForDisplay(nfcRel)} contained invalid UTF-8 sequences replaced with U+FFFD`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'warning',
+      });
+    }
+
+    for (const issue of analyzeRepoPathPortability(rawRel)) {
+      diagnostics.push({
+        code: 'PATH_PORTABILITY_WARNING',
+        message: `${issue.kind}: ${issue.detail}`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'info',
+      });
+    }
+  }
+
+  for (const [, rawList] of [...byLowerPath.entries()].sort(([a], [b]) =>
+    compareCodepoints(a, b),
+  )) {
+    if (rawList.length > 1) {
+      const sorted = [...rawList].sort(compareCodepoints).map(sanitizePathForDisplay);
+      diagnostics.push({
+        code: 'PATH_CASE_COLLISION',
+        message: `Case-colliding files detected (unsafe on Windows/macOS checkouts): ${sorted.join(', ')}`,
+        file: sorted[0],
+        line: 1,
+        severity: 'warning',
+      });
+    }
+  }
+
+  for (const [nfcRel, rawList] of [...byNfcPath.entries()].sort(([a], [b]) =>
+    compareCodepoints(a, b),
+  )) {
+    if (rawList.length > 1) {
+      const sorted = [...rawList].sort(compareCodepoints).map(sanitizePathForDisplay);
+      diagnostics.push({
+        code: 'PATH_NORMALIZATION_COLLISION',
+        message: `Unicode normalization-colliding paths map to "${sanitizePathForDisplay(nfcRel)}": ${sorted.join(', ')}`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'warning',
+      });
+    }
+  }
 
   const maxLineLength =
     effectiveConfig.limits?.maxLineLength ??
@@ -350,6 +478,23 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   // Stage 7: Score chokepoints
   const chokepoints = calculateChokepoints(graphStore);
+
+  // Verify in-run ID hash collision absence (DET-3)
+  const idRegistry = new IdCollisionRegistry();
+  for (const f of sortedFindings) {
+    const ev = f.evidence[0];
+    idRegistry.register(
+      f.id,
+      `find:${f.detectorId}:${f.nodeId}:${ev?.file ?? ''}:${ev?.startLine ?? 1}:${f.detonatesAt ?? ''}`,
+    );
+  }
+  for (const c of idRegistry.collisions) {
+    diagnostics.push({
+      code: 'ID_HASH_COLLISION',
+      message: `Hash collision detected for ID ${c.id} between "${c.keyA}" and "${c.keyB}"`,
+      severity: 'error',
+    });
+  }
 
   // Check EOL snapshot staleness
   const staleness = checkDefaultSnapshotStaleness(clock.nowDate());

@@ -1,11 +1,13 @@
+import { compareCodepoints, stableStringify } from '@timebomb/schema';
 import { AstNode, ParseDiagnostic } from '../types.js';
+import { splitLines } from '../lines.js';
 
 export function parseJsonContent(content: string): {
   ast: AstNode;
   diagnostics: ParseDiagnostic[];
 } {
   const diagnostics: ParseDiagnostic[] = [];
-  const lines = content.split('\n');
+  const { lines } = splitLines(content);
 
   try {
     const data = JSON.parse(content) as unknown;
@@ -14,7 +16,7 @@ export function parseJsonContent(content: string): {
       if (val === null || typeof val !== 'object') {
         return {
           type: 'literal',
-          text: JSON.stringify(val),
+          text: stableStringify(val),
           startPosition: { row: 1, column: 1 },
           endPosition: { row: 1, column: 1 },
           children: [],
@@ -34,8 +36,9 @@ export function parseJsonContent(content: string): {
 
       const objRecord = val as Record<string, unknown>;
       const children: AstNode[] = [];
+      const sortedEntries = Object.entries(objRecord).sort(([a], [b]) => compareCodepoints(a, b));
 
-      for (const [key, propVal] of Object.entries(objRecord)) {
+      for (const [key, propVal] of sortedEntries) {
         const valNode = buildJsonAst(propVal);
         children.push({
           type: 'property',

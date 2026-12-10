@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { stableStringify } from '@timebomb/schema';
 import { runScan, runDiff } from '@timebomb/cli';
 import { renderSarifReport } from '@timebomb/report';
 import { ActionInputs, ActionOutputs, GitHubClient } from './types.js';
@@ -23,7 +24,7 @@ export async function runAction(
 
   // Write SARIF output
   const sarifData = renderSarifReport(scanResult.report);
-  fs.writeFileSync(sarifPath, JSON.stringify(sarifData, null, 2), 'utf-8');
+  fs.writeFileSync(sarifPath, stableStringify(sarifData, 2), 'utf-8');
 
   const totalHardReach = (scanResult.report.impacts ?? []).reduce((acc, i) => acc + i.hardReach, 0);
 

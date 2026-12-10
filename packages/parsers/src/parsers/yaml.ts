@@ -1,5 +1,6 @@
 import { parseDocument, isMap, isSeq, isPair, isScalar } from 'yaml';
 import { AstNode, ParseDiagnostic } from '../types.js';
+import { splitLines } from '../lines.js';
 
 export function parseYamlContent(content: string): {
   ast: AstNode;
@@ -19,7 +20,7 @@ export function parseYamlContent(content: string): {
       });
     }
 
-    const lines = content.split('\n');
+    const { lines } = splitLines(content);
     const rootNode: AstNode = {
       type: 'yaml_document',
       text: content,

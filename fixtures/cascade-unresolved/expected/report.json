@@ -1,65 +1,65 @@
 {
-  "schemaVersion": "1.1.0",
-  "repoRef": "cascade-unresolved",
-  "scannedAt": "2026-12-10T00:00:00.000Z",
-  "clock": {
-    "now": "2026-12-10T00:00:00.000Z",
-    "isSimulated": true
-  },
-  "findings": [
-    {
-      "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-      "detectorId": "TB-EOL-001",
-      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-      "detonatesAt": "2026-04-30T00:00:00.000Z",
-      "daysRemaining": -224,
-      "severity": "critical",
-      "confidence": "exact",
-      "evidence": [
-        {
-          "file": "Dockerfile",
-          "startLine": 1,
-          "endLine": 1,
-          "snippet": "FROM node:20-alpine",
-          "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Upgrade node:20-alpine to an active supported release cycle.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-      }
-    }
-  ],
-  "graphStats": {
-    "nodeCount": 4,
-    "edgeCount": 1
-  },
   "chokepoints": [
     {
+      "label": "nonexistent/cert.pem",
       "nodeId": "node_aaf20ed153e486c28d2c40f681c336288b760686236a3dc0a38d521d67069cd3",
       "reach": 1,
-      "label": "nonexistent/cert.pem",
       "score": 0.94
     }
   ],
-  "impacts": [
-    {
-      "findingId": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-      "hardReach": 0,
-      "degradedReach": 0,
-      "entryPoints": [],
-      "paths": [],
-      "lowerBound": true
-    }
-  ],
+  "clock": {
+    "isSimulated": true,
+    "now": "2026-12-10T00:00:00.000Z"
+  },
   "diagnostics": [
     {
       "code": "EXTRACTOR_UNRESOLVED_ASSET",
-      "message": "Dockerfile references unresolved certificate asset nonexistent/cert.pem",
       "file": "Dockerfile",
       "line": 3,
+      "message": "Dockerfile references unresolved certificate asset nonexistent/cert.pem",
       "severity": "warning"
     }
-  ]
+  ],
+  "findings": [
+    {
+      "confidence": "exact",
+      "daysRemaining": -224,
+      "detectorId": "TB-EOL-001",
+      "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 1,
+          "file": "Dockerfile",
+          "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30",
+          "snippet": "FROM node:20-alpine",
+          "startLine": 1
+        }
+      ],
+      "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
+      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+        "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
+      },
+      "severity": "critical"
+    }
+  ],
+  "graphStats": {
+    "edgeCount": 1,
+    "nodeCount": 4
+  },
+  "impacts": [
+    {
+      "degradedReach": 0,
+      "entryPoints": [],
+      "findingId": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
+      "hardReach": 0,
+      "lowerBound": true,
+      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "paths": []
+    }
+  ],
+  "repoRef": "cascade-unresolved",
+  "scannedAt": "2026-12-10T00:00:00.000Z",
+  "schemaVersion": "1.1.0"
 }

@@ -18,10 +18,11 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { runPipeline } from '../packages/cli/dist/pipeline.js';
+import { stableStringify } from '../packages/schema/dist/index.js';
 import {
   renderJsonReport,
   renderMarkdownReport,
-  renderSarifReport,
+  renderSarifJson,
 } from '../packages/report/dist/index.js';
 
 export const PINNED_NOW = '2026-12-10T00:00:00.000Z';
@@ -126,10 +127,10 @@ export async function scanFixture(fixtureName, fixtureDir, now = PINNED_NOW) {
     });
     const reportJson1 = renderJsonReport(res1.report);
     const graphJson1 =
-      JSON.stringify(res1.graphStore.toGraph(fixtureName, res1.report.clock.now), null, 2) + '\n';
+      stableStringify(res1.graphStore.toGraph(fixtureName, res1.report.clock.now), 2) + '\n';
     const reportMd1 =
       renderMarkdownReport(res1.report, { breakdowns: res1.findingBreakdowns }) + '\n';
-    const reportSarif1 = JSON.stringify(renderSarifReport(res1.report), null, 2) + '\n';
+    const reportSarif1 = renderSarifJson(res1.report) + '\n';
     fs.writeFileSync(graphOut1, graphJson1, 'utf-8');
 
     // Run copy 2
@@ -140,10 +141,10 @@ export async function scanFixture(fixtureName, fixtureDir, now = PINNED_NOW) {
     });
     const reportJson2 = renderJsonReport(res2.report);
     const graphJson2 =
-      JSON.stringify(res2.graphStore.toGraph(fixtureName, res2.report.clock.now), null, 2) + '\n';
+      stableStringify(res2.graphStore.toGraph(fixtureName, res2.report.clock.now), 2) + '\n';
     const reportMd2 =
       renderMarkdownReport(res2.report, { breakdowns: res2.findingBreakdowns }) + '\n';
-    const reportSarif2 = JSON.stringify(renderSarifReport(res2.report), null, 2) + '\n';
+    const reportSarif2 = renderSarifJson(res2.report) + '\n';
     fs.writeFileSync(graphOut2, graphJson2, 'utf-8');
 
     // Verify cross-copy byte determinism

@@ -1,4 +1,5 @@
 import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class Y2038Detector implements Detector {
@@ -19,7 +20,7 @@ export class Y2038Detector implements Detector {
     const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
     for (const file of context.files) {
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';

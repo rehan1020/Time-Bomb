@@ -19,6 +19,7 @@ All pull requests targeting `main` must pass the following automated GitHub Acti
 | **Wall-Clock Audit**       | `git grep` audit (see command below)                                      | Prohibits un-injected wall clock usage in shipped package and app code                      | Clock Invariant    |
 | **Cross-Path Determinism** | `npx vitest run test/determinism.test.ts`                                 | Verifies byte-identical output across distinct checkout directories and timestamp mutations | DET-1              |
 | **Process-Launch Matrix**  | `node scripts/determinism-hashes.mjs`                                     | Multi-environment process-launch hash validation against stored goldens                     | DET-1              |
+| **Cross-OS Matrix**        | `determinism-cross-os` (ubuntu, windows, macos x Node 20.x, 22.x)         | Verifies byte-identical hashes across OSes and Node versions                                | PORT-1, DET-1      |
 | **Network-Denied Scan**    | `sudo unshare -n` execution of `scripts/net-isolation-probe.mjs` and scan | Validates zero-network execution in an isolated Linux network namespace                     | NET-1              |
 
 ## 2. Local Reproduction Commands

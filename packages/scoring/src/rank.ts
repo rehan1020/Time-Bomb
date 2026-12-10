@@ -1,6 +1,6 @@
 import { Finding, Impact, Node } from '@timebomb/schema';
 import { GraphStore } from '@timebomb/graph';
-import { calculateNodeCriticality } from './criticality.js';
+import { calculateNodeCriticalityHundredths } from './criticality.js';
 
 export interface ScoreBreakdown {
   reachFactor: number;
@@ -8,14 +8,16 @@ export interface ScoreBreakdown {
   failureModeFactor: number;
   urgencyFactor: number;
   finalScore: number;
+  /** Exact fixed-point integer representation (hundredths = value * 100) for tie-free ranking */
+  finalScoreHundredths?: number;
 }
 
 /**
- * Computes failure-mode factor based on path edge kinds and fallback guards.
- * - All-hard paths with no fallback = 1.0
- * - Any fallback-guarded or optional edge lowers the factor toward degraded (0.5).
+ * Computes failure-mode factor in integer hundredths [50..100]:
+ * - All-hard paths with no fallback = 100 (1.00)
+ * - Any fallback-guarded or optional edge lowers the factor toward degraded = 50 (0.50).
  */
-export function computeFailureModeFactor(impact: Impact, store?: GraphStore): number {
+export function computeFailureModeHundredths(impact: Impact, store?: GraphStore): number {
   if (impact.paths && impact.paths.length > 0) {
     let guardedCount = 0;
     for (const path of impact.paths) {
@@ -39,19 +41,29 @@ export function computeFailureModeFactor(impact: Impact, store?: GraphStore): nu
         guardedCount++;
       }
     }
-    const factor = 1.0 - 0.5 * (guardedCount / impact.paths.length);
-    return Math.round(factor * 100) / 100;
+    const total = impact.paths.length;
+    // Exact integer half-up rounding of (100 - 50 * guardedCount / total)
+    const num = (total * 100 - guardedCount * 50) * 2 + total;
+    return Math.trunc(num / (2 * total));
   }
 
   // If no paths, check reach composition
   if (impact.degradedReach > 0 && impact.hardReach === 0) {
-    return 0.5;
+    return 50;
   }
-  return 1.0;
+  return 100;
 }
 
 /**
- * Computes a transparent, reproducible multi-factor score for a finding:
+ * Computes failure-mode factor [0.5 - 1.0] from integer hundredths.
+ */
+export function computeFailureModeFactor(impact: Impact, store?: GraphStore): number {
+  return computeFailureModeHundredths(impact, store) / 100;
+}
+
+/**
+ * Computes a transparent, reproducible multi-factor score for a finding using
+ * pure fixed-point integer arithmetic (DET-3):
  * Score = Reach × Criticality × FailureMode
  *
  * NOTE: Time urgency is deliberately excluded from finalScore (DET-1 / LOWER-1 / R6).
@@ -64,39 +76,44 @@ export function scoreFinding(
   node: Node,
   store?: GraphStore,
 ): ScoreBreakdown {
-  // 1. Reach factor: 1.0 per hard reachable node + 0.4 per degraded node (floor = 1.0)
-  const reachRaw = impact.hardReach * 1.0 + impact.degradedReach * 0.4;
-  const reachFactor = Math.max(1.0, reachRaw);
+  // 1. Reach factor in integer hundredths: 100 per hard reachable node + 40 per degraded node (floor = 100)
+  const hardCount = Math.max(0, Math.trunc(impact.hardReach));
+  const degCount = Math.max(0, Math.trunc(impact.degradedReach));
+  const reachRawHundredths = hardCount * 100 + degCount * 40;
+  const reachHundredths = Math.max(100, reachRawHundredths);
 
-  // 2. Criticality factor [0.2 - 1.0] from environment and entry-point tagging
-  const criticalityFactor = calculateNodeCriticality(node, {
+  // 2. Criticality factor in integer hundredths [20..100]
+  const criticalityHundredths = calculateNodeCriticalityHundredths(node, {
     isEntryPoint: impact.entryPoints.includes(node.id) || node.type === 'endpoint',
     reachesEntryPoint: impact.entryPoints.length > 0,
   });
 
-  // 3. Failure mode factor [0.5 - 1.0] from edge kinds along blast radius paths
-  const failureModeFactor = computeFailureModeFactor(impact, store);
+  // 3. Failure mode factor in integer hundredths [50..100]
+  const failureModeHundredths = computeFailureModeHundredths(impact, store);
 
   // 4. Urgency factor: retained as diagnostic / reporting metadata, NOT in finalScore
-  let urgencyFactor = 1.0;
+  let urgencyHundredths = 100;
   if (finding.daysRemaining !== null) {
     if (finding.daysRemaining <= 0) {
-      urgencyFactor = 2.0; // Already detonated / overdue
+      urgencyHundredths = 200; // Already detonated / overdue
     } else if (finding.daysRemaining <= 30) {
-      urgencyFactor = 1.5; // Imminent (within month)
+      urgencyHundredths = 150; // Imminent (within month)
     } else if (finding.daysRemaining <= 90) {
-      urgencyFactor = 1.2; // Approaching
+      urgencyHundredths = 120; // Approaching
     }
   }
 
-  // Composite final score: Reach × Criticality × FailureMode
-  const finalScore = Math.round(reachFactor * criticalityFactor * failureModeFactor * 100) / 100;
+  // Composite final score using exact BigInt multiplication + integer half-up rounding to hundredths
+  const product =
+    BigInt(reachHundredths) * BigInt(criticalityHundredths) * BigInt(failureModeHundredths);
+  const finalScoreHundredths = Number((product + 5000n) / 10000n);
 
   return {
-    reachFactor: Math.round(reachFactor * 100) / 100,
-    criticalityFactor,
-    failureModeFactor,
-    urgencyFactor,
-    finalScore,
+    reachFactor: reachHundredths / 100,
+    criticalityFactor: criticalityHundredths / 100,
+    failureModeFactor: failureModeHundredths / 100,
+    urgencyFactor: urgencyHundredths / 100,
+    finalScore: finalScoreHundredths / 100,
+    finalScoreHundredths,
   };
 }

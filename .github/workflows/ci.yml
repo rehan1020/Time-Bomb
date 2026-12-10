@@ -316,6 +316,116 @@ jobs:
             console.log("SUCCESS: All process-launch matrix legs match each other and stored goldens byte-for-byte!");
           '
 
+  determinism-cross-os:
+    name: 'Cross-OS Determinism (${{ matrix.os }}, Node ${{ matrix.node-version }})'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: [20.x, 22.x]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@a3252b78c470c02df07e9d792dbb42d7ccf92fa1 # v3.0.0
+        with:
+          version: 10.20.0
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1 # v4.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Generate cross-OS determinism hashes
+        run: node scripts/determinism-hashes.mjs --out hashes-${{ matrix.os }}-${{ matrix.node-version }}.txt
+
+      - name: Upload cross-OS determinism artifact
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2b6cb773ac77 # v4.4.3
+        with:
+          name: cross-os-${{ matrix.os }}-${{ matrix.node-version }}
+          path: hashes-${{ matrix.os }}-${{ matrix.node-version }}.txt
+
+  determinism-cross-os-compare:
+    name: 'Compare Cross-OS Determinism Artifacts & Goldens'
+    needs: determinism-cross-os
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Download cross-OS determinism artifacts
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          pattern: cross-os-*
+          path: cross-os-artifacts/
+
+      - name: Verify cross-OS hashes match each other and stored goldens
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const crypto = require("node:crypto");
+
+            const FIXTURES = ["cascade-basic", "linkage-all"];
+            const OUTPUTS = ["report.json", "graph.json", "report.md", "report.sarif"];
+
+            const goldenHashes = {};
+            for (const fixture of FIXTURES) {
+              for (const output of OUTPUTS) {
+                const goldenPath = path.join("fixtures", fixture, "expected", output);
+                const hash = crypto.createHash("sha256").update(fs.readFileSync(goldenPath)).digest("hex");
+                goldenHashes[`${fixture}/${output}`] = hash;
+              }
+            }
+
+            const artifactDirs = fs.readdirSync("cross-os-artifacts");
+            if (artifactDirs.length === 0) {
+              console.error("No cross-OS artifact directories found!");
+              process.exit(1);
+            }
+
+            let failed = false;
+            for (const dir of artifactDirs) {
+              const dirPath = path.join("cross-os-artifacts", dir);
+              const txtFile = fs.readdirSync(dirPath).find((f) => f.endsWith(".txt"));
+              if (!txtFile) {
+                console.error("Missing .txt hash file in", dirPath);
+                process.exit(1);
+              }
+              const parsed = {};
+              for (const line of fs.readFileSync(path.join(dirPath, txtFile), "utf-8").split("\n")) {
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.startsWith("ENV:")) continue;
+                const [target, hash] = trimmed.split(" ");
+                if (target && hash) parsed[target] = hash;
+              }
+              for (const [target, expectedHash] of Object.entries(goldenHashes)) {
+                if (parsed[target] !== expectedHash) {
+                  console.error(`CROSS-OS MISMATCH in ${dir} for ${target}: expected ${expectedHash}, got ${parsed[target]}`);
+                  failed = true;
+                }
+              }
+            }
+            if (failed) process.exit(1);
+            console.log("SUCCESS: All cross-OS & cross-Node artifacts match goldens byte-for-byte.");
+          '
+
   net-denied-scan:
     name: 'Network-Denied Execution Gate (unshare -n)'
     runs-on: ubuntu-latest

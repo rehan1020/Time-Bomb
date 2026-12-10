@@ -1,11 +1,12 @@
 import { AstNode, ParseDiagnostic } from '../types.js';
+import { splitLines } from '../lines.js';
 
 export function parseDockerfileContent(content: string): {
   ast: AstNode;
   diagnostics: ParseDiagnostic[];
 } {
   const diagnostics: ParseDiagnostic[] = [];
-  const lines = content.split('\n');
+  const { lines } = splitLines(content);
 
   const children: AstNode[] = [];
 

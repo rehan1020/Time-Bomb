@@ -1,4 +1,5 @@
 import { Finding, createFindingId, createActionNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { lookupActionDeprecation } from '@timebomb/eol-data';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -17,7 +18,7 @@ export class GhaDeprecationDetector implements Detector {
         continue;
       }
 
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';

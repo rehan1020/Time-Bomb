@@ -3,10 +3,11 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { runPipeline } from '../packages/cli/src/pipeline.js';
 import { runDiff } from '../packages/cli/src/commands/diff.js';
+import { stableStringify } from '../packages/schema/src/index.js';
 import {
   renderJsonReport,
   renderMarkdownReport,
-  renderSarifReport,
+  renderSarifJson,
 } from '../packages/report/src/index.js';
 
 const PINNED_NOW = '2026-12-10T00:00:00.000Z';
@@ -42,10 +43,10 @@ describe('Phase R7d Acceptance: Stored Goldens Verification', () => {
 
       const actualReportJson = renderJsonReport(result.report);
       const actualGraphJson =
-        JSON.stringify(result.graphStore.toGraph(name, result.report.clock.now), null, 2) + '\n';
+        stableStringify(result.graphStore.toGraph(name, result.report.clock.now), 2) + '\n';
       const actualReportMd =
         renderMarkdownReport(result.report, { breakdowns: result.findingBreakdowns }) + '\n';
-      const actualSarif = JSON.stringify(renderSarifReport(result.report), null, 2) + '\n';
+      const actualSarif = renderSarifJson(result.report) + '\n';
 
       // 1. Report JSON must match byte-for-byte
       expect(actualReportJson).toBe(expectedReportJson);

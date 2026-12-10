@@ -1,4 +1,5 @@
 import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class TodoDetector implements Detector {
@@ -14,7 +15,7 @@ export class TodoDetector implements Detector {
       /\b(?:TODO|FIXME)\s*\(\s*(\d{4}(?:-\d{2}(?:-\d{2})?)?)(?:\s*:\s*([^)]*))?\s*\)/i;
 
     for (const file of context.files) {
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';

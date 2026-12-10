@@ -7,6 +7,7 @@ import {
   createConfigMapNodeId,
 } from '@timebomb/schema';
 import { parseAllDocuments, LineCounter } from 'yaml';
+import { splitLines } from '@timebomb/parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 interface K8sManifest {
@@ -77,7 +78,7 @@ export class HelmK8sExtractor implements Extractor {
 
           // Helper to find key line in raw yaml
           const findLineForText = (text: string, startAfterLine = docStartLine): number => {
-            const lines = file.content.split('\n');
+            const { lines } = splitLines(file.content);
             for (let idx = startAfterLine - 1; idx < lines.length; idx++) {
               if (lines[idx]?.includes(text)) {
                 return idx + 1;

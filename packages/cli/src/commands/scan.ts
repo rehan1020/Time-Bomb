@@ -1,12 +1,30 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { runPipeline, PipelineOptions } from '../pipeline.js';
 import {
   renderMarkdownReport,
   renderJsonReport,
-  renderSarifReport,
+  renderSarifJson,
   renderHtmlReport,
 } from '@timebomb/report';
-import { FindingSeverity, Report } from '@timebomb/schema';
+import { FindingSeverity, Report, stableStringify } from '@timebomb/schema';
+
+export function writeAtomicFileSync(targetPath: string, content: string): void {
+  const dir = path.dirname(targetPath);
+  const base = path.basename(targetPath);
+  const tmpPath = path.join(dir, `.${base}.${process.pid}.tmp`);
+  try {
+    fs.writeFileSync(tmpPath, content, 'utf-8');
+    fs.renameSync(tmpPath, targetPath);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      // ignore cleanup error
+    }
+    throw err;
+  }
+}
 
 export interface ScanCommandOptions extends PipelineOptions {
   format?: 'markdown' | 'json' | 'sarif' | 'html';
@@ -35,6 +53,8 @@ export async function runScan(options: ScanCommandOptions): Promise<{
     configPath: options.configPath,
     minConfidence: options.minConfidence,
     includeExperimental: options.includeExperimental,
+    walkFilesOverride: options.walkFilesOverride,
+    onFileBudgetHook: options.onFileBudgetHook,
   });
 
   if (result.staleSnapshot) {
@@ -51,7 +71,7 @@ export async function runScan(options: ScanCommandOptions): Promise<{
       formattedOutput = renderJsonReport(result.report);
       break;
     case 'sarif':
-      formattedOutput = JSON.stringify(renderSarifReport(result.report), null, 2);
+      formattedOutput = renderSarifJson(result.report);
       break;
     case 'html':
       formattedOutput = renderHtmlReport(
@@ -69,16 +89,15 @@ export async function runScan(options: ScanCommandOptions): Promise<{
 
   // Write graph file only when explicitly requested via outputGraph / --graph-out
   if (options.outputGraph) {
-    fs.writeFileSync(
+    writeAtomicFileSync(
       options.outputGraph,
-      JSON.stringify(result.graphStore.toGraph(undefined, result.report.clock.now), null, 2),
-      'utf-8',
+      stableStringify(result.graphStore.toGraph(undefined, result.report.clock.now), 2),
     );
   }
 
-  // Write or print output
+  // Write or print output atomically
   if (options.output) {
-    fs.writeFileSync(options.output, formattedOutput, 'utf-8');
+    writeAtomicFileSync(options.output, formattedOutput);
   }
 
   // Check fail-on condition

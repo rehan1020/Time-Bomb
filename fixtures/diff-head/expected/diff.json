@@ -1,189 +1,189 @@
 {
   "addedFindings": [],
-  "resolvedFindings": [],
   "changedFindings": [
     {
-      "before": {
-        "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
-        "detectorId": "TB-CERT-001",
-        "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-        "detonatesAt": "2026-12-09T07:05:13.000Z",
-        "daysRemaining": -1,
-        "severity": "critical",
-        "confidence": "exact",
-        "evidence": [
-          {
-            "file": "certs/server.crt",
-            "startLine": 1,
-            "endLine": 19,
-            "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
-            "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)"
-          }
-        ],
-        "remediation": {
-          "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z.",
-          "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001"
-        }
-      },
       "after": {
-        "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
-        "detectorId": "TB-CERT-001",
-        "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-        "detonatesAt": "2026-12-09T07:05:13.000Z",
-        "daysRemaining": -1,
-        "severity": "critical",
         "confidence": "exact",
+        "daysRemaining": -224,
+        "detectorId": "TB-EOL-001",
+        "detonatesAt": "2026-04-30T00:00:00.000Z",
         "evidence": [
           {
-            "file": "certs/server.crt",
-            "startLine": 1,
-            "endLine": 19,
-            "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
-            "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)"
+            "endLine": 1,
+            "file": "Dockerfile",
+            "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30",
+            "snippet": "FROM node:20-alpine",
+            "startLine": 1
           }
         ],
+        "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
+        "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
         "remediation": {
-          "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z.",
-          "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001"
-        }
+          "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+          "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
+        },
+        "severity": "critical"
       },
-      "reachDelta": 3,
-      "hardReachDelta": 3,
-      "degradedReachDelta": 0,
+      "before": {
+        "confidence": "exact",
+        "daysRemaining": -224,
+        "detectorId": "TB-EOL-001",
+        "detonatesAt": "2026-04-30T00:00:00.000Z",
+        "evidence": [
+          {
+            "endLine": 1,
+            "file": "Dockerfile",
+            "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30",
+            "snippet": "FROM node:20-alpine",
+            "startLine": 1
+          }
+        ],
+        "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
+        "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+        "remediation": {
+          "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+          "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
+        },
+        "severity": "critical"
+      },
       "daysDelta": 0,
+      "degradedReachDelta": 0,
+      "hardReachDelta": 2,
       "newEdges": [
         {
-          "from": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
-          "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-          "kind": "requires",
           "evidence": {
+            "description": "Module src/gateway.js is copied into container image node:20-alpine",
             "file": "Dockerfile",
             "line": 5,
-            "snippetRef": "COPY src/ ./src/",
-            "description": "Module src/gateway.js is copied into container image node:20-alpine"
-          }
-        },
-        {
-          "from": "node_141d553b1bf9d5111b165a4be62701d5a0c47647002f93d0019a500bfcfee9ca",
-          "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-          "kind": "requires",
-          "evidence": {
-            "file": "docker-compose.yml",
-            "line": 10,
-            "snippetRef": "./certs/server.crt:/etc/ssl/certs/server.crt:ro",
-            "description": "Compose service admin bind mounts certificate ./certs/server.crt"
-          }
-        },
-        {
+            "snippetRef": "COPY src/ ./src/"
+          },
           "from": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
-          "to": "node_93d46363e5dd89f7529dbcf8d93a7b4ae89ea3dd63409ddecb4da39d50c9a1ed",
           "kind": "requires",
+          "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
+        },
+        {
           "evidence": {
+            "description": "Module imports local file ./routes",
             "file": "src/gateway.js",
             "line": 1,
-            "snippetRef": "require('./routes')",
-            "description": "Module imports local file ./routes"
-          }
+            "snippetRef": "require('./routes')"
+          },
+          "from": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
+          "kind": "requires",
+          "to": "node_93d46363e5dd89f7529dbcf8d93a7b4ae89ea3dd63409ddecb4da39d50c9a1ed"
         },
         {
-          "from": "node_59b8ac470e52561fd9d75e78a67d485a339ed17bf942d2a4e9e24b7b7d0acc53",
-          "to": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
-          "kind": "requires",
           "evidence": {
+            "description": "HTTP endpoint GET /health handled by src/gateway.js",
             "file": "src/gateway.js",
             "line": 5,
-            "snippetRef": "app.get('/health'",
-            "description": "HTTP endpoint GET /health handled by src/gateway.js"
-          }
+            "snippetRef": "app.get('/health'"
+          },
+          "from": "node_59b8ac470e52561fd9d75e78a67d485a339ed17bf942d2a4e9e24b7b7d0acc53",
+          "kind": "requires",
+          "to": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562"
         }
-      ]
+      ],
+      "reachDelta": 2
     },
     {
-      "before": {
-        "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-        "detectorId": "TB-EOL-001",
-        "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-        "detonatesAt": "2026-04-30T00:00:00.000Z",
-        "daysRemaining": -224,
-        "severity": "critical",
-        "confidence": "exact",
-        "evidence": [
-          {
-            "file": "Dockerfile",
-            "startLine": 1,
-            "endLine": 1,
-            "snippet": "FROM node:20-alpine",
-            "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30"
-          }
-        ],
-        "remediation": {
-          "suggestion": "Upgrade node:20-alpine to an active supported release cycle.",
-          "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-        }
-      },
       "after": {
-        "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-        "detectorId": "TB-EOL-001",
-        "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-        "detonatesAt": "2026-04-30T00:00:00.000Z",
-        "daysRemaining": -224,
-        "severity": "critical",
         "confidence": "exact",
+        "daysRemaining": -1,
+        "detectorId": "TB-CERT-001",
+        "detonatesAt": "2026-12-09T07:05:13.000Z",
         "evidence": [
           {
-            "file": "Dockerfile",
-            "startLine": 1,
-            "endLine": 1,
-            "snippet": "FROM node:20-alpine",
-            "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30"
+            "endLine": 19,
+            "file": "certs/server.crt",
+            "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
+            "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
+            "startLine": 1
           }
         ],
+        "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
+        "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
         "remediation": {
-          "suggestion": "Upgrade node:20-alpine to an active supported release cycle.",
-          "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-        }
+          "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001",
+          "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
+        },
+        "severity": "critical"
       },
-      "reachDelta": 2,
-      "hardReachDelta": 2,
-      "degradedReachDelta": 0,
+      "before": {
+        "confidence": "exact",
+        "daysRemaining": -1,
+        "detectorId": "TB-CERT-001",
+        "detonatesAt": "2026-12-09T07:05:13.000Z",
+        "evidence": [
+          {
+            "endLine": 19,
+            "file": "certs/server.crt",
+            "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
+            "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
+            "startLine": 1
+          }
+        ],
+        "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
+        "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+        "remediation": {
+          "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001",
+          "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
+        },
+        "severity": "critical"
+      },
       "daysDelta": 0,
+      "degradedReachDelta": 0,
+      "hardReachDelta": 3,
       "newEdges": [
         {
-          "from": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
-          "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-          "kind": "requires",
           "evidence": {
+            "description": "Module src/gateway.js is copied into container image node:20-alpine",
             "file": "Dockerfile",
             "line": 5,
-            "snippetRef": "COPY src/ ./src/",
-            "description": "Module src/gateway.js is copied into container image node:20-alpine"
-          }
+            "snippetRef": "COPY src/ ./src/"
+          },
+          "from": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
+          "kind": "requires",
+          "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
         },
         {
-          "from": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
-          "to": "node_93d46363e5dd89f7529dbcf8d93a7b4ae89ea3dd63409ddecb4da39d50c9a1ed",
-          "kind": "requires",
           "evidence": {
+            "description": "Compose service admin bind mounts certificate ./certs/server.crt",
+            "file": "docker-compose.yml",
+            "line": 10,
+            "snippetRef": "./certs/server.crt:/etc/ssl/certs/server.crt:ro"
+          },
+          "from": "node_141d553b1bf9d5111b165a4be62701d5a0c47647002f93d0019a500bfcfee9ca",
+          "kind": "requires",
+          "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
+        },
+        {
+          "evidence": {
+            "description": "Module imports local file ./routes",
             "file": "src/gateway.js",
             "line": 1,
-            "snippetRef": "require('./routes')",
-            "description": "Module imports local file ./routes"
-          }
+            "snippetRef": "require('./routes')"
+          },
+          "from": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
+          "kind": "requires",
+          "to": "node_93d46363e5dd89f7529dbcf8d93a7b4ae89ea3dd63409ddecb4da39d50c9a1ed"
         },
         {
-          "from": "node_59b8ac470e52561fd9d75e78a67d485a339ed17bf942d2a4e9e24b7b7d0acc53",
-          "to": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562",
-          "kind": "requires",
           "evidence": {
+            "description": "HTTP endpoint GET /health handled by src/gateway.js",
             "file": "src/gateway.js",
             "line": 5,
-            "snippetRef": "app.get('/health'",
-            "description": "HTTP endpoint GET /health handled by src/gateway.js"
-          }
+            "snippetRef": "app.get('/health'"
+          },
+          "from": "node_59b8ac470e52561fd9d75e78a67d485a339ed17bf942d2a4e9e24b7b7d0acc53",
+          "kind": "requires",
+          "to": "node_58091e5ba286d4dd21378df73d7bf84e0b97af8188c1b526a3ea0cf2ab406562"
         }
-      ]
+      ],
+      "reachDelta": 3
     }
   ],
-  "totalHardReachDelta": 5,
-  "totalDegradedReachDelta": 0
+  "resolvedFindings": [],
+  "totalDegradedReachDelta": 0,
+  "totalHardReachDelta": 5
 }

@@ -1,11 +1,12 @@
 import { AstNode, ParseDiagnostic } from '../types.js';
+import { splitLines } from '../lines.js';
 
 export function parsePythonContent(content: string): {
   ast: AstNode;
   diagnostics: ParseDiagnostic[];
 } {
   const diagnostics: ParseDiagnostic[] = [];
-  const lines = content.split('\n');
+  const { lines } = splitLines(content);
   const children: AstNode[] = [];
 
   for (let idx = 0; idx < lines.length; idx++) {

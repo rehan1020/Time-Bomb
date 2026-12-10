@@ -6,8 +6,11 @@ import { EdgeKind, EdgeConfidence, EdgeFallback, EdgeEvidence } from '@timebomb/
 export interface ScanLimits {
   maxFileSizeKb: number;
   maxFiles: number;
-  perFileTimeoutMs: number;
+  maxTotalBytes?: number;
   maxLineLength?: number;
+  maxLinesPerFile?: number;
+  maxNodes?: number;
+  maxEdges?: number;
 }
 
 export interface DetectorConfig {
@@ -41,8 +44,11 @@ export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
   limits: {
     maxFileSizeKb: 1024,
     maxFiles: 10000,
-    perFileTimeoutMs: 5000,
+    maxTotalBytes: 50 * 1024 * 1024,
     maxLineLength: 20000,
+    maxLinesPerFile: 100000,
+    maxNodes: 100000,
+    maxEdges: 250000,
   },
   ignore: [
     '**/node_modules/**',

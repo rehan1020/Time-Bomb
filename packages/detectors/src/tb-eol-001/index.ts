@@ -4,6 +4,7 @@ import {
   createImageNodeId,
   createDependencyNodeId,
 } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { lookupRuntimeEol } from '@timebomb/eol-data';
 import { Detector, DetectorContext } from '../types.js';
 
@@ -18,7 +19,7 @@ export class EolDetector implements Detector {
     for (const file of context.files) {
       // 1. Dockerfile base images
       if (file.language === 'dockerfile') {
-        const lines = file.content.split('\n');
+        const { lines } = splitLines(file.content);
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i]?.trim() ?? '';
           if (line.toUpperCase().startsWith('FROM ')) {

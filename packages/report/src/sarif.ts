@@ -1,4 +1,4 @@
-import { Report, FindingSeverity, compareCodepoints } from '@timebomb/schema';
+import { Report, FindingSeverity, compareCodepoints, stableStringify } from '@timebomb/schema';
 
 export interface SarifPhysicalLocation {
   artifactLocation: { uri: string };
@@ -172,4 +172,8 @@ export function renderSarifReport(report: Report): SarifLog {
       },
     ],
   };
+}
+
+export function renderSarifJson(report: Report): string {
+  return stableStringify(renderSarifReport(report), 2);
 }

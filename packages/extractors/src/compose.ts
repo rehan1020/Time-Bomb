@@ -10,6 +10,7 @@ import {
   createModuleNodeId,
 } from '@timebomb/schema';
 import { parseDocument, LineCounter, isMap, isSeq, isScalar } from 'yaml';
+import { splitLines } from '@timebomb/parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 function getNodeString(node: unknown): string {
@@ -187,7 +188,7 @@ export class ComposeExtractor implements Extractor {
                   raw: string;
                 }
                 const copyRules: CopyRule[] = [];
-                const dockerLines = matchedDockerfile.content.split('\n');
+                const { lines: dockerLines } = splitLines(matchedDockerfile.content);
                 for (let idx = 0; idx < dockerLines.length; idx++) {
                   const dLine = dockerLines[idx]!.trim();
                   const dLineNum = idx + 1;
@@ -231,9 +232,8 @@ export class ComposeExtractor implements Extractor {
                     : path.posix.join(contextDir, '.dockerignore');
                 const dockerignoreFile = context.files.find((f) => f.path === dockerignorePath);
                 const ignorePatterns = dockerignoreFile
-                  ? dockerignoreFile.content
-                      .split('\n')
-                      .map((l) => l.trim())
+                  ? splitLines(dockerignoreFile.content)
+                      .lines.map((l) => l.trim())
                       .filter((l) => l && !l.startsWith('#'))
                   : [];
 

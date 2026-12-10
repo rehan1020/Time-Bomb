@@ -1,4 +1,5 @@
 import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class LicenseExpiryDetector implements Detector {
@@ -14,7 +15,7 @@ export class LicenseExpiryDetector implements Detector {
       /(?:license_expiry|license_expires|trial_end|valid_until|licenseExpiry|trialEnd)\s*[:=]\s*['"]?(\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)?)['"]?/i;
 
     for (const file of context.files) {
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';

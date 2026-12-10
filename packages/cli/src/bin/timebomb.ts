@@ -32,6 +32,7 @@ Global Options:
   --graph-out <file>       Write dependency graph JSON to file (opt-in)
   --repo-ref <ref>         Repository name or commit reference (default: not specified)
   --include-experimental   Include experimental tier detectors in analysis
+  --watchdog-ms <ms>       Outer kill-switch timeout in ms (default: 300000; 0 to disable)
   --help, -h               Show this help text
   --version, -v            Show Timebomb version
 `;
@@ -62,6 +63,7 @@ async function main() {
       'output-graph': { type: 'string' },
       'repo-ref': { type: 'string' },
       'include-experimental': { type: 'boolean' },
+      'watchdog-ms': { type: 'string' },
       date: { type: 'string' },
       top: { type: 'string' },
       path: { type: 'string', short: 'p' },
@@ -71,6 +73,23 @@ async function main() {
     allowPositionals: true,
     strict: false,
   });
+
+  // Outer CLI watchdog (DET-2): hard kill-switch only; never affects scan output or writes partial valid reports.
+  const rawWatchdog = values['watchdog-ms'] as string | undefined;
+  const watchdogMs = rawWatchdog !== undefined ? Number(rawWatchdog) : 300_000;
+  let watchdogTimer: NodeJS.Timeout | undefined;
+  if (Number.isFinite(watchdogMs) && watchdogMs > 0) {
+    watchdogTimer = setTimeout(() => {
+      process.stderr.write(
+        `Error TBE-0004: Watchdog kill-switch aborted execution after ${watchdogMs}ms.\n`,
+      );
+      process.exit(4);
+    }, watchdogMs);
+    watchdogTimer.unref();
+  }
+  const clearWatchdog = () => {
+    if (watchdogTimer) clearTimeout(watchdogTimer);
+  };
 
   const command = positionals[0];
 
@@ -90,6 +109,7 @@ async function main() {
           output: values.output as string | undefined,
           outputGraph: (values['graph-out'] ?? values['output-graph']) as string | undefined,
         });
+        clearWatchdog();
         if (!values.output) {
           console.log(output);
         }
@@ -100,6 +120,7 @@ async function main() {
       case 'explain': {
         const findingId = positionals[1];
         if (!findingId) {
+          clearWatchdog();
           console.error('Error: explain requires a <finding-id> argument.');
           process.exit(1);
         }
@@ -110,6 +131,7 @@ async function main() {
           now: values.now as string | undefined,
           configPath: values.config as string | undefined,
         });
+        clearWatchdog();
         console.log(output);
         break;
       }
@@ -124,6 +146,7 @@ async function main() {
           now: values.now as string | undefined,
           configPath: values.config as string | undefined,
         });
+        clearWatchdog();
         console.log(output);
         break;
       }
@@ -131,6 +154,7 @@ async function main() {
       case 'why-critical': {
         const entryPoint = positionals[1];
         if (!entryPoint) {
+          clearWatchdog();
           console.error('Error: why-critical requires an <entry-point> argument.');
           process.exit(1);
         }
@@ -141,6 +165,7 @@ async function main() {
           now: values.now as string | undefined,
           configPath: values.config as string | undefined,
         });
+        clearWatchdog();
         console.log(output);
         break;
       }
@@ -154,6 +179,7 @@ async function main() {
           now: values.now as string | undefined,
           configPath: values.config as string | undefined,
         });
+        clearWatchdog();
         console.log(output);
         break;
       }
@@ -162,6 +188,7 @@ async function main() {
         const base = positionals[1];
         const head = positionals[2];
         if (!base || !head) {
+          clearWatchdog();
           console.error('Error: diff requires <base> and <head> arguments.');
           process.exit(1);
         }
@@ -171,15 +198,18 @@ async function main() {
           format: values.format as any,
           now: values.now as string | undefined,
         });
+        clearWatchdog();
         console.log(formatted);
         break;
       }
 
       default:
+        clearWatchdog();
         console.error(`Unknown command '${command}'. Run 'timebomb --help' for usage.`);
         process.exit(1);
     }
   } catch (err: any) {
+    clearWatchdog();
     console.error(`Error: ${err.message || err}`);
     process.exit(1);
   }

@@ -1,4 +1,5 @@
 import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class DateCutoffDetector implements Detector {
@@ -22,7 +23,7 @@ export class DateCutoffDetector implements Detector {
         continue;
       }
 
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';

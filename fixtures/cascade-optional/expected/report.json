@@ -1,185 +1,185 @@
 {
-  "schemaVersion": "1.1.0",
-  "repoRef": "cascade-optional",
-  "scannedAt": "2026-12-10T00:00:00.000Z",
-  "clock": {
-    "now": "2026-12-10T00:00:00.000Z",
-    "isSimulated": true
-  },
-  "findings": [
-    {
-      "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
-      "detectorId": "TB-CERT-001",
-      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-      "detonatesAt": "2026-12-09T07:05:13.000Z",
-      "daysRemaining": -1,
-      "severity": "critical",
-      "confidence": "exact",
-      "evidence": [
-        {
-          "file": "certs/server.crt",
-          "startLine": 1,
-          "endLine": 19,
-          "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
-          "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001"
-      }
-    },
-    {
-      "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-      "detectorId": "TB-EOL-001",
-      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-      "detonatesAt": "2026-04-30T00:00:00.000Z",
-      "daysRemaining": -224,
-      "severity": "critical",
-      "confidence": "exact",
-      "evidence": [
-        {
-          "file": "Dockerfile",
-          "startLine": 1,
-          "endLine": 1,
-          "snippet": "FROM node:20-alpine",
-          "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30"
-        }
-      ],
-      "remediation": {
-        "suggestion": "Upgrade node:20-alpine to an active supported release cycle.",
-        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-      }
-    }
-  ],
-  "graphStats": {
-    "nodeCount": 10,
-    "edgeCount": 5
-  },
   "chokepoints": [
     {
+      "label": "certs/server.crt",
       "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
       "reach": 4,
-      "label": "certs/server.crt",
       "score": 3.76
     },
     {
+      "label": "node:20-alpine",
       "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
       "reach": 3,
-      "label": "node:20-alpine",
       "score": 2.64
     },
     {
+      "label": "express",
       "nodeId": "node_19a54277f69e91796ba49445a021da4620947f6553c8658da5bfbb1b80fd6648",
       "reach": 2,
-      "label": "express",
       "score": 1.64
     },
     {
+      "label": "src/server.js",
       "nodeId": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
       "reach": 1,
-      "label": "src/server.js",
       "score": 0.76
     }
   ],
+  "clock": {
+    "isSimulated": true,
+    "now": "2026-12-10T00:00:00.000Z"
+  },
+  "findings": [
+    {
+      "confidence": "exact",
+      "daysRemaining": -1,
+      "detectorId": "TB-CERT-001",
+      "detonatesAt": "2026-12-09T07:05:13.000Z",
+      "evidence": [
+        {
+          "endLine": 19,
+          "file": "certs/server.crt",
+          "message": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)",
+          "snippet": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT",
+          "startLine": 1
+        }
+      ],
+      "id": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
+      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-CERT-001",
+        "suggestion": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
+      },
+      "severity": "critical"
+    },
+    {
+      "confidence": "exact",
+      "daysRemaining": -224,
+      "detectorId": "TB-EOL-001",
+      "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "evidence": [
+        {
+          "endLine": 1,
+          "file": "Dockerfile",
+          "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30",
+          "snippet": "FROM node:20-alpine",
+          "startLine": 1
+        }
+      ],
+      "id": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
+      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+        "suggestion": "Upgrade node:20-alpine to an active supported release cycle."
+      },
+      "severity": "critical"
+    }
+  ],
+  "graphStats": {
+    "edgeCount": 5,
+    "nodeCount": 10
+  },
   "impacts": [
     {
-      "findingId": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
-      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-      "hardReach": 2,
       "degradedReach": 1,
       "entryPoints": [
         "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f"
       ],
+      "findingId": "find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6",
+      "hardReach": 2,
+      "lowerBound": true,
+      "nodeId": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
       "paths": [
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint GET /api/v1/users handled by src/server.js",
+                "file": "src/server.js",
+                "line": 5,
+                "snippetRef": "app.get('/api/v1/users'"
+              },
+              "from": "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f",
+              "kind": "optional",
+              "to": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c"
+            },
+            {
+              "evidence": {
+                "description": "Module src/server.js is copied into container image node:20-alpine",
+                "file": "Dockerfile",
+                "line": 5,
+                "snippetRef": "COPY src/ ./src/"
+              },
+              "from": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
+              "kind": "requires",
+              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
+            }
+          ],
           "nodes": [
             "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f",
             "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
             "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
-          ],
-          "edges": [
-            {
-              "from": "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f",
-              "to": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
-              "kind": "optional",
-              "evidence": {
-                "file": "src/server.js",
-                "line": 5,
-                "snippetRef": "app.get('/api/v1/users'",
-                "description": "HTTP endpoint GET /api/v1/users handled by src/server.js"
-              }
-            },
-            {
-              "from": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
-              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 5,
-                "snippetRef": "COPY src/ ./src/",
-                "description": "Module src/server.js is copied into container image node:20-alpine"
-              }
-            }
           ]
         }
-      ],
-      "lowerBound": true
+      ]
     },
     {
-      "findingId": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
-      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-      "hardReach": 3,
       "degradedReach": 1,
       "entryPoints": [
         "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f"
       ],
+      "findingId": "find_eee53132eef3ba2701074f17734f023095faa811adf9d1b1ce41ec4b49e1702a",
+      "hardReach": 3,
+      "lowerBound": true,
+      "nodeId": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
       "paths": [
         {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint GET /api/v1/users handled by src/server.js",
+                "file": "src/server.js",
+                "line": 5,
+                "snippetRef": "app.get('/api/v1/users'"
+              },
+              "from": "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f",
+              "kind": "optional",
+              "to": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c"
+            },
+            {
+              "evidence": {
+                "description": "Module src/server.js is copied into container image node:20-alpine",
+                "file": "Dockerfile",
+                "line": 5,
+                "snippetRef": "COPY src/ ./src/"
+              },
+              "from": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
+              "kind": "requires",
+              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70"
+            },
+            {
+              "evidence": {
+                "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "file": "Dockerfile",
+                "line": 3,
+                "snippetRef": "COPY certs/server.crt /etc/ssl/certs/server.crt"
+              },
+              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
+              "kind": "requires",
+              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
+            }
+          ],
           "nodes": [
             "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f",
             "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
             "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
             "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0"
-          ],
-          "edges": [
-            {
-              "from": "node_a3d88d4bd58155f9d10ea852672fb3ff6171d641eb6ca98c5c4a615439ae238f",
-              "to": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
-              "kind": "optional",
-              "evidence": {
-                "file": "src/server.js",
-                "line": 5,
-                "snippetRef": "app.get('/api/v1/users'",
-                "description": "HTTP endpoint GET /api/v1/users handled by src/server.js"
-              }
-            },
-            {
-              "from": "node_9f16ff62d13064cb357d11d6b1fa1701a57d090858f5c4b795f5ef998d58350c",
-              "to": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 5,
-                "snippetRef": "COPY src/ ./src/",
-                "description": "Module src/server.js is copied into container image node:20-alpine"
-              }
-            },
-            {
-              "from": "node_f9f1b9acbbc8ad2b36a9c2c05850b2fcacc9418d7c1fb048ba607e8a4ed7ae70",
-              "to": "node_1057c8815f68b0e14277f47bdb3d223e40e7f502721447b55d2bdf5ee4e521e0",
-              "kind": "requires",
-              "evidence": {
-                "file": "Dockerfile",
-                "line": 3,
-                "snippetRef": "COPY certs/server.crt /etc/ssl/certs/server.crt",
-                "description": "Dockerfile copies certificate asset certs/server.crt into image"
-              }
-            }
           ]
         }
-      ],
-      "lowerBound": true
+      ]
     }
-  ]
+  ],
+  "repoRef": "cascade-optional",
+  "scannedAt": "2026-12-10T00:00:00.000Z",
+  "schemaVersion": "1.1.0"
 }

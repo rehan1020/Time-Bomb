@@ -1,27 +1,27 @@
 import { Node, Environment, NodeType } from '@timebomb/schema';
 
-const ENV_WEIGHTS: Record<Environment, number> = {
-  prod: 1.0,
-  unknown: 0.7,
-  dev: 0.4,
-  test: 0.2,
+const ENV_WEIGHTS_PCT: Record<Environment, number> = {
+  prod: 100,
+  unknown: 70,
+  dev: 40,
+  test: 20,
 };
 
-const TYPE_WEIGHTS: Record<NodeType, number> = {
-  endpoint: 1.0,
-  service: 0.9,
-  cert: 0.9,
-  key: 0.9,
-  external: 0.8,
-  image: 0.8,
-  dependency: 0.7,
-  module: 0.6,
-  cron: 0.7,
-  env: 0.6,
-  flag: 0.5,
-  job: 0.4,
-  workflow: 0.3,
-  function: 0.5,
+const TYPE_WEIGHTS_PCT: Record<NodeType, number> = {
+  endpoint: 100,
+  service: 90,
+  cert: 90,
+  key: 90,
+  external: 80,
+  image: 80,
+  dependency: 70,
+  module: 60,
+  cron: 70,
+  env: 60,
+  flag: 50,
+  job: 40,
+  workflow: 30,
+  function: 50,
 };
 
 export interface CriticalityOptions {
@@ -30,21 +30,32 @@ export interface CriticalityOptions {
 }
 
 /**
- * Calculates a normalized criticality score [0.0 - 1.0] for a graph node.
- * Evaluates environment (prod vs dev/test) and entry-point tagging.
+ * Calculates a normalized criticality score in integer hundredths [0..100] (DET-3).
  */
-export function calculateNodeCriticality(node: Node, options?: CriticalityOptions): number {
-  const envWeight = ENV_WEIGHTS[node.env] ?? 0.5;
-  let typeWeight = TYPE_WEIGHTS[node.type] ?? 0.5;
+export function calculateNodeCriticalityHundredths(
+  node: Node,
+  options?: CriticalityOptions,
+): number {
+  const envWeight = ENV_WEIGHTS_PCT[node.env] ?? 50;
+  let typeWeight = TYPE_WEIGHTS_PCT[node.type] ?? 50;
 
   if (
     (options?.isEntryPoint || options?.reachesEntryPoint || node.type === 'endpoint') &&
-    typeWeight < 0.9
+    typeWeight < 90
   ) {
-    typeWeight = Math.max(typeWeight, 0.85);
+    typeWeight = Math.max(typeWeight, 85);
   }
 
-  // Composite criticality = 60% type/entrypoint importance + 40% environment
-  const score = typeWeight * 0.6 + envWeight * 0.4;
-  return Math.round(score * 100) / 100;
+  // Composite criticality = 60% type/entrypoint importance + 40% environment (in basis points 0..10000)
+  const bp = typeWeight * 60 + envWeight * 40;
+  // Integer half-up rounding to hundredths
+  return Math.trunc((bp + 50) / 100);
+}
+
+/**
+ * Calculates a normalized criticality score [0.0 - 1.0] for a graph node.
+ * Derived deterministically from integer hundredths arithmetic.
+ */
+export function calculateNodeCriticality(node: Node, options?: CriticalityOptions): number {
+  return calculateNodeCriticalityHundredths(node, options) / 100;
 }

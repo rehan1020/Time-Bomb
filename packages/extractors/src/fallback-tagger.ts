@@ -1,5 +1,5 @@
 import { Edge } from '@timebomb/schema';
-import { ParsedFile } from '@timebomb/parsers';
+import { ParsedFile, splitLines } from '@timebomb/parsers';
 
 /**
  * Inspects edges and detects whether their callsite is guarded by try/catch, circuit breaker,
@@ -22,7 +22,7 @@ export function tagEdgeFallbacks(edges: Edge[], files: ParsedFile[]): Edge[] {
       return edge;
     }
 
-    const lines = content.split('\n');
+    const { lines } = splitLines(content);
     const targetLineIdx = edge.evidence.line - 1;
     if (targetLineIdx < 0 || targetLineIdx >= lines.length) {
       return edge;

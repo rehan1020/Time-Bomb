@@ -1,9 +1,11 @@
+import { stableStringify } from '@timebomb/schema';
+
 export function handleUrlSwap(url: URL): Response {
   const targetUrl = url.searchParams.get('url');
 
   if (!targetUrl) {
     return new Response(
-      JSON.stringify({ error: 'Missing required "url" parameter for URL-swap' }),
+      stableStringify({ error: 'Missing required "url" parameter for URL-swap' }),
       {
         status: 400,
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
@@ -16,7 +18,7 @@ export function handleUrlSwap(url: URL): Response {
   try {
     parsedTarget = new URL(targetUrl);
   } catch {
-    return new Response(JSON.stringify({ error: 'Invalid URL provided' }), {
+    return new Response(stableStringify({ error: 'Invalid URL provided' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
     });
@@ -28,7 +30,7 @@ export function handleUrlSwap(url: URL): Response {
   const repo = parts[1] ?? '';
 
   return new Response(
-    JSON.stringify({
+    stableStringify({
       targetUrl,
       owner,
       repo,

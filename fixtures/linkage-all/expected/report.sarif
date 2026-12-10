@@ -1,105 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
-  "version": "2.1.0",
   "runs": [
     {
-      "tool": {
-        "driver": {
-          "name": "Timebomb",
-          "version": "1.1.0",
-          "informationUri": "https://github.com/timebomb-dev/timebomb",
-          "rules": [
-            {
-              "id": "TB-CERT-001",
-              "name": "TB-CERT-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-CERT-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-CERT-001"
-            },
-            {
-              "id": "TB-CRON-001",
-              "name": "TB-CRON-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-CRON-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-CRON-001"
-            },
-            {
-              "id": "TB-DATE-001",
-              "name": "TB-DATE-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-DATE-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-DATE-001"
-            },
-            {
-              "id": "TB-DST-001",
-              "name": "TB-DST-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-DST-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-DST-001"
-            },
-            {
-              "id": "TB-EOL-001",
-              "name": "TB-EOL-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-EOL-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-EOL-001"
-            },
-            {
-              "id": "TB-GHA-001",
-              "name": "TB-GHA-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-GHA-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-GHA-001"
-            },
-            {
-              "id": "TB-KEY-001",
-              "name": "TB-KEY-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-KEY-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-KEY-001"
-            },
-            {
-              "id": "TB-LEAP-001",
-              "name": "TB-LEAP-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-LEAP-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-LEAP-001"
-            },
-            {
-              "id": "TB-LICENSE-001",
-              "name": "TB-LICENSE-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-LICENSE-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-LICENSE-001"
-            },
-            {
-              "id": "TB-TODO-001",
-              "name": "TB-TODO-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-TODO-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-TODO-001"
-            },
-            {
-              "id": "TB-Y2038-001",
-              "name": "TB-Y2038-001",
-              "shortDescription": {
-                "text": "Timebomb detector TB-Y2038-001"
-              },
-              "helpUri": "https://docs.timebomb.dev/detectors/TB-Y2038-001"
-            }
-          ]
-        }
-      },
       "invocations": [
         {
           "executionSuccessful": true,
@@ -108,11 +10,14 @@
       ],
       "results": [
         {
-          "ruleId": "TB-CERT-001",
+          "fixes": [
+            {
+              "description": {
+                "text": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
+              }
+            }
+          ],
           "level": "error",
-          "message": {
-            "text": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -120,29 +25,29 @@
                   "uri": "certs/server.crt"
                 },
                 "region": {
-                  "startLine": 1,
                   "endLine": 19,
                   "snippet": {
                     "text": "Subject: CN=cascade.example.com\nValid To: Dec  9 07:05:13 2026 GMT"
-                  }
+                  },
+                  "startLine": 1
                 }
               }
             }
           ],
+          "message": {
+            "text": "X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining) (detonates on 2026-12-09T07:05:13.000Z)"
+          },
+          "ruleId": "TB-CERT-001"
+        },
+        {
           "fixes": [
             {
               "description": {
-                "text": "Rotate certificate for subject \"CN=cascade.example.com\" before 2026-12-09T07:05:13.000Z."
+                "text": "Upgrade node:20-alpine to an active supported release cycle."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-EOL-001",
+          ],
           "level": "error",
-          "message": {
-            "text": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30 (detonates on 2026-04-30T00:00:00.000Z)"
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -150,29 +55,29 @@
                   "uri": "Dockerfile"
                 },
                 "region": {
-                  "startLine": 1,
                   "endLine": 1,
                   "snippet": {
                     "text": "FROM node:20-alpine"
-                  }
+                  },
+                  "startLine": 1
                 }
               }
             }
           ],
+          "message": {
+            "text": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30 (detonates on 2026-04-30T00:00:00.000Z)"
+          },
+          "ruleId": "TB-EOL-001"
+        },
+        {
           "fixes": [
             {
               "description": {
-                "text": "Upgrade node:20-alpine to an active supported release cycle."
+                "text": "Upgrade action from actions/checkout@v2 to actions/checkout@v4."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-GHA-001",
+          ],
           "level": "error",
-          "message": {
-            "text": "Action actions/checkout@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner) (detonates on 2023-06-01T00:00:00.000Z)"
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -180,29 +85,29 @@
                   "uri": ".github/workflows/ci.yml"
                 },
                 "region": {
-                  "startLine": 9,
                   "endLine": 9,
                   "snippet": {
                     "text": "- uses: actions/checkout@v2"
-                  }
+                  },
+                  "startLine": 9
                 }
               }
             }
           ],
+          "message": {
+            "text": "Action actions/checkout@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner) (detonates on 2023-06-01T00:00:00.000Z)"
+          },
+          "ruleId": "TB-GHA-001"
+        },
+        {
           "fixes": [
             {
               "description": {
-                "text": "Upgrade action from actions/checkout@v2 to actions/checkout@v4."
+                "text": "Update engines.node field to an active LTS release."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-EOL-001",
+          ],
           "level": "error",
-          "message": {
-            "text": "engines.node \">=20.0.0\" targets EOL cycle 20 (detonates on 2026-04-30T00:00:00.000Z)"
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -210,59 +115,29 @@
                   "uri": "package.json"
                 },
                 "region": {
-                  "startLine": 1,
                   "endLine": 1,
                   "snippet": {
                     "text": "\"node\": \">=20.0.0\""
-                  }
+                  },
+                  "startLine": 1
                 }
               }
             }
           ],
-          "fixes": [
-            {
-              "description": {
-                "text": "Update engines.node field to an active LTS release."
-              }
-            }
-          ]
+          "message": {
+            "text": "engines.node \">=20.0.0\" targets EOL cycle 20 (detonates on 2026-04-30T00:00:00.000Z)"
+          },
+          "ruleId": "TB-EOL-001"
         },
         {
-          "ruleId": "TB-KEY-001",
-          "level": "error",
-          "message": {
-            "text": "Committed token carries an expiration claim (\"exp\": 1789123456) that expired on 2026-09-11T10:44:16.000Z (detonates on 2026-09-11T10:44:16.000Z)"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/index.js"
-                },
-                "region": {
-                  "startLine": 25,
-                  "endLine": 25,
-                  "snippet": {
-                    "text": "JWT exp claim: 1789123456 (2026-09-11T10:44:16.000Z)"
-                  }
-                }
-              }
-            }
-          ],
           "fixes": [
             {
               "description": {
                 "text": "Rotate expired token and store credentials in secure secret management instead of committed files."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-TODO-001",
+          ],
           "level": "error",
-          "message": {
-            "text": "Temporal comment marker set for 2026-11-30 has expired (detonates on 2026-11-30T00:00:00.000Z)"
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -270,29 +145,29 @@
                   "uri": "src/index.js"
                 },
                 "region": {
-                  "startLine": 9,
-                  "endLine": 9,
+                  "endLine": 25,
                   "snippet": {
-                    "text": "// TODO(2026-11-30): migrate legacy token validation"
-                  }
+                    "text": "JWT exp claim: 1789123456 (2026-09-11T10:44:16.000Z)"
+                  },
+                  "startLine": 25
                 }
               }
             }
           ],
+          "message": {
+            "text": "Committed token carries an expiration claim (\"exp\": 1789123456) that expired on 2026-09-11T10:44:16.000Z (detonates on 2026-09-11T10:44:16.000Z)"
+          },
+          "ruleId": "TB-KEY-001"
+        },
+        {
           "fixes": [
             {
               "description": {
                 "text": "Address the pending work flagged by \"TODO(2026-11-30)\"."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-LICENSE-001",
+          ],
           "level": "error",
-          "message": {
-            "text": "License / trial validity marker set to \"2026-12-31\" expires in 21 days (detonates on 2026-12-31T00:00:00.000Z)"
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -300,29 +175,29 @@
                   "uri": "src/index.js"
                 },
                 "region": {
-                  "startLine": 12,
-                  "endLine": 12,
+                  "endLine": 9,
                   "snippet": {
-                    "text": "const license_expiry = '2026-12-31';"
-                  }
+                    "text": "// TODO(2026-11-30): migrate legacy token validation"
+                  },
+                  "startLine": 9
                 }
               }
             }
           ],
+          "message": {
+            "text": "Temporal comment marker set for 2026-11-30 has expired (detonates on 2026-11-30T00:00:00.000Z)"
+          },
+          "ruleId": "TB-TODO-001"
+        },
+        {
           "fixes": [
             {
               "description": {
                 "text": "Renew commercial software license or update test fixture validity date."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-DATE-001",
+          ],
           "level": "error",
-          "message": {
-            "text": "Conditional logic contains hardcoded date boundary comparing against \"2026-12-31\". (detonates on 2026-12-31T00:00:00.000Z)"
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -330,29 +205,29 @@
                   "uri": "src/index.js"
                 },
                 "region": {
-                  "startLine": 4,
-                  "endLine": 4,
+                  "endLine": 12,
                   "snippet": {
-                    "text": "if (Date.now() < new Date('2026-12-31')) {"
-                  }
+                    "text": "const license_expiry = '2026-12-31';"
+                  },
+                  "startLine": 12
                 }
               }
             }
           ],
+          "message": {
+            "text": "License / trial validity marker set to \"2026-12-31\" expires in 21 days (detonates on 2026-12-31T00:00:00.000Z)"
+          },
+          "ruleId": "TB-LICENSE-001"
+        },
+        {
           "fixes": [
             {
               "description": {
                 "text": "Refactor hardcoded date cutoff to use a dynamic feature flag or configuration setting."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-Y2038-001",
-          "level": "warning",
-          "message": {
-            "text": "32-bit signed integer used for timestamp storage (expires_at INT), subject to Year 2038 integer overflow. (detonates on 2038-01-19T03:14:07.000Z)"
-          },
+          ],
+          "level": "error",
           "locations": [
             {
               "physicalLocation": {
@@ -360,29 +235,29 @@
                   "uri": "src/index.js"
                 },
                 "region": {
-                  "startLine": 15,
-                  "endLine": 15,
+                  "endLine": 4,
                   "snippet": {
-                    "text": "// CREATE TABLE sessions (expires_at INT NOT NULL);"
-                  }
+                    "text": "if (Date.now() < new Date('2026-12-31')) {"
+                  },
+                  "startLine": 4
                 }
               }
             }
           ],
+          "message": {
+            "text": "Conditional logic contains hardcoded date boundary comparing against \"2026-12-31\". (detonates on 2026-12-31T00:00:00.000Z)"
+          },
+          "ruleId": "TB-DATE-001"
+        },
+        {
           "fixes": [
             {
               "description": {
                 "text": "Migrate 32-bit integer timestamp column or variable to 64-bit integer (BIGINT / int64) or TIMESTAMP WITH TIME ZONE."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-DST-001",
-          "level": "note",
-          "message": {
-            "text": "Fixed 86,400-second (24-hour) day arithmetic detected, which breaks during daylight saving time (23h or 25h days)."
-          },
+          ],
+          "level": "warning",
           "locations": [
             {
               "physicalLocation": {
@@ -390,29 +265,29 @@
                   "uri": "src/index.js"
                 },
                 "region": {
-                  "startLine": 18,
-                  "endLine": 18,
+                  "endLine": 15,
                   "snippet": {
-                    "text": "const nextDay = Date.now() + 86400000;"
-                  }
+                    "text": "// CREATE TABLE sessions (expires_at INT NOT NULL);"
+                  },
+                  "startLine": 15
                 }
               }
             }
           ],
+          "message": {
+            "text": "32-bit signed integer used for timestamp storage (expires_at INT), subject to Year 2038 integer overflow. (detonates on 2038-01-19T03:14:07.000Z)"
+          },
+          "ruleId": "TB-Y2038-001"
+        },
+        {
           "fixes": [
             {
               "description": {
                 "text": "Use calendar-aware date arithmetic (e.g. Temporal, date-fns addDays, or luxon) instead of adding fixed milliseconds."
               }
             }
-          ]
-        },
-        {
-          "ruleId": "TB-LEAP-001",
+          ],
           "level": "note",
-          "message": {
-            "text": "Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies."
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -420,29 +295,59 @@
                   "uri": "src/index.js"
                 },
                 "region": {
-                  "startLine": 21,
-                  "endLine": 21,
+                  "endLine": 18,
                   "snippet": {
-                    "text": "const leapDate = '2028-02-29';"
-                  }
+                    "text": "const nextDay = Date.now() + 86400000;"
+                  },
+                  "startLine": 18
                 }
               }
             }
           ],
+          "message": {
+            "text": "Fixed 86,400-second (24-hour) day arithmetic detected, which breaks during daylight saving time (23h or 25h days)."
+          },
+          "ruleId": "TB-DST-001"
+        },
+        {
           "fixes": [
             {
               "description": {
                 "text": "Use calendar-aware year-addition methods or explicit leap year calculations."
               }
             }
-          ]
+          ],
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/index.js"
+                },
+                "region": {
+                  "endLine": 21,
+                  "snippet": {
+                    "text": "const leapDate = '2028-02-29';"
+                  },
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Hardcoded 365-day year calculation or literal Feb-29 assumption detected, vulnerable to leap-year anomalies."
+          },
+          "ruleId": "TB-LEAP-001"
         },
         {
-          "ruleId": "TB-CRON-001",
+          "fixes": [
+            {
+              "description": {
+                "text": "Adjust cron schedule to a valid day (e.g. day 1 or 28/30) to avoid missed triggers."
+              }
+            }
+          ],
           "level": "error",
-          "message": {
-            "text": "Cron schedule \"cron: '0 0 31 2 *'\" attempts to schedule on day 31 of month 2, which never exists on the calendar."
-          },
           "locations": [
             {
               "physicalLocation": {
@@ -450,24 +355,119 @@
                   "uri": ".github/workflows/ci.yml"
                 },
                 "region": {
-                  "startLine": 4,
                   "endLine": 4,
                   "snippet": {
                     "text": "- cron: '0 0 31 2 *'"
-                  }
+                  },
+                  "startLine": 4
                 }
               }
             }
           ],
-          "fixes": [
+          "message": {
+            "text": "Cron schedule \"cron: '0 0 31 2 *'\" attempts to schedule on day 31 of month 2, which never exists on the calendar."
+          },
+          "ruleId": "TB-CRON-001"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/timebomb-dev/timebomb",
+          "name": "Timebomb",
+          "rules": [
             {
-              "description": {
-                "text": "Adjust cron schedule to a valid day (e.g. day 1 or 28/30) to avoid missed triggers."
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-CERT-001",
+              "id": "TB-CERT-001",
+              "name": "TB-CERT-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-CERT-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-CRON-001",
+              "id": "TB-CRON-001",
+              "name": "TB-CRON-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-CRON-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-DATE-001",
+              "id": "TB-DATE-001",
+              "name": "TB-DATE-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-DATE-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-DST-001",
+              "id": "TB-DST-001",
+              "name": "TB-DST-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-DST-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+              "id": "TB-EOL-001",
+              "name": "TB-EOL-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-EOL-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-GHA-001",
+              "id": "TB-GHA-001",
+              "name": "TB-GHA-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-GHA-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-KEY-001",
+              "id": "TB-KEY-001",
+              "name": "TB-KEY-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-KEY-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-LEAP-001",
+              "id": "TB-LEAP-001",
+              "name": "TB-LEAP-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-LEAP-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-LICENSE-001",
+              "id": "TB-LICENSE-001",
+              "name": "TB-LICENSE-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-LICENSE-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-TODO-001",
+              "id": "TB-TODO-001",
+              "name": "TB-TODO-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-TODO-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-Y2038-001",
+              "id": "TB-Y2038-001",
+              "name": "TB-Y2038-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-Y2038-001"
               }
             }
-          ]
+          ],
+          "version": "1.1.0"
         }
-      ]
+      }
     }
-  ]
+  ],
+  "version": "2.1.0"
 }

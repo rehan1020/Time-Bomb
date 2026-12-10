@@ -1,4 +1,5 @@
 import { Finding, createFindingId, createCronNodeId, createModuleNodeId } from '@timebomb/schema';
+import { splitLines } from '@timebomb/parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class CronDetector implements Detector {
@@ -13,7 +14,7 @@ export class CronDetector implements Detector {
       /(?:cron|schedule)(?::|\.schedule\(|\.cron\()?\s*['"]?([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)\s+([0-9*,/-]+)['"]?/gi;
 
     for (const file of context.files) {
-      const lines = file.content.split('\n');
+      const { lines } = splitLines(file.content);
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i] ?? '';

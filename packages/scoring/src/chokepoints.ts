@@ -1,6 +1,6 @@
 import { Chokepoint, compareCodepoints } from '@timebomb/schema';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
-import { calculateNodeCriticality } from './criticality.js';
+import { calculateNodeCriticalityHundredths } from './criticality.js';
 
 export interface ChokepointOptions {
   topN?: number;
@@ -8,7 +8,8 @@ export interface ChokepointOptions {
 
 /**
  * Calculates Single Points of Failure (SPOFs) ranked by downstream reach.
- * Ranks are stable across runs (deterministic sorting by score, reach, nodeId).
+ * Ranks are stable across runs (deterministic sorting by score, reach, nodeId)
+ * and computed via exact integer arithmetic (DET-3).
  */
 export function calculateChokepoints(store: GraphStore, options?: ChokepointOptions): Chokepoint[] {
   const nodes = store.getAllNodes();
@@ -20,14 +21,14 @@ export function calculateChokepoints(store: GraphStore, options?: ChokepointOpti
 
     // Only nodes that actually have downstream impact count as chokepoints
     if (totalReach > 0) {
-      const criticality = calculateNodeCriticality(node);
-      const score = Math.round(totalReach * criticality * 100) / 100;
+      const criticalityHundredths = calculateNodeCriticalityHundredths(node);
+      const scoreHundredths = totalReach * criticalityHundredths;
 
       scoredPoints.push({
         nodeId: node.id,
         reach: totalReach,
         label: node.label,
-        score,
+        score: scoreHundredths / 100,
       });
     }
   }
