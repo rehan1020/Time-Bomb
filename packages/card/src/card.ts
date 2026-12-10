@@ -1,4 +1,5 @@
 import { FindingSeverity } from '@timebomb/schema';
+import { escapeXmlSafe } from '@timebomb/redact';
 
 export interface CardOptions {
   detectorId: string;
@@ -21,21 +22,21 @@ const SEVERITY_COLORS: Record<FindingSeverity, { bg: string; text: string; glow:
   info: DEFAULT_SEVERITY_STYLE,
 };
 
-function escapeXml(unsafe: string): string {
-  return unsafe
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+function escapeSvgText(unsafe: string): string {
+  const scrubbed = unsafe
+    .replace(/xlink:href\s*=/gi, 'data-blocked-href=')
+    .replace(/javascript\s*:/gi, 'blocked:');
+  return escapeXmlSafe(scrubbed);
 }
 
 export function renderCountdownCard(options: CardOptions): string {
   const sevConfig = SEVERITY_COLORS[options.severity] ?? DEFAULT_SEVERITY_STYLE;
-  const repo = escapeXml(options.repoRef ?? 'repository');
-  const detector = escapeXml(options.detectorId);
-  const title = escapeXml(options.title ?? `${options.detectorId} Latent Failure`);
-  const dateStr = options.detonatesAt ? options.detonatesAt.split('T')[0] : 'Indefinite';
+  const repo = escapeSvgText(options.repoRef ?? 'repository');
+  const detector = escapeSvgText(options.detectorId);
+  const title = escapeSvgText(options.title ?? `${options.detectorId} Latent Failure`);
+  const dateStr = escapeSvgText(
+    options.detonatesAt ? (options.detonatesAt.split('T')[0] ?? 'Indefinite') : 'Indefinite',
+  );
 
   let countdownText = 'INDEFINITE';
   let countdownSub = 'LATENT RISK DETECTED';

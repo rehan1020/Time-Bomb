@@ -1,6 +1,7 @@
 import { runPipeline } from '../pipeline.js';
 import { calculateImpact } from '@timebomb/graph';
 import { ImpactPath, ImpactPathEdge } from '@timebomb/schema';
+import { sanitizeForTerminal } from '@timebomb/redact';
 
 export interface ExplainCommandOptions {
   repoPath: string;
@@ -54,10 +55,10 @@ export async function runExplain(options: ExplainCommandOptions): Promise<string
   lines.push(`\n📍 Detonation Target:`);
   lines.push(`• Node ID:  ${node?.id ?? finding.nodeId}`);
   lines.push(`• Type:     ${node?.type ?? 'unknown'}`);
-  lines.push(`• Label:    ${node?.label ?? 'N/A'}`);
+  lines.push(`• Label:    ${sanitizeForTerminal(node?.label ?? 'N/A')}`);
   if (node?.location.file) {
     lines.push(
-      `• Location: ${node.location.file}:${node.location.startLine}-${node.location.endLine}`,
+      `• Location: ${sanitizeForTerminal(node.location.file)}:${node.location.startLine}-${node.location.endLine}`,
     );
   }
 
@@ -71,7 +72,7 @@ export async function runExplain(options: ExplainCommandOptions): Promise<string
     for (const epId of impact.entryPoints) {
       const epNode = result.graphStore.getNode(epId);
       lines.push(
-        `  - [${epNode?.type ?? 'entrypoint'}] ${epNode?.label ?? epId} (${epNode?.location.file ?? 'unknown'})`,
+        `  - [${epNode?.type ?? 'entrypoint'}] ${sanitizeForTerminal(epNode?.label ?? epId)} (${sanitizeForTerminal(epNode?.location.file ?? 'unknown')})`,
       );
     }
   }
@@ -82,14 +83,14 @@ export async function runExplain(options: ExplainCommandOptions): Promise<string
       lines.push(`  Path ${idx + 1}:`);
       p.edges.forEach((edge: ImpactPathEdge, hop: number) => {
         lines.push(
-          `    (${hop + 1}) [${edge.kind}] -> ${edge.to} (at ${edge.evidence.file}:${edge.evidence.line})`,
+          `    (${hop + 1}) [${edge.kind}] -> ${edge.to} (at ${sanitizeForTerminal(edge.evidence.file)}:${edge.evidence.line})`,
         );
       });
     });
   }
 
   lines.push(`\n🛠️ Remediation:`);
-  lines.push(`• Suggestion: ${finding.remediation.suggestion}`);
+  lines.push(`• Suggestion: ${sanitizeForTerminal(finding.remediation.suggestion)}`);
   if (finding.remediation.docsUrl) {
     lines.push(`• Reference:  ${finding.remediation.docsUrl}`);
   }

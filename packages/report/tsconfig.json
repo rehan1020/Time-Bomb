@@ -11,6 +11,7 @@
   "exclude": ["test/**/*", "dist/**/*"],
   "references": [
     { "path": "../schema" },
+    { "path": "../redact" },
     { "path": "../core" },
     { "path": "../graph" },
     { "path": "../scoring" }

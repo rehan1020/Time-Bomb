@@ -1,15 +1,21 @@
 import { Report, TimebombGraph, stableStringify } from '@timebomb/schema';
+import { redactReport, redactGraph, escapeXmlSafe } from '@timebomb/redact';
 
-export function renderHtmlReport(report: Report, graph?: TimebombGraph): string {
-  const jsonReport = stableStringify(report);
-  const jsonGraph = stableStringify(graph ?? { nodes: [], edges: [] });
+export function renderHtmlReport(rawReport: Report, rawGraph?: TimebombGraph): string {
+  const report = redactReport(rawReport);
+  const graph = redactGraph(
+    rawGraph ?? { schemaVersion: report.schemaVersion, nodes: [], edges: [] },
+  );
+  const jsonReport = stableStringify(report).replace(/<\//g, '<\\/');
+  const jsonGraph = stableStringify(graph).replace(/<\//g, '<\\/');
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Timebomb Report - ${report.repoRef}</title>
+  <title>Timebomb Report - ${escapeXmlSafe(report.repoRef)}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 2rem; background: #0f172a; color: #f8fafc; }
     .container { max-width: 1000px; margin: 0 auto; }
@@ -31,7 +37,7 @@ export function renderHtmlReport(report: Report, graph?: TimebombGraph): string 
 <body>
   <div class="container">
     <h1>💣 Timebomb Scan Report</h1>
-    <p>Repository: <strong>${report.repoRef}</strong> | Clock: <strong>${report.clock.now}</strong></p>
+    <p>Repository: <strong>${escapeXmlSafe(report.repoRef)}</strong> | Clock: <strong>${escapeXmlSafe(report.clock.now)}</strong></p>
     
     <div class="stats-grid">
       <div class="card">
@@ -68,11 +74,11 @@ export function renderHtmlReport(report: Report, graph?: TimebombGraph): string 
           .map(
             (f) => `
           <tr>
-            <td><code>${f.detectorId}</code></td>
-            <td><span class="badge badge-${f.severity}">${f.severity.toUpperCase()}</span></td>
-            <td>${f.detonatesAt ? f.detonatesAt.split('T')[0] : 'Indefinite'}</td>
-            <td><code>${f.evidence[0]?.file}:${f.evidence[0]?.startLine}</code></td>
-            <td>${f.remediation.suggestion}</td>
+            <td><code>${escapeXmlSafe(f.detectorId)}</code></td>
+            <td><span class="badge badge-${escapeXmlSafe(f.severity)}">${escapeXmlSafe(f.severity.toUpperCase())}</span></td>
+            <td>${escapeXmlSafe(f.detonatesAt ? (f.detonatesAt.split('T')[0] ?? 'Indefinite') : 'Indefinite')}</td>
+            <td><code>${escapeXmlSafe(f.evidence[0]?.file ?? 'unknown')}:${f.evidence[0]?.startLine ?? 1}</code></td>
+            <td>${escapeXmlSafe(f.remediation.suggestion)}</td>
           </tr>
         `,
           )

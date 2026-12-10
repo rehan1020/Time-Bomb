@@ -1,4 +1,5 @@
 import { runPipeline } from '../pipeline.js';
+import { sanitizeForTerminal } from '@timebomb/redact';
 
 export interface ChokepointsCommandOptions {
   repoPath: string;
@@ -28,12 +29,14 @@ export async function runChokepoints(options: ChokepointsCommandOptions): Promis
 
   chokepoints.forEach((cp, idx) => {
     const node = result.graphStore.getNode(cp.nodeId);
-    lines.push(`  ${idx + 1}. [Reach: ${cp.reach}] ${cp.label} (${node?.type ?? 'node'})`);
+    lines.push(
+      `  ${idx + 1}. [Reach: ${cp.reach}] ${sanitizeForTerminal(cp.label)} (${node?.type ?? 'node'})`,
+    );
     lines.push(`     Node ID:      ${cp.nodeId}`);
     lines.push(`     Score:        ${cp.score}`);
     if (node?.location.file) {
       lines.push(
-        `     Location:     ${node.location.file}:${node.location.startLine}-${node.location.endLine}`,
+        `     Location:     ${sanitizeForTerminal(node.location.file)}:${node.location.startLine}-${node.location.endLine}`,
       );
     }
   });

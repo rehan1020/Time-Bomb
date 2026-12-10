@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { stableStringify } from '@timebomb/schema';
+import { capPrComment } from '@timebomb/redact';
 import { runScan, runDiff } from '@timebomb/cli';
 import { renderSarifReport } from '@timebomb/report';
 import { ActionInputs, ActionOutputs, GitHubClient } from './types.js';
@@ -48,7 +49,9 @@ export async function runAction(
         now: inputs.now,
       });
 
-      commentBody = `${COMMENT_SIGNATURE}\n${diffResult.formatted}\n\n*Scanned with [Timebomb](https://github.com/timebomb-dev/timebomb)*`;
+      commentBody = capPrComment(
+        `${COMMENT_SIGNATURE}\n${diffResult.formatted}\n\n*Scanned with [Timebomb](https://github.com/timebomb-dev/timebomb)*`,
+      );
 
       const existing = await client.findComment(
         inputs.repoOwner,

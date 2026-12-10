@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runPipeline } from '../../packages/cli/dist/pipeline.js';
-import { compareCodepoints } from '../../packages/schema/dist/index.js';
+import { compareCodepoints, stableStringify } from '../../packages/schema/dist/index.js';
+import { redactReport } from '../../packages/redact/dist/index.js';
 
 export function loadOptOutList(optOutFilePath) {
   if (!fs.existsSync(optOutFilePath)) return [];
@@ -103,11 +104,12 @@ export async function runPilotScan(options) {
         now,
       });
 
+      const redacted = redactReport(result.report);
       // Write per-repo report JSON
       const reportJsonPath = path.join(outDir, `${repoName}.report.json`);
-      fs.writeFileSync(reportJsonPath, JSON.stringify(result.report, null, 2) + '\n', 'utf-8');
+      fs.writeFileSync(reportJsonPath, stableStringify(redacted, 2) + '\n', 'utf-8');
 
-      for (const finding of result.report.findings) {
+      for (const finding of redacted.findings) {
         const ev = finding.evidence[0];
         const file = ev?.file ?? '';
         const startLine = ev?.startLine ?? 1;

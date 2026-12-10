@@ -18,6 +18,7 @@
     { "path": "../extractors" },
     { "path": "../graph" },
     { "path": "../scoring" },
+    { "path": "../redact" },
     { "path": "../report" }
   ]
 }

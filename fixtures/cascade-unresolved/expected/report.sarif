@@ -39,6 +39,7 @@
                   "snippet": {
                     "text": "FROM node:20-alpine"
                   },
+                  "startColumn": 1,
                   "startLine": 1
                 }
               }
@@ -59,6 +60,7 @@
                 },
                 "region": {
                   "endLine": 3,
+                  "startColumn": 1,
                   "startLine": 3
                 }
               }

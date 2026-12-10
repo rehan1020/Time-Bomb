@@ -58,6 +58,9 @@ importers:
       '@timebomb/cli':
         specifier: workspace:*
         version: link:../cli
+      '@timebomb/redact':
+        specifier: workspace:*
+        version: link:../redact
       '@timebomb/report':
         specifier: workspace:*
         version: link:../report
@@ -74,6 +77,9 @@ importers:
 
   packages/card:
     dependencies:
+      '@timebomb/redact':
+        specifier: workspace:*
+        version: link:../redact
       '@timebomb/schema':
         specifier: workspace:*
         version: link:../schema
@@ -105,6 +111,9 @@ importers:
       '@timebomb/parsers':
         specifier: workspace:*
         version: link:../parsers
+      '@timebomb/redact':
+        specifier: workspace:*
+        version: link:../redact
       '@timebomb/report':
         specifier: workspace:*
         version: link:../report
@@ -226,6 +235,19 @@ importers:
         specifier: ^3.0.7
         version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
 
+  packages/redact:
+    dependencies:
+      '@timebomb/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.7
+        version: 3.2.7(@types/node@26.6.6)(yaml@2.9.1)
+
   packages/report:
     dependencies:
       '@timebomb/core':
@@ -234,6 +256,9 @@ importers:
       '@timebomb/graph':
         specifier: workspace:*
         version: link:../graph
+      '@timebomb/redact':
+        specifier: workspace:*
+        version: link:../redact
       '@timebomb/schema':
         specifier: workspace:*
         version: link:../schema

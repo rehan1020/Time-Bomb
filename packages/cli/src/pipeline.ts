@@ -21,6 +21,7 @@ import {
   analyzeRepoPathPortability,
   IdCollisionRegistry,
 } from '@timebomb/schema';
+import { redactReport, redactGraph, capSnippet, sanitizeForTerminal } from '@timebomb/redact';
 
 export interface PipelineOptions {
   repoPath: string;
@@ -399,9 +400,9 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       const virtualNode: Node = {
         id: finding.nodeId,
         type: inferNodeType(finding.detectorId),
-        label: ev?.snippet?.slice(0, 80) || `${finding.detectorId} trigger`,
+        label: capSnippet(ev?.snippet || `${finding.detectorId} trigger`, 80),
         location: {
-          file: ev?.file ?? '',
+          file: ev?.file ? sanitizeForTerminal(ev.file) : '',
           startLine: ev?.startLine ?? 1,
           endLine: ev?.endLine ?? 1,
         },
@@ -510,8 +511,8 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     return compareCodepoints(a.message, b.message);
   });
 
-  // Stage 8: Formulate Report
-  const report: Report = {
+  // Stage 8: Formulate Report (apply redaction & sanitization before returning to any sink)
+  const rawReport: Report = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     repoRef: options.repoRef ?? 'repository',
     scannedAt: clock.nowIso(),
@@ -529,12 +530,17 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     diagnostics: diagnostics.length > 0 ? diagnostics : undefined,
   };
 
+  const report = redactReport(rawReport);
+  // Redact graph store in-place so downstream graph exports never leak secrets
+  const redactedGraph = redactGraph(graphStore.toGraph(undefined, clock.nowIso()));
+  graphStore.load(redactedGraph);
+
   return {
     report,
     graphStore,
     staleSnapshot: staleness.isStale,
     findingScores,
     findingBreakdowns,
-    diagnostics,
+    diagnostics: report.diagnostics ?? [],
   };
 }

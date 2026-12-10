@@ -92,8 +92,7 @@
 - **Evidence**:
   - `certs/server.crt:1-19`: X.509 certificate expires on 2026-12-09T07:05:13.000Z (-1 days remaining)
     ```
-    Subject: CN=cascade.example.com
-    Valid To: Dec  9 07:05:13 2026 GMT
+    Subject: CN=cascade.example.com\nIssuer: CN=cascade.example.com\nSHA256: 3C:0D:F3:DA:77:6E:50:FD:AD:F1:CE:23:FE:CB:BD:8A:02:4D:8A:80:4C:6E:50:C5:BC:BC:E9:08:E3:71:ED:9C\nValid To: Dec  9 0 ...[truncated]
     ```
 
 #### [CRITICAL] TB-EOL-001 (`find_bb1f6d677d24ef02e5c1920e2a140877487e91aed1ea092784a668d57ff81cc6`)
@@ -110,12 +109,12 @@
 #### [CRITICAL] TB-GHA-001 (`find_3981e1270c1ebd2ee949b94ba14de3507d00677a32b0c1060fe8a15df616e3ac`)
 - **Node**: `node_cdc76e18de644636163b88ecd284f3d55bc210d48cf4bce7e1ae10cb0e481054`
 - **Detonation Date**: 2023-06-01T00:00:00.000Z
-- **Remediation**: Upgrade action from actions/checkout@v2 to actions/checkout@v4.
+- **Remediation**: Upgrade action from actions/checkout\@v2 to actions/checkout\@v4.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-GHA-001)
 - **Evidence**:
-  - `.github/workflows/ci.yml:9-9`: Action actions/checkout@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner)
+  - `.github/workflows/ci.yml:9-9`: Action actions/checkout\@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner)
     ```
-    - uses: actions/checkout@v2
+    - uses: actions/checkout\@v2
     ```
 
 #### [CRITICAL] TB-EOL-001 (`find_8a44a2c62c28760dc30f57ace2e8963f03f2a8a9d72188aaf649a377ff371b79`)
@@ -124,9 +123,9 @@
 - **Remediation**: Update engines.node field to an active LTS release.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-EOL-001)
 - **Evidence**:
-  - `package.json:1-1`: engines.node ">=20.0.0" targets EOL cycle 20
+  - `package.json:1-1`: engines.node "&gt;=20.0.0" targets EOL cycle 20
     ```
-    "node": ">=20.0.0"
+    "node": "&gt;=20.0.0"
     ```
 
 #### [CRITICAL] TB-KEY-001 (`find_7b715c6e9068368ce5ee304be1500afe23e6a1bf8b06434251ec739123d9eaa1`)
@@ -170,7 +169,7 @@
 - **Evidence**:
   - `src/index.js:4-4`: Conditional logic contains hardcoded date boundary comparing against "2026-12-31".
     ```
-    if (Date.now() < new Date('2026-12-31')) {
+    if (Date.now() &lt; new Date('2026-12-31')) {
     ```
 
 #### [MEDIUM] TB-Y2038-001 (`find_99e8e018dbc91a68131ada71234771cdaff21e3cc7f4804b9e01576c1240573d`)
@@ -223,8 +222,8 @@
 |---|---|---|---|---|
 | #1 | `certs/server.crt` | **3 downstream nodes** | 2.82 | `node_1057c88` |
 | #2 | `node:20-alpine` | **2 downstream nodes** | 1.76 | `node_f9f1b9a` |
-| #3 | `node (>=20.0.0)` | **1 downstream nodes** | 0.82 | `node_4106cd1` |
-| #4 | `actions/checkout@v2` | **2 downstream nodes** | 0.52 | `node_cdc76e1` |
+| #3 | `node (&gt;=20.0.0)` | **1 downstream nodes** | 0.82 | `node_4106cd1` |
+| #4 | `actions/checkout\@v2` | **2 downstream nodes** | 0.52 | `node_cdc76e1` |
 | #5 | `0 0 31 2 *` | **1 downstream nodes** | 0.50 | `node_3973d2c` |
 | #6 | `build` | **1 downstream nodes** | 0.32 | `node_28c06de` |
 

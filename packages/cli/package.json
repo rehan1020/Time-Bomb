@@ -27,6 +27,7 @@
     "@timebomb/extractors": "workspace:*",
     "@timebomb/graph": "workspace:*",
     "@timebomb/parsers": "workspace:*",
+    "@timebomb/redact": "workspace:*",
     "@timebomb/report": "workspace:*",
     "@timebomb/schema": "workspace:*",
     "@timebomb/scoring": "workspace:*"

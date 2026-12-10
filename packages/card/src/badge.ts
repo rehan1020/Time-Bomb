@@ -1,3 +1,5 @@
+import { escapeXmlSafe } from '@timebomb/redact';
+
 export interface BadgeOptions {
   label?: string;
   message: string;
@@ -15,14 +17,18 @@ const COLOR_MAP: Record<string, string> = {
 };
 
 export function renderBadge(options: BadgeOptions): string {
-  const label = options.label ?? 'timebomb';
-  const message = options.message;
+  const rawLabel = options.label ?? 'timebomb';
+  const rawMessage = options.message;
   const rawColor = options.color ?? 'blue';
-  const bgRight = COLOR_MAP[rawColor] ?? (rawColor.startsWith('#') ? rawColor : '#3b82f6');
+  const isSafeHex = /^#[0-9a-fA-F]{3,6}$/.test(rawColor);
+  const bgRight = COLOR_MAP[rawColor] ?? (isSafeHex ? rawColor : '#3b82f6');
   const bgLeft = '#1e293b';
 
-  const labelWidth = Math.max(40, label.length * 7 + 12);
-  const msgWidth = Math.max(40, message.length * 7 + 14);
+  const label = escapeXmlSafe(rawLabel);
+  const message = escapeXmlSafe(rawMessage);
+
+  const labelWidth = Math.max(40, rawLabel.length * 7 + 12);
+  const msgWidth = Math.max(40, rawMessage.length * 7 + 14);
   const totalWidth = labelWidth + msgWidth;
   const height = 20;
 

@@ -6,6 +6,7 @@
   "include": [],
   "references": [
     { "path": "./packages/schema" },
+    { "path": "./packages/redact" },
     { "path": "./packages/eol-data" },
     { "path": "./packages/core" },
     { "path": "./packages/parsers" },

@@ -20,6 +20,7 @@
   "dependencies": {
     "@timebomb/core": "workspace:*",
     "@timebomb/graph": "workspace:*",
+    "@timebomb/redact": "workspace:*",
     "@timebomb/schema": "workspace:*",
     "@timebomb/scoring": "workspace:*"
   },

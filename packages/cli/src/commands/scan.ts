@@ -8,6 +8,7 @@ import {
   renderHtmlReport,
 } from '@timebomb/report';
 import { FindingSeverity, Report, stableStringify } from '@timebomb/schema';
+import { redactGraph } from '@timebomb/redact';
 
 export function writeAtomicFileSync(targetPath: string, content: string): void {
   const dir = path.dirname(targetPath);
@@ -91,7 +92,10 @@ export async function runScan(options: ScanCommandOptions): Promise<{
   if (options.outputGraph) {
     writeAtomicFileSync(
       options.outputGraph,
-      stableStringify(result.graphStore.toGraph(undefined, result.report.clock.now), 2),
+      stableStringify(
+        redactGraph(result.graphStore.toGraph(undefined, result.report.clock.now)),
+        2,
+      ),
     );
   }
 

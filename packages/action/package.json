@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@timebomb/cli": "workspace:*",
+    "@timebomb/redact": "workspace:*",
     "@timebomb/report": "workspace:*",
     "@timebomb/schema": "workspace:*"
   },

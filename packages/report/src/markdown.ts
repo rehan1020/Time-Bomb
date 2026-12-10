@@ -1,4 +1,5 @@
 import { Report, Finding, compareCodepoints } from '@timebomb/schema';
+import { redactReport, sanitizeForMarkdownProse, formatSafeMarkdownFence } from '@timebomb/redact';
 import { ScoreBreakdown, computeFailureModeFactor } from '@timebomb/scoring';
 
 export interface MarkdownReportOptions {
@@ -6,10 +7,11 @@ export interface MarkdownReportOptions {
 }
 
 function escapeTableCell(value: string): string {
-  return value.replace(/\|/g, '\\|');
+  return sanitizeForMarkdownProse(value, { escapePipes: true });
 }
 
-export function renderMarkdownReport(report: Report, options?: MarkdownReportOptions): string {
+export function renderMarkdownReport(rawReport: Report, options?: MarkdownReportOptions): string {
+  const report = redactReport(rawReport);
   const lines: string[] = [];
 
   lines.push('# Timebomb Scan Report');
@@ -17,7 +19,7 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
   const repoDisplay =
     !report.repoRef || report.repoRef === 'repository'
       ? '(not specified; pass --repo-ref)'
-      : `\`${report.repoRef}\``;
+      : `\`${sanitizeForMarkdownProse(report.repoRef)}\``;
   lines.push(`- **Target Repository**: ${repoDisplay}`);
   lines.push(`- **Scanned At**: \`${report.scannedAt}\``);
   lines.push(
@@ -195,22 +197,22 @@ export function renderMarkdownReport(report: Report, options?: MarkdownReportOpt
       lines.push(`#### [${f.severity.toUpperCase()}] ${f.detectorId} (\`${f.id}\`)`);
       lines.push(`- **Node**: \`${f.nodeId}\``);
       lines.push(`- **Detonation Date**: ${f.detonatesAt ?? 'Indefinite'}`);
-      lines.push(`- **Remediation**: ${f.remediation.suggestion}`);
+      lines.push(`- **Remediation**: ${sanitizeForMarkdownProse(f.remediation.suggestion)}`);
       if (f.remediation.docsUrl) {
         lines.push(`- **Documentation**: [Link](${f.remediation.docsUrl})`);
       }
       lines.push('- **Evidence**:');
       for (const ev of f.evidence) {
+        const safeFile = sanitizeForMarkdownProse(ev.file);
+        const safeMsg = ev.message ? sanitizeForMarkdownProse(ev.message) : '';
         lines.push(
-          `  - \`${ev.file}:${ev.startLine}-${ev.endLine}\`${ev.message ? `: ${ev.message}` : ''}`,
+          `  - \`${safeFile}:${ev.startLine}-${ev.endLine}\`${safeMsg ? `: ${safeMsg}` : ''}`,
         );
         if (ev.snippet) {
-          lines.push('    ```');
-          const safeSnippet = ev.snippet.replace(/```/g, '\\`\\`\\`');
-          for (const sLine of safeSnippet.split(/\r?\n/)) {
-            lines.push(`    ${sLine}`);
+          const neutralizedSnippet = sanitizeForMarkdownProse(ev.snippet);
+          for (const fenceLine of formatSafeMarkdownFence(neutralizedSnippet, '    ')) {
+            lines.push(fenceLine);
           }
-          lines.push('    ```');
         }
       }
       lines.push('');

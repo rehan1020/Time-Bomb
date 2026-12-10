@@ -1,5 +1,6 @@
 import { Report, stableStringify } from '@timebomb/schema';
+import { redactReport } from '@timebomb/redact';
 
 export function renderJsonReport(report: Report): string {
-  return stableStringify(report, 2);
+  return stableStringify(redactReport(report), 2);
 }

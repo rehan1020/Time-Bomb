@@ -63,7 +63,7 @@ export class CertExpiryDetector implements Detector {
                 file: file.path,
                 startLine,
                 endLine,
-                snippet: `Subject: ${cert.subject}\nValid To: ${cert.validTo}`,
+                snippet: `Subject: ${cert.subject}\nIssuer: ${cert.issuer}\nSHA256: ${cert.fingerprint256}\nValid To: ${cert.validTo}`,
                 message: `X.509 certificate expires on ${notAfterIso} (${daysRemaining} days remaining)`,
               },
             ],

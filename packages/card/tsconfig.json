@@ -9,5 +9,5 @@
   },
   "include": ["src/**/*"],
   "exclude": ["test/**/*", "dist/**/*"],
-  "references": [{ "path": "../schema" }]
+  "references": [{ "path": "../schema" }, { "path": "../redact" }]
 }

@@ -1,0 +1,27 @@
+{
+  "name": "@timebomb/redact",
+  "version": "1.0.0",
+  "description": "Secret redaction and sink-aware output sanitization for Timebomb (SAFE-1, SEC-1)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "typecheck:strict": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@timebomb/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
+  }
+}

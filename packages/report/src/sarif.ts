@@ -1,10 +1,12 @@
 import { Report, FindingSeverity, compareCodepoints, stableStringify } from '@timebomb/schema';
+import { redactReport, encodeSarifUri, capSnippet, sanitizeForTerminal } from '@timebomb/redact';
 
 export interface SarifPhysicalLocation {
   artifactLocation: { uri: string };
   region: {
     startLine: number;
     endLine: number;
+    startColumn?: number;
     snippet?: { text: string };
   };
 }
@@ -66,7 +68,8 @@ function mapSeverityToSarif(severity: FindingSeverity): 'error' | 'warning' | 'n
   }
 }
 
-export function renderSarifReport(report: Report): SarifLog {
+export function renderSarifReport(rawReport: Report): SarifLog {
+  const report = redactReport(rawReport);
   const ruleMap = new Map<
     string,
     { id: string; name: string; shortDescription: { text: string }; helpUri?: string }
@@ -83,29 +86,40 @@ export function renderSarifReport(report: Report): SarifLog {
       });
     }
 
-    const locations = f.evidence.map((ev) => ({
-      physicalLocation: {
-        artifactLocation: { uri: ev.file.replace(/\\/g, '/').replace(/^\.\//, '') },
-        region: {
-          startLine: ev.startLine,
-          endLine: ev.endLine,
-          snippet: ev.snippet ? { text: ev.snippet } : undefined,
+    const locations = f.evidence.map((ev) => {
+      const startLine = Math.max(1, Math.trunc(ev.startLine || 1));
+      const endLine = Math.max(startLine, Math.trunc(ev.endLine || startLine));
+      return {
+        physicalLocation: {
+          artifactLocation: { uri: encodeSarifUri(ev.file) },
+          region: {
+            startLine,
+            endLine,
+            startColumn: 1,
+            snippet: ev.snippet ? { text: capSnippet(ev.snippet, 200) } : undefined,
+          },
         },
-      },
-    }));
+      };
+    });
+
+    const baseMsg = sanitizeForTerminal(
+      f.evidence[0]?.message || f.remediation.suggestion || `Timebomb finding ${f.detectorId}`,
+    );
+    const fullMsg = `${baseMsg}${f.detonatesAt ? ` (detonates on ${f.detonatesAt})` : ''}`;
+    const cappedMsg = fullMsg.length > 2000 ? fullMsg.slice(0, 1985) + ' ...[truncated]' : fullMsg;
 
     sarifResults.push({
       ruleId: f.detectorId,
       level: mapSeverityToSarif(f.severity),
       message: {
-        text: `${f.evidence[0]?.message ?? f.remediation.suggestion}${
-          f.detonatesAt ? ` (detonates on ${f.detonatesAt})` : ''
-        }`,
+        text: cappedMsg || `Timebomb finding ${f.detectorId}`,
       },
       locations,
       fixes: [
         {
-          description: { text: f.remediation.suggestion },
+          description: {
+            text: sanitizeForTerminal(f.remediation.suggestion) || 'Review and remediate finding',
+          },
         },
       ],
     });
@@ -122,18 +136,20 @@ export function renderSarifReport(report: Report): SarifLog {
         });
       }
 
+      const diagLine = Math.max(1, Math.trunc(d.line ?? 1));
       sarifResults.push({
         ruleId: d.code,
         level: d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'note',
-        message: { text: d.message },
+        message: { text: sanitizeForTerminal(d.message) || `Diagnostic ${d.code}` },
         locations: d.file
           ? [
               {
                 physicalLocation: {
-                  artifactLocation: { uri: d.file.replace(/\\/g, '/').replace(/^\.\//, '') },
+                  artifactLocation: { uri: encodeSarifUri(d.file) },
                   region: {
-                    startLine: d.line ?? 1,
-                    endLine: d.line ?? 1,
+                    startLine: diagLine,
+                    endLine: diagLine,
+                    startColumn: 1,
                   },
                 },
               },

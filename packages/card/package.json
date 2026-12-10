@@ -18,6 +18,7 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
+    "@timebomb/redact": "workspace:*",
     "@timebomb/schema": "workspace:*"
   },
   "devDependencies": {

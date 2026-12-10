@@ -5,6 +5,7 @@ import { compareCodepoints } from './compare.js';
  * so JSON serialization never emits unpaired surrogate sequences across platforms.
  */
 export function sanitizeLoneSurrogates(input: string): string {
+  if (typeof input !== 'string') return '';
   let out = '';
   let changed = false;
   for (let i = 0; i < input.length; i++) {

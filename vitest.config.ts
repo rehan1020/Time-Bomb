@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@timebomb/schema': path.resolve(__dirname, 'packages/schema/src/index.ts'),
+      '@timebomb/redact': path.resolve(__dirname, 'packages/redact/src/index.ts'),
       '@timebomb/core': path.resolve(__dirname, 'packages/core/src/index.ts'),
       '@timebomb/parsers': path.resolve(__dirname, 'packages/parsers/src/index.ts'),
       '@timebomb/eol-data': path.resolve(__dirname, 'packages/eol-data/src/index.ts'),

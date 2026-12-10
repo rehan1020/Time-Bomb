@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { runPipeline } from '@timebomb/cli';
-import { Report, FindingSeverity } from '@timebomb/schema';
+import { Report, FindingSeverity, stableStringify } from '@timebomb/schema';
+import { redactReport } from '@timebomb/redact';
 
 export interface RepoTarget {
   name: string;
@@ -107,10 +108,11 @@ export async function runCorpusBatch(
         now: options?.now,
       });
 
+      const redacted = redactReport(result.report);
       stats.totalReposScanned++;
-      reports[target.name] = result.report;
+      reports[target.name] = redacted;
 
-      for (const finding of result.report.findings) {
+      for (const finding of redacted.findings) {
         stats.totalFindings++;
         stats.findingsByDetector[finding.detectorId] =
           (stats.findingsByDetector[finding.detectorId] ?? 0) + 1;
@@ -157,7 +159,7 @@ export async function runCorpusBatch(
     fs.mkdirSync(options.outputDir, { recursive: true });
     fs.writeFileSync(
       path.join(options.outputDir, 'summary.json'),
-      JSON.stringify(stats, null, 2),
+      stableStringify(stats, 2),
       'utf-8',
     );
 

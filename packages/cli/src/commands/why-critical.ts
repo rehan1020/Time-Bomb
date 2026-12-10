@@ -1,4 +1,5 @@
 import { runPipeline } from '../pipeline.js';
+import { sanitizeForTerminal } from '@timebomb/redact';
 
 export interface WhyCriticalCommandOptions {
   repoPath: string;
@@ -53,11 +54,11 @@ export async function runWhyCritical(options: WhyCriticalCommandOptions): Promis
   });
 
   const lines: string[] = [];
-  lines.push(`🎯 Criticality Analysis for Entrypoint: ${entryNode.label}`);
+  lines.push(`🎯 Criticality Analysis for Entrypoint: ${sanitizeForTerminal(entryNode.label)}`);
   lines.push(`--------------------------------------------------`);
   lines.push(`• Node ID:    ${entryNode.id}`);
   lines.push(`• Type:       ${entryNode.type}`);
-  lines.push(`• Location:   ${entryNode.location.file}`);
+  lines.push(`• Location:   ${sanitizeForTerminal(entryNode.location.file)}`);
   lines.push(`• Dependency Nodes: ${dependencyNodeIds.size}`);
   lines.push(`• Latent Temporal Vulnerabilities: ${criticalSources.length}`);
 
@@ -73,12 +74,14 @@ export async function runWhyCritical(options: WhyCriticalCommandOptions): Promis
     lines.push(
       `  ${idx + 1}. [${f.severity.toUpperCase()}] ${f.detectorId} (Score: ${score ?? 'N/A'})`,
     );
-    lines.push(`     Target:   ${upstreamNode?.label ?? f.nodeId}`);
-    lines.push(`     File:     ${f.evidence[0]?.file}:${f.evidence[0]?.startLine}`);
+    lines.push(`     Target:   ${sanitizeForTerminal(upstreamNode?.label ?? f.nodeId)}`);
+    lines.push(
+      `     File:     ${sanitizeForTerminal(f.evidence[0]?.file ?? 'unknown')}:${f.evidence[0]?.startLine ?? 1}`,
+    );
     lines.push(
       `     Detonation: ${f.detonatesAt ? `${f.detonatesAt} (${f.daysRemaining} days left)` : 'Indefinite'}`,
     );
-    lines.push(`     Fix:      ${f.remediation.suggestion}`);
+    lines.push(`     Fix:      ${sanitizeForTerminal(f.remediation.suggestion)}`);
   });
 
   return lines.join('\n');

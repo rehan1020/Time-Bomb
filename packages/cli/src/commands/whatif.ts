@@ -1,5 +1,6 @@
 import { runPipeline } from '../pipeline.js';
 import { calculateImpact } from '@timebomb/graph';
+import { sanitizeForTerminal } from '@timebomb/redact';
 
 export interface WhatIfCommandOptions {
   repoPath: string;
@@ -42,7 +43,10 @@ export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> 
       const impact = calculateImpact(f.nodeId, result.graphStore);
       for (const epId of impact.entryPoints) {
         const epNode = result.graphStore.getNode(epId);
-        unionEntryPoints.set(epId, `[${epNode?.type ?? 'entrypoint'}] ${epNode?.label ?? epId}`);
+        unionEntryPoints.set(
+          epId,
+          `[${epNode?.type ?? 'entrypoint'}] ${sanitizeForTerminal(epNode?.label ?? epId)}`,
+        );
       }
       for (const p of impact.paths) {
         for (const e of p.edges) {
@@ -98,9 +102,9 @@ export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> 
   lines.push(`--------------------------------------------------`);
   lines.push(`• Node ID:  ${targetNode.id}`);
   lines.push(`• Type:     ${targetNode.type}`);
-  lines.push(`• Label:    ${targetNode.label}`);
+  lines.push(`• Label:    ${sanitizeForTerminal(targetNode.label)}`);
   lines.push(
-    `• Location: ${targetNode.location.file}:${targetNode.location.startLine}-${targetNode.location.endLine}`,
+    `• Location: ${sanitizeForTerminal(targetNode.location.file)}:${targetNode.location.startLine}-${targetNode.location.endLine}`,
   );
   lines.push(`\n💥 Cascading Blast Radius:`);
   lines.push(`• Hard Reach (requires):    ${impact.hardReach} node(s)`);
@@ -112,7 +116,7 @@ export async function runWhatIf(options: WhatIfCommandOptions): Promise<string> 
     for (const epId of impact.entryPoints) {
       const epNode = result.graphStore.getNode(epId);
       lines.push(
-        `  - [${epNode?.type ?? 'entrypoint'}] ${epNode?.label ?? epId} (${epNode?.location.file ?? 'unknown'})`,
+        `  - [${epNode?.type ?? 'entrypoint'}] ${sanitizeForTerminal(epNode?.label ?? epId)} (${sanitizeForTerminal(epNode?.location.file ?? 'unknown')})`,
       );
     }
   }

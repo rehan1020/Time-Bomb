@@ -8,6 +8,7 @@ export function createPackageVitestConfig(packageDir: string) {
     resolve: {
       alias: {
         '@timebomb/schema': path.resolve(repoRoot, 'packages/schema/src/index.ts'),
+        '@timebomb/redact': path.resolve(repoRoot, 'packages/redact/src/index.ts'),
         '@timebomb/core': path.resolve(repoRoot, 'packages/core/src/index.ts'),
         '@timebomb/parsers': path.resolve(repoRoot, 'packages/parsers/src/index.ts'),
         '@timebomb/eol-data': path.resolve(repoRoot, 'packages/eol-data/src/index.ts'),

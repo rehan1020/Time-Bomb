@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { Report, Finding, compareCodepoints, stableStringify } from '@timebomb/schema';
+import { redactReport, sanitizeForMarkdownProse } from '@timebomb/redact';
 import { GraphStore, reverseTraverse } from '@timebomb/graph';
 import { runPipeline } from '../pipeline.js';
 
@@ -65,7 +66,7 @@ function getDegradedReach(report: Report, findingId: string): number {
 }
 
 function escapeTableCell(value: string): string {
-  return value.replace(/\|/g, '\\|');
+  return sanitizeForMarkdownProse(value, { escapePipes: true });
 }
 
 export async function runDiff(options: DiffCommandOptions): Promise<{
@@ -75,8 +76,8 @@ export async function runDiff(options: DiffCommandOptions): Promise<{
   const baseData = await loadOrScanData(options.base, options.now);
   const headData = await loadOrScanData(options.head, options.now);
 
-  const baseReport = baseData.report;
-  const headReport = headData.report;
+  const baseReport = redactReport(baseData.report);
+  const headReport = redactReport(headData.report);
 
   const baseMap = new Map<string, Finding>();
   for (const f of baseReport.findings) {

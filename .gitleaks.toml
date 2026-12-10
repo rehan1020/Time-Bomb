@@ -1,0 +1,7 @@
+title = "Timebomb repository secret scanning configuration"
+
+[allowlist]
+  description = "Allowlist synthetic test-only certificates and fixture inputs"
+  paths = [
+    '''^fixtures/''',
+  ]
