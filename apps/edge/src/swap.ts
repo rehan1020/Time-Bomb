@@ -1,6 +1,7 @@
 import { stableStringify } from '@timebomb/schema';
+import { isRepoOptedOut, parseGitHubRepoUrl } from './security.js';
 
-export function handleUrlSwap(url: URL): Response {
+export function handleUrlSwap(url: URL, optOutRepos: Set<string> = new Set()): Response {
   const targetUrl = url.searchParams.get('url');
 
   if (!targetUrl) {
@@ -13,28 +14,50 @@ export function handleUrlSwap(url: URL): Response {
     );
   }
 
-  // Sanitize target URL
-  let parsedTarget: URL;
-  try {
-    parsedTarget = new URL(targetUrl);
-  } catch {
-    return new Response(stableStringify({ error: 'Invalid URL provided' }), {
+  const parsed = parseGitHubRepoUrl(targetUrl);
+  if (!parsed.ok) {
+    return new Response(stableStringify({ error: parsed.error }), {
       status: 400,
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
     });
   }
 
-  // Extract repo owner & name if GitHub
-  const parts = parsedTarget.pathname.replace(/^\/|\/$/g, '').split('/');
-  const owner = parts[0] ?? '';
-  const repo = parts[1] ?? '';
+  const queryOptOut = url.searchParams.get('optout');
+  const combinedOptOuts = new Set(optOutRepos);
+  if (queryOptOut) {
+    for (const item of queryOptOut.split(',')) {
+      const clean = item.trim().toLowerCase();
+      if (clean) combinedOptOuts.add(clean);
+    }
+  }
+
+  const ownerRepo = `${parsed.owner}/${parsed.repo}`.toLowerCase();
+  if (isRepoOptedOut(ownerRepo, combinedOptOuts)) {
+    return new Response(
+      stableStringify({
+        error: 'Repository has opted out of public Timebomb indexing',
+        owner: parsed.owner,
+        repo: parsed.repo,
+        optedOut: true,
+      }),
+      {
+        status: 410,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        },
+      },
+    );
+  }
 
   return new Response(
     stableStringify({
-      targetUrl,
-      owner,
-      repo,
-      swapViewerUrl: `/viewer?repo=${encodeURIComponent(targetUrl)}`,
+      targetUrl: parsed.canonicalUrl,
+      canonicalKey: parsed.canonicalKey,
+      owner: parsed.owner,
+      repo: parsed.repo,
+      swapViewerUrl: `/viewer?repo=${encodeURIComponent(parsed.canonicalUrl)}`,
+      notice: 'Automated static analysis; results reflect lower-bound static reach only.',
     }),
     {
       status: 200,

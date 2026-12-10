@@ -1,4 +1,4 @@
-import { TimebombGraph, Report, Node } from '@timebomb/schema';
+import { TimebombGraph, Report, Node, compareCodepoints } from '@timebomb/schema';
 
 export interface LayoutNode {
   id: string;
@@ -29,24 +29,21 @@ export interface CascadeGraphLayout {
   edges: LayoutEdge[];
   maxHop: number;
   ringRadii: number[];
+  truncated: boolean;
+  totalNodes: number;
 }
 
 export function computeCascadeLayout(
   graph: TimebombGraph,
   report?: Report,
-  options?: { width?: number; height?: number },
+  options?: { width?: number; height?: number; maxDisplayNodes?: number },
 ): CascadeGraphLayout {
   const width = options?.width ?? 1200;
   const height = options?.height ?? 1200;
+  const maxDisplayNodes = options?.maxDisplayNodes ?? 500;
   const centerX = width / 2;
   const centerY = height / 2;
 
-  const nodeMap = new Map<string, Node>();
-  for (const n of graph.nodes) {
-    nodeMap.set(n.id, n);
-  }
-
-  // Reach lookup from report
   const reachMap = new Map<string, number>();
   const findingNodeSet = new Set<string>();
   const urgentNodeSet = new Set<string>();
@@ -67,23 +64,41 @@ export function computeCascadeLayout(
     }
   }
 
-  // Adjacency graph
+  // Deterministically cap large 100k+ graphs to top-N priority nodes cleanly
+  const totalNodes = graph.nodes.length;
+  const truncated = totalNodes > maxDisplayNodes;
+  const displayNodes = truncated
+    ? [...graph.nodes]
+        .sort((a, b) => {
+          const fa = findingNodeSet.has(a.id) ? 1 : 0;
+          const fb = findingNodeSet.has(b.id) ? 1 : 0;
+          if (fb !== fa) return fb - fa;
+          const ra = reachMap.get(a.id) ?? 0;
+          const rb = reachMap.get(b.id) ?? 0;
+          if (rb !== ra) return rb - ra;
+          return compareCodepoints(a.id, b.id);
+        })
+        .slice(0, maxDisplayNodes)
+    : [...graph.nodes].sort((a, b) => compareCodepoints(a.id, b.id));
+
+  const keptIds = new Set(displayNodes.map((n) => n.id));
   const outgoing = new Map<string, string[]>();
   const incoming = new Map<string, string[]>();
 
-  for (const n of graph.nodes) {
+  for (const n of displayNodes) {
     outgoing.set(n.id, []);
     incoming.set(n.id, []);
   }
 
   for (const e of graph.edges) {
+    if (!keptIds.has(e.from) || !keptIds.has(e.to)) continue;
     outgoing.get(e.from)?.push(e.to);
     incoming.get(e.to)?.push(e.from);
   }
 
   // Identify entrypoints (hop 0)
   const entryPoints: string[] = [];
-  for (const n of graph.nodes) {
+  for (const n of displayNodes) {
     if (
       n.type === 'endpoint' ||
       n.type === 'cron' ||
@@ -94,12 +109,11 @@ export function computeCascadeLayout(
     }
   }
 
-  // If no natural entrypoints found, pick first node
-  if (entryPoints.length === 0 && graph.nodes.length > 0) {
-    entryPoints.push(graph.nodes[0]!.id);
+  if (entryPoints.length === 0 && displayNodes.length > 0) {
+    entryPoints.push(displayNodes[0]!.id);
   }
 
-  // Compute hop levels via BFS from entrypoints
+  // Compute hop levels via index-pointer BFS
   const hops = new Map<string, number>();
   const queue: Array<{ id: string; hop: number }> = [];
 
@@ -108,8 +122,9 @@ export function computeCascadeLayout(
     queue.push({ id: ep, hop: 0 });
   }
 
-  while (queue.length > 0) {
-    const { id, hop } = queue.shift()!;
+  let head = 0;
+  while (head < queue.length) {
+    const { id, hop } = queue[head++]!;
     const nextHops = outgoing.get(id) ?? [];
     for (const nextId of nextHops) {
       if (!hops.has(nextId)) {
@@ -119,13 +134,11 @@ export function computeCascadeLayout(
     }
   }
 
-  // Any remaining disconnected nodes get hop max+1
   let maxHop = 0;
   for (const h of hops.values()) {
     if (h > maxHop) maxHop = h;
   }
-
-  for (const n of graph.nodes) {
+  for (const n of displayNodes) {
     if (!hops.has(n.id)) {
       hops.set(n.id, maxHop + 1);
     }
@@ -134,18 +147,15 @@ export function computeCascadeLayout(
     maxHop = Math.max(...Array.from(hops.values()));
   }
 
-  // Group nodes by hop ring
   const ringNodes = new Map<number, Node[]>();
   for (let h = 0; h <= maxHop; h++) {
     ringNodes.set(h, []);
   }
-
-  for (const n of graph.nodes) {
+  for (const n of displayNodes) {
     const h = hops.get(n.id) ?? 0;
     ringNodes.get(h)?.push(n);
   }
 
-  // Compute ring radii
   const minRadius = 80;
   const maxRadius = Math.min(width, height) / 2 - 80;
   const radiusStep = maxHop > 0 ? (maxRadius - minRadius) / maxHop : 0;
@@ -155,7 +165,6 @@ export function computeCascadeLayout(
     ringRadii.push(minRadius + h * radiusStep);
   }
 
-  // Position nodes radially
   const layoutNodes: LayoutNode[] = [];
   const coordMap = new Map<string, { x: number; y: number }>();
 
@@ -173,13 +182,13 @@ export function computeCascadeLayout(
       const reach = reachMap.get(node.id) ?? 0;
       const nodeRadius = Math.min(36, Math.max(10, 8 + Math.round(Math.sqrt(reach) * 5)));
 
-      let color = '#94a3b8'; // Default slate
+      let color = '#94a3b8';
       if (urgentNodeSet.has(node.id)) {
-        color = '#f43f5e'; // Red (urgent finding)
+        color = '#f43f5e';
       } else if (findingNodeSet.has(node.id)) {
-        color = '#fb923c'; // Orange (finding)
+        color = '#fb923c';
       } else if (h === 0) {
-        color = '#38bdf8'; // Cyan (entrypoint)
+        color = '#38bdf8';
       }
 
       layoutNodes.push({
@@ -198,9 +207,9 @@ export function computeCascadeLayout(
     });
   }
 
-  // Layout edges
   const layoutEdges: LayoutEdge[] = [];
   for (const e of graph.edges) {
+    if (!keptIds.has(e.from) || !keptIds.has(e.to)) continue;
     const fromCoord = coordMap.get(e.from);
     const toCoord = coordMap.get(e.to);
     if (fromCoord && toCoord) {
@@ -221,5 +230,7 @@ export function computeCascadeLayout(
     edges: layoutEdges,
     maxHop,
     ringRadii,
+    truncated,
+    totalNodes,
   };
 }

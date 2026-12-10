@@ -3,11 +3,13 @@ import { handleBadge } from './badge.js';
 import { handleCard } from './card.js';
 import { handleUrlSwap } from './swap.js';
 
+export * from './security.js';
+
 export async function handleRequest(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const pathname = url.pathname;
 
-  if (pathname === '/badge.svg' || pathname.startsWith('/badge')) {
+  if (pathname === '/badge.svg' || pathname === '/badge.json' || pathname.startsWith('/badge')) {
     return handleBadge(url);
   }
 

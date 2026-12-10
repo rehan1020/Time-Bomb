@@ -8,6 +8,8 @@ export interface CardOptions {
   severity: FindingSeverity;
   hardReach: number;
   degradedReach: number;
+  exactCount?: number;
+  heuristicCount?: number;
   repoRef?: string;
   title?: string;
 }
@@ -22,6 +24,11 @@ const SEVERITY_COLORS: Record<FindingSeverity, { bg: string; text: string; glow:
   info: DEFAULT_SEVERITY_STYLE,
 };
 
+function clampText(raw: string, maxChars: number): string {
+  if (raw.length <= maxChars) return raw;
+  return `${raw.slice(0, Math.max(0, maxChars - 3))}...`;
+}
+
 function escapeSvgText(unsafe: string): string {
   const scrubbed = unsafe
     .replace(/xlink:href\s*=/gi, 'data-blocked-href=')
@@ -31,12 +38,16 @@ function escapeSvgText(unsafe: string): string {
 
 export function renderCountdownCard(options: CardOptions): string {
   const sevConfig = SEVERITY_COLORS[options.severity] ?? DEFAULT_SEVERITY_STYLE;
-  const repo = escapeSvgText(options.repoRef ?? 'repository');
-  const detector = escapeSvgText(options.detectorId);
-  const title = escapeSvgText(options.title ?? `${options.detectorId} Latent Failure`);
+  const repo = escapeSvgText(clampText(options.repoRef ?? 'repository', 48));
+  const detector = escapeSvgText(clampText(options.detectorId, 32));
+  const title = escapeSvgText(
+    clampText(options.title ?? `${options.detectorId} Latent Failure`, 72),
+  );
   const dateStr = escapeSvgText(
     options.detonatesAt ? (options.detonatesAt.split('T')[0] ?? 'Indefinite') : 'Indefinite',
   );
+  const exactCount = options.exactCount ?? 0;
+  const heuristicCount = options.heuristicCount ?? 0;
 
   let countdownText = 'INDEFINITE';
   let countdownSub = 'LATENT RISK DETECTED';
@@ -76,54 +87,49 @@ export function renderCountdownCard(options: CardOptions): string {
     </filter>
   </defs>
 
-  <!-- Background -->
   <rect width="1200" height="630" fill="url(#bg)"/>
-
-  <!-- Outer frame -->
   <rect x="40" y="40" width="1120" height="550" rx="20" fill="#131c31" stroke="url(#card-border)" stroke-width="2"/>
 
-  <!-- Header Bar -->
   <g transform="translate(80, 80)">
-    <text x="0" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="900" fill="#f43f5e" letter-spacing="2">💣 TIMEBOMB</text>
-    <text x="210" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="500" fill="#64748b">| ${repo}</text>
+    <text x="0" y="32" font-family="system-ui, sans-serif" font-size="28" font-weight="900" fill="#f43f5e" letter-spacing="2">TIMEBOMB</text>
+    <text x="210" y="32" font-family="system-ui, sans-serif" font-size="20" font-weight="500" fill="#94a3b8">| ${repo}</text>
 
-    <!-- Severity pill -->
-    <rect x="880" y="6" width="160" height="36" rx="18" fill="${sevConfig.bg}"/>
-    <text x="960" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="bold" fill="${sevConfig.text}" text-anchor="middle" letter-spacing="1">${options.severity.toUpperCase()}</text>
-  </g>
-
-  <!-- Title / Detector -->
-  <g transform="translate(80, 160)">
-    <text x="0" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="34" font-weight="bold" fill="#f8fafc">${title}</text>
-    <text x="0" y="65" font-family="monospace" font-size="20" fill="#94a3b8">Detector: ${detector} • Detonates: ${dateStr}</text>
-  </g>
-
-  <!-- Center Countdown Box -->
-  <g transform="translate(80, 270)">
-    <rect width="480" height="260" rx="16" fill="#090d16" stroke="#334155" stroke-width="2"/>
-    <text x="240" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="56" font-weight="900" fill="${countdownColor}" text-anchor="middle" filter="url(#glow)">${countdownText}</text>
-    <text x="240" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="bold" fill="#64748b" text-anchor="middle" letter-spacing="2">${countdownSub}</text>
-    <text x="240" y="210" font-family="monospace" font-size="16" fill="#94a3b8" text-anchor="middle">Target Date: ${dateStr}</text>
-  </g>
-
-  <!-- Blast Radius Metrics Box -->
-  <g transform="translate(600, 270)">
-    <rect width="520" height="260" rx="16" fill="#090d16" stroke="#334155" stroke-width="2"/>
-    <text x="40" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="bold" fill="#f8fafc" letter-spacing="1">💥 BLAST RADIUS (LOWER BOUND)</text>
-
-    <!-- Hard Reach Stat -->
-    <g transform="translate(40, 85)">
-      <rect width="200" height="130" rx="12" fill="#1e293b"/>
-      <text x="100" y="65" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#f43f5e" text-anchor="middle">${options.hardReach}</text>
-      <text x="100" y="100" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="bold" fill="#94a3b8" text-anchor="middle">HARD CASUALTIES</text>
+    <g transform="translate(880, 0)">
+      <rect width="160" height="40" rx="20" fill="${sevConfig.bg}" filter="url(#glow)"/>
+      <text x="80" y="26" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="${sevConfig.text}" text-anchor="middle" letter-spacing="1">${escapeSvgText(options.severity.toUpperCase())}</text>
     </g>
+  </g>
 
-    <!-- Degraded Reach Stat -->
-    <g transform="translate(280, 85)">
-      <rect width="200" height="130" rx="12" fill="#1e293b"/>
-      <text x="100" y="65" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#fb923c" text-anchor="middle">${options.degradedReach}</text>
-      <text x="100" y="100" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="bold" fill="#94a3b8" text-anchor="middle">DEGRADED CASUALTIES</text>
-    </g>
+  <g transform="translate(80, 180)">
+    <text x="0" y="0" font-family="ui-monospace, monospace" font-size="18" font-weight="700" fill="#38bdf8" letter-spacing="1">${detector}</text>
+    <text x="0" y="45" font-family="system-ui, sans-serif" font-size="34" font-weight="700" fill="#f8fafc">${title}</text>
+  </g>
+
+  <g transform="translate(80, 290)">
+    <rect width="480" height="190" rx="16" fill="#090d16" stroke="#1e293b" stroke-width="2"/>
+    <text x="40" y="95" font-family="system-ui, sans-serif" font-size="68" font-weight="900" fill="${countdownColor}" letter-spacing="-1">${escapeSvgText(countdownText)}</text>
+    <text x="40" y="135" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#94a3b8" letter-spacing="2">${escapeSvgText(countdownSub)}</text>
+    <text x="40" y="165" font-family="ui-monospace, monospace" font-size="14" fill="#64748b">TRIGGER DATE: ${dateStr}</text>
+  </g>
+
+  <g transform="translate(600, 290)">
+    <rect width="520" height="190" rx="16" fill="#090d16" stroke="#1e293b" stroke-width="2"/>
+    <text x="35" y="45" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#94a3b8" letter-spacing="2">BLAST RADIUS &amp; CONFIDENCE</text>
+
+    <text x="35" y="110" font-family="system-ui, sans-serif" font-size="52" font-weight="900" fill="#f43f5e">${options.hardReach}</text>
+    <text x="35" y="140" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#f8fafc">HARD CASUALTIES</text>
+
+    <line x1="260" y1="70" x2="260" y2="155" stroke="#1e293b" stroke-width="2"/>
+
+    <text x="295" y="110" font-family="system-ui, sans-serif" font-size="52" font-weight="900" fill="#fb923c">${options.degradedReach}</text>
+    <text x="295" y="140" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#f8fafc">DEGRADED CASUALTIES</text>
+
+    <text x="35" y="170" font-family="ui-monospace, monospace" font-size="13" fill="#94a3b8">Exact: ${exactCount} | Heuristic: ${heuristicCount}</text>
+  </g>
+
+  <g transform="translate(80, 540)">
+    <text x="0" y="0" font-family="system-ui, sans-serif" font-size="13" fill="#64748b">Automated static analysis (lower-bound reach); verify evidence in full report.</text>
+    <text x="1040" y="0" font-family="ui-monospace, monospace" font-size="13" fill="#475569" text-anchor="end">zero-network • deterministic</text>
   </g>
 </svg>`;
 }

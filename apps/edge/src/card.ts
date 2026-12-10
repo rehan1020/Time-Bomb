@@ -7,8 +7,10 @@ export function handleCard(url: URL): Response {
   const daysStr = url.searchParams.get('days');
   const daysRemaining = daysStr !== null ? parseInt(daysStr, 10) : null;
   const severity = (url.searchParams.get('severity') ?? 'medium') as FindingSeverity;
-  const hardReach = parseInt(url.searchParams.get('hardReach') ?? '0', 10);
-  const degradedReach = parseInt(url.searchParams.get('degradedReach') ?? '0', 10);
+  const hardReach = parseInt(url.searchParams.get('hardReach') ?? '0', 10) || 0;
+  const degradedReach = parseInt(url.searchParams.get('degradedReach') ?? '0', 10) || 0;
+  const exactCount = parseInt(url.searchParams.get('exactCount') ?? '0', 10) || 0;
+  const heuristicCount = parseInt(url.searchParams.get('heuristicCount') ?? '0', 10) || 0;
   const repoRef = url.searchParams.get('repo') ?? 'repository';
   const title = url.searchParams.get('title') ?? undefined;
 
@@ -19,6 +21,8 @@ export function handleCard(url: URL): Response {
     severity,
     hardReach,
     degradedReach,
+    exactCount,
+    heuristicCount,
     repoRef,
     title,
   });
