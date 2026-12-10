@@ -5,10 +5,12 @@ import {
   loadTimebombConfig,
   classifyEnvironment,
   DiskParseCache,
+  TimebombConfig,
   type ScannedFile,
 } from '@timebomb/core';
 import { ParsedFile, checkLongLines } from '@timebomb/parsers';
 import { parseFilesParallelDeterministic } from './workers.js';
+import { applySuppressions, loadBaselineIds } from './suppressions.js';
 import { runAllDetectors, ALL_DETECTORS, type Detector } from '@timebomb/detectors';
 import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
@@ -53,11 +55,14 @@ export interface PipelineOptions {
   maxGraphEdges?: number;
   /** Test-only hook to simulate worker thread failure */
   simulateWorkerFailure?: boolean;
+  /** Optional baseline JSON path of accepted findings */
+  baselinePath?: string;
 }
 
 export interface PipelineResult {
   report: Report;
   graphStore: GraphStore;
+  config: TimebombConfig;
   staleSnapshot: boolean;
   findingScores: Map<string, number>;
   findingBreakdowns: Map<string, ScoreBreakdown>;
@@ -141,7 +146,7 @@ function inferNodeType(detectorId: string): NodeType {
 export async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
   const repoPath = path.resolve(options.repoPath);
   const clock = new TimebombClock(options.now);
-  const config = loadTimebombConfig(options.configPath ?? repoPath);
+  const config = loadTimebombConfig(options.configPath ?? repoPath, process.env, false);
 
   // Stage 1: Walk (or use injected override, always sorted by canonical relativePath)
   const walkResult = options.walkFilesOverride
@@ -705,12 +710,22 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     };
   });
 
+  const baselineIds = options.baselinePath ? loadBaselineIds(options.baselinePath) : undefined;
+  const { activeFindings, suppressedFindings } = applySuppressions({
+    findings: enrichedFindings,
+    parsedFiles,
+    config,
+    clock,
+    baselineIds,
+    graphStore,
+  });
+
   // Stage 6: Propagate
   const impacts: Impact[] = [];
   const findingScores = new Map<string, number>();
   const findingBreakdowns = new Map<string, ScoreBreakdown>();
 
-  for (const finding of enrichedFindings) {
+  for (const finding of activeFindings) {
     const impact = calculateImpact(finding.nodeId, graphStore, { findingId: finding.id });
     impacts.push(impact);
 
@@ -737,7 +752,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   // Primary: highest score first
   // Secondary: daysRemaining ascending (earliest detonation first, indefinite/null last)
   // Tertiary: deterministic finding ID
-  const sortedFindings = [...enrichedFindings].sort((a, b) => {
+  const sortedFindings = [...activeFindings].sort((a, b) => {
     const scoreA = findingScores.get(a.id) ?? 0;
     const scoreB = findingScores.get(b.id) ?? 0;
     const diff = scoreB - scoreA;
@@ -803,7 +818,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   const rawReport: Report = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    repoRef: options.repoRef ?? 'repository',
+    repoRef: options.repoRef ?? config.repoRef ?? 'repository',
     scannedAt: clock.nowIso(),
     clock: {
       now: clock.nowIso(),
@@ -821,6 +836,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       detectedUnanalyzed: [...detectedUnanalyzedTech].sort(compareCodepoints),
     },
     findings: headlineFindings,
+    suppressedFindings: suppressedFindings.length > 0 ? suppressedFindings : undefined,
     beyondHorizonFindings: beyondHorizonFindings.length > 0 ? beyondHorizonFindings : undefined,
     graphStats: {
       nodeCount: graphStore.getAllNodes().length,
@@ -842,6 +858,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   return {
     report,
     graphStore,
+    config,
     staleSnapshot: staleness.isStale,
     findingScores,
     findingBreakdowns,

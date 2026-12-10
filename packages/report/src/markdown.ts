@@ -268,6 +268,22 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
     lines.push('');
   }
 
+  // Suppressed Findings (Auditable Record; Excluded from Active Counts and Gates)
+  if (report.suppressedFindings && report.suppressedFindings.length > 0) {
+    lines.push(`## Suppressed Findings (${report.suppressedFindings.length})`);
+    lines.push('');
+    lines.push('| ID | Detector | Kind | Owner | Until | Reason | Location |');
+    lines.push('|---|---|---|---|---|---|---|');
+    for (const f of report.suppressedFindings) {
+      const sup = f.suppression;
+      const loc = f.evidence[0] ? `${f.evidence[0].file}:${f.evidence[0].startLine}` : 'unknown';
+      lines.push(
+        `| \`${escapeTableCell(f.id.slice(0, 12))}\` | \`${escapeTableCell(f.detectorId)}\` | ${escapeTableCell(sup?.kind ?? 'waiver')} | ${escapeTableCell(sup?.owner ?? '-')} | ${escapeTableCell(sup?.until ?? '-')} | ${escapeTableCell(sup?.reason ?? '-')} | \`${escapeTableCell(loc)}\` |`,
+      );
+    }
+    lines.push('');
+  }
+
   // Diagnostics Section
   if (report.diagnostics && report.diagnostics.length > 0) {
     lines.push('## Diagnostics');

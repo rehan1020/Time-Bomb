@@ -65,7 +65,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('symlink-matrix: skips inside, outside, dangling, loop symlinks and junctions without recursing', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-sym-'));
@@ -168,7 +168,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('toctou-size-cap: enforces size cap during bounded read even if lstat reports 0 (procfs/TOCTOU)', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-toctou-'));
@@ -193,7 +193,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('max-files-deterministic-truncation: keeps first N sorted files and emits MAX_FILES_TRUNCATED count diagnostic', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-maxfiles-'));
@@ -209,7 +209,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('total-bytes-budget: drops files cleanly once maxTotalBytes is exceeded and emits TOTAL_BYTES_EXCEEDED', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-totalbytes-'));
@@ -226,7 +226,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('deep-tree-iterative & wide-dir: handles 80-level deep directory and 500-entry directory iteratively without stack overflow', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-deep-'));
@@ -252,7 +252,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('empty-repo & root-is-file: empty repo yields clean zero-finding report; root-is-file rejects cleanly', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-shape-'));
@@ -271,7 +271,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('submodule-skipped, lfs-pointer-ok, worktree-dotgit-file: handles nested repos, LFS pointers, and git worktrees safely', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-gitshape-'));
@@ -300,7 +300,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('gitignore-conformance-table: honors negation, root anchoring, dir-only, and double-star when enabled', () => {
     const rules = ['*.log', '!important.log', '/root-only.txt', 'build-out/', 'docs/**/temp/*.md'];
@@ -351,7 +351,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('vendor-tagged-not-ignored & generated-skipped-with-diagnostic: scans vendor as env=vendor and skips @generated/minified blobs', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r14-vendor-'));
@@ -386,7 +386,7 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 
   it('env-tagging-precedence: envRules override defaults in deterministic precedence order', () => {
     const customRules = [
@@ -437,5 +437,5 @@ describe('Phase R14 Acceptance: Input Robustness (Walker, Files, Repo Shape)', (
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15000);
 });

@@ -3,7 +3,7 @@
 - **Target Repository**: `helm-basic`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.6.0`
+- **Schema Version**: `1.7.0`
 - **Analyzed Technologies**: `helm`, `kubernetes`
 
 ## Graph & Execution Summary

@@ -193,7 +193,7 @@
   ],
   "repoRef": "cascade-optional",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.6.0",
+  "schemaVersion": "1.7.0",
   "technologyCoverage": {
     "analyzed": [
       "compose",

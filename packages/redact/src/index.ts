@@ -245,6 +245,16 @@ function redactFindingEntry(f: Report['findings'][number], snippetMaxChars: numb
       snippet: ev.snippet !== undefined ? capSnippet(ev.snippet, snippetMaxChars) : undefined,
       message: ev.message !== undefined ? sanitizeForTerminal(ev.message) : undefined,
     })),
+    suppression: f.suppression
+      ? {
+          ...f.suppression,
+          reason: sanitizeForTerminal(f.suppression.reason),
+          owner: f.suppression.owner ? sanitizeForTerminal(f.suppression.owner) : undefined,
+          sourceFile: f.suppression.sourceFile
+            ? sanitizeForTerminal(f.suppression.sourceFile)
+            : undefined,
+        }
+      : undefined,
     remediation: {
       ...f.remediation,
       suggestion: sanitizeForTerminal(f.remediation?.suggestion ?? ''),
@@ -260,6 +270,9 @@ export function redactReport(report: Report, snippetMaxChars = DEFAULT_SNIPPET_C
     ...report,
     repoRef: sanitizeForTerminal(report.repoRef),
     findings: report.findings.map((f) => redactFindingEntry(f, snippetMaxChars)),
+    suppressedFindings: report.suppressedFindings?.map((f) =>
+      redactFindingEntry(f, snippetMaxChars),
+    ),
     beyondHorizonFindings: report.beyondHorizonFindings?.map((f) =>
       redactFindingEntry(f, snippetMaxChars),
     ),

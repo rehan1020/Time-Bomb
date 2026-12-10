@@ -75,6 +75,26 @@ export const FindingRemediationSchema: z.ZodType<FindingRemediation> = z.object(
   docsUrl: z.string().url().optional(),
 });
 
+export interface FindingSuppression {
+  kind: 'inline' | 'config' | 'baseline';
+  reason: string;
+  owner?: string;
+  until?: string;
+  fingerprint?: string;
+  sourceFile?: string;
+  sourceLine?: number;
+}
+
+export const FindingSuppressionSchema: z.ZodType<FindingSuppression> = z.object({
+  kind: z.enum(['inline', 'config', 'baseline']),
+  reason: z.string().min(1),
+  owner: z.string().optional(),
+  until: z.string().optional(),
+  fingerprint: z.string().optional(),
+  sourceFile: z.string().optional(),
+  sourceLine: z.number().int().positive().optional(),
+});
+
 export interface Finding {
   id: string;
   detectorId: string;
@@ -85,6 +105,7 @@ export interface Finding {
   confidence: FindingConfidence;
   status?: FindingStatus;
   env?: Environment;
+  suppression?: FindingSuppression;
   evidence: FindingEvidence[];
   remediation: FindingRemediation;
 }
@@ -107,6 +128,7 @@ export const FindingSchema: z.ZodType<Finding> = z.object({
   }),
   status: z.enum(FINDING_STATUSES).optional(),
   env: z.enum(ENVIRONMENTS).optional(),
+  suppression: FindingSuppressionSchema.optional(),
   evidence: z.array(FindingEvidenceSchema).min(1, 'Finding must carry at least one evidence item'),
   remediation: FindingRemediationSchema,
 });

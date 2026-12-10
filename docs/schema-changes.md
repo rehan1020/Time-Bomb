@@ -2,6 +2,13 @@
 
 This file tracks all changes to the Timebomb domain schema (`packages/schema`).
 
+## Version 1.7.0 (Hardening Phase R20)
+
+- **Additive Changes**:
+  - `Finding`: Added optional `suppression?: { kind, reason, owner?, until?, fingerprint?, sourceFile?, sourceLine? }` for auditable waiver/baseline metadata.
+  - `Report`: Added optional `suppressedFindings?: Finding[]` holding findings muted by active inline comments, config waivers, or baselines so suppressed items remain auditable while excluded from active counts and `--fail-on` gates.
+  - Backward compatibility: Version 1.7.0 validator accepts `1.0.0` through `1.7.0` reports (`SUPPORTED_SCHEMA_VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0']`).
+
 ## Version 1.6.0 (Hardening Phase R19)
 
 - **Additive Changes**:

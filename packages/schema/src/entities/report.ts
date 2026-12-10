@@ -75,6 +75,7 @@ export interface Report {
   eolSnapshot?: EolSnapshotMetadata;
   technologyCoverage?: TechnologyCoverage;
   findings: Finding[];
+  suppressedFindings?: Finding[];
   beyondHorizonFindings?: Finding[];
   graphStats: GraphStats;
   chokepoints: Chokepoint[];
@@ -97,6 +98,7 @@ export const ReportSchema: z.ZodType<Report> = z.object({
   eolSnapshot: EolSnapshotMetadataSchema.optional(),
   technologyCoverage: TechnologyCoverageSchema.optional(),
   findings: z.array(FindingSchema),
+  suppressedFindings: z.array(FindingSchema).optional(),
   beyondHorizonFindings: z.array(FindingSchema).optional(),
   graphStats: GraphStatsSchema,
   chokepoints: z.array(ChokepointSchema),
