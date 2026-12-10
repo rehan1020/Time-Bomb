@@ -4,7 +4,11 @@ const ENV_WEIGHTS_PCT: Record<Environment, number> = {
   prod: 100,
   unknown: 70,
   dev: 40,
+  examples: 30,
+  vendor: 25,
   test: 20,
+  docs: 15,
+  generated: 10,
 };
 
 const TYPE_WEIGHTS_PCT: Record<NodeType, number> = {

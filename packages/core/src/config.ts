@@ -1,7 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseDocument, LineCounter, isSeq, isMap } from 'yaml';
-import { EdgeKind, EdgeConfidence, EdgeFallback, EdgeEvidence } from '@timebomb/schema';
+import {
+  EdgeKind,
+  EdgeConfidence,
+  EdgeFallback,
+  EdgeEvidence,
+  Environment,
+} from '@timebomb/schema';
+
+export interface EnvRule {
+  pattern: string;
+  env: Environment;
+}
 
 export interface ScanLimits {
   maxFileSizeKb: number;
@@ -33,6 +44,9 @@ export interface TimebombConfig {
   version: string;
   repoRef?: string;
   maxLineLength?: number;
+  respectGitignore?: boolean;
+  skipGenerated?: boolean;
+  envRules?: EnvRule[];
   limits: ScanLimits;
   ignore: string[];
   detectors: DetectorConfig;
@@ -41,6 +55,9 @@ export interface TimebombConfig {
 
 export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
   version: '1.0',
+  respectGitignore: false,
+  skipGenerated: true,
+  envRules: [],
   limits: {
     maxFileSizeKb: 1024,
     maxFiles: 10000,
@@ -54,6 +71,18 @@ export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
     '**/node_modules/**',
     '**/.git/**',
     '**/.turbo/**',
+    '**/.venv/**',
+    '**/venv/**',
+    '**/__pycache__/**',
+    '**/target/**',
+    '**/.gradle/**',
+    '**/.next/**',
+    '**/.nuxt/**',
+    '**/coverage/**',
+    '**/.cache/**',
+    '**/site-packages/**',
+    '**/.terraform/**',
+    '**/Pods/**',
     '**/dist/**',
     '**/build/**',
     '**/*.min.js',
@@ -165,6 +194,9 @@ export function loadTimebombConfig(targetPath: string): TimebombConfig {
       version: parsed.version ?? DEFAULT_TIMEBOMB_CONFIG.version,
       repoRef: parsed.repoRef,
       maxLineLength,
+      respectGitignore: parsed.respectGitignore ?? DEFAULT_TIMEBOMB_CONFIG.respectGitignore,
+      skipGenerated: parsed.skipGenerated ?? DEFAULT_TIMEBOMB_CONFIG.skipGenerated,
+      envRules: Array.isArray(parsed.envRules) ? parsed.envRules : DEFAULT_TIMEBOMB_CONFIG.envRules,
       limits: {
         ...DEFAULT_TIMEBOMB_CONFIG.limits,
         ...(parsed.limits ?? {}),

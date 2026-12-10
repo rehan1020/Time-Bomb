@@ -154,7 +154,7 @@
       "type": "module"
     },
     {
-      "env": "prod",
+      "env": "test",
       "id": "node_79d2586c2625db93279e7a492d266228ca9cb6600879d1b120e7fa5cadadeaa5",
       "label": ".github/workflows/ci.yml",
       "location": {
@@ -259,5 +259,5 @@
       "type": "image"
     }
   ],
-  "schemaVersion": "1.1.0"
+  "schemaVersion": "1.2.0"
 }

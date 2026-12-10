@@ -29,6 +29,7 @@
       "daysRemaining": -1,
       "detectorId": "TB-CERT-001",
       "detonatesAt": "2026-12-09T07:05:13.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 19,
@@ -51,6 +52,7 @@
       "daysRemaining": -224,
       "detectorId": "TB-EOL-001",
       "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 1,
@@ -166,5 +168,5 @@
   ],
   "repoRef": "cascade-observes",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.1.0"
+  "schemaVersion": "1.2.0"
 }

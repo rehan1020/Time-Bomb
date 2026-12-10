@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { canonicalizeRepoPath, compareCodepoints } from '@timebomb/schema';
-import { TimebombConfig } from './config.js';
+import { canonicalizeRepoPath, compareCodepoints, type Environment } from '@timebomb/schema';
+import { TimebombConfig, EnvRule } from './config.js';
 
 export interface ScannedFile {
   path: string;
@@ -13,6 +13,7 @@ export interface ScannedFile {
   sizeBytes: number;
   hadBom?: boolean;
   replacedInvalidUtf8?: boolean;
+  envTag?: Environment;
 }
 
 export type SkipReason =
@@ -22,6 +23,12 @@ export type SkipReason =
   | 'total_bytes_exceeded'
   | 'max_files_reached'
   | 'symlink_outside_root'
+  | 'symlink_skipped'
+  | 'non_regular_file'
+  | 'unreadable_file'
+  | 'submodule_skipped'
+  | 'generated_file'
+  | 'bare_repository'
   | 'ignored';
 
 export interface SkippedFile {
@@ -33,6 +40,11 @@ export interface SkippedFile {
 export interface WalkResult {
   files: ScannedFile[];
   skipped: SkippedFile[];
+}
+
+export interface WalkTestHooks {
+  lstatOverride?: (targetPath: string) => fs.Stats;
+  readBoundedOverride?: (targetPath: string, maxBytes: number) => Buffer | null;
 }
 
 /**
@@ -63,16 +75,63 @@ export function isUtf16Buffer(buffer: Buffer): boolean {
 }
 
 /**
- * Sniffs if a file is binary by inspecting the first 8KB for null bytes (0x00).
+ * Sniffs if a file is binary or an archive/document by checking:
+ * 1. Magic signatures (PDF, ZIP, GZIP, PNG, ELF, RAR, 7z, TAR)
+ * 2. NUL bytes in the first 8KB
+ * 3. High ratio (>30%) of non-printable control characters in the first 8KB
  */
 export function isBinaryBuffer(buffer: Buffer): boolean {
-  const checkLen = Math.min(buffer.length, 8000);
-  for (let i = 0; i < checkLen; i++) {
-    if (buffer[i] === 0x00) {
+  if (buffer.length >= 4) {
+    // ZIP/JAR/DOCX (PK\x03\x04)
+    if (buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04) {
+      return true;
+    }
+    // ELF (\x7fELF)
+    if (buffer[0] === 0x7f && buffer[1] === 0x45 && buffer[2] === 0x4c && buffer[3] === 0x46) {
+      return true;
+    }
+    // PNG (\x89PNG)
+    if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+      return true;
+    }
+    // PDF (%PDF-)
+    if (
+      buffer.length >= 5 &&
+      buffer[0] === 0x25 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x44 &&
+      buffer[3] === 0x46 &&
+      buffer[4] === 0x2d
+    ) {
+      return true;
+    }
+    // GZIP (\x1f\x8b)
+    if (buffer[0] === 0x1f && buffer[1] === 0x8b) {
+      return true;
+    }
+    // RAR (Rar!)
+    if (buffer[0] === 0x52 && buffer[1] === 0x61 && buffer[2] === 0x72 && buffer[3] === 0x21) {
       return true;
     }
   }
-  return false;
+  if (buffer.length > 262 && buffer.toString('ascii', 257, 262) === 'ustar') {
+    return true;
+  }
+
+  const checkLen = Math.min(buffer.length, 8000);
+  if (checkLen === 0) return false;
+
+  let controlCount = 0;
+  for (let i = 0; i < checkLen; i++) {
+    const b = buffer[i]!;
+    if (b === 0x00) {
+      return true;
+    }
+    if (b < 0x20 && b !== 0x09 && b !== 0x0a && b !== 0x0d) {
+      controlCount++;
+    }
+  }
+  return controlCount / checkLen > 0.3;
 }
 
 /**
@@ -245,6 +304,199 @@ function getGlobRegex(pattern: string): RegExp {
  * - Double-star-slash-star-dot-ext matches files ending in .ext at any depth
  * - dir/sub matches that exact relative path
  */
+export function matchesGlob(relPath: string, pattern: string): boolean {
+  return getGlobRegex(pattern).test(canonicalizeRepoPath(relPath));
+}
+
+/**
+ * Evaluates Git `.gitignore` semantics (ADR 005):
+ * - Comments (#) and blank lines ignored (escaped \# allowed)
+ * - Trailing spaces stripped unless escaped (\ )
+ * - Negation (!) reverses match
+ * - Trailing slash (/) restricts match to directories
+ * - Leading slash (/) or internal slash anchors to root; otherwise matches at any depth
+ */
+export function matchesGitignore(relPath: string, rules: string[], isDir: boolean): boolean {
+  const norm = canonicalizeRepoPath(relPath);
+  let ignored = false;
+
+  for (const rawRule of rules) {
+    // Strip unescaped trailing spaces
+    const trimmed = rawRule.replace(/(?<!\\) +$/, '');
+    if (!trimmed || trimmed.startsWith('#')) {
+      continue;
+    }
+
+    let pat = trimmed;
+    let negate = false;
+    if (pat.startsWith('!')) {
+      negate = true;
+      pat = pat.slice(1);
+    } else if (pat.startsWith('\\#') || pat.startsWith('\\!')) {
+      pat = pat.slice(1);
+    }
+
+    let dirOnly = false;
+    if (pat.endsWith('/')) {
+      dirOnly = true;
+      pat = pat.slice(0, -1);
+    }
+    if (dirOnly && !isDir) {
+      continue;
+    }
+    if (!pat) continue;
+
+    const rootAnchored = pat.startsWith('/') || pat.includes('/');
+    const cleanPat = pat.startsWith('/') ? pat.slice(1) : pat;
+    const effectivePat = rootAnchored ? cleanPat : `**/${cleanPat}`;
+
+    const matched =
+      getGlobRegex(effectivePat).test(norm) ||
+      (!rootAnchored && norm === cleanPat) ||
+      (dirOnly && getGlobRegex(`${effectivePat}/**`).test(norm));
+
+    if (matched) {
+      ignored = !negate;
+    }
+  }
+
+  return ignored;
+}
+
+/**
+ * Classifies a repository-relative file path into an Environment tag.
+ * Precedence: config.envRules (first match) > vendor > test > docs > examples > dev > prod.
+ */
+export function classifyEnvironment(relPath: string, envRules?: EnvRule[]): Environment {
+  const norm = canonicalizeRepoPath(relPath);
+
+  if (envRules && envRules.length > 0) {
+    for (const rule of envRules) {
+      if (matchesGlob(norm, rule.pattern)) {
+        return rule.env;
+      }
+    }
+  }
+
+  if (/(?:^|\/)(?:vendor|third_party|external)(?:\/|$)/.test(norm)) {
+    return 'vendor';
+  }
+  if (
+    /(?:^|\/)(?:test|tests|__tests__|fixtures|\.github\/workflows)(?:\/|$)/.test(norm) ||
+    /\.(?:test|spec)\.[^/]+$/.test(norm)
+  ) {
+    return 'test';
+  }
+  if (/(?:^|\/)(?:docs|doc)(?:\/|$)/.test(norm)) {
+    return 'docs';
+  }
+  if (/(?:^|\/)(?:examples|example|samples)(?:\/|$)/.test(norm)) {
+    return 'examples';
+  }
+  if (/(?:^|\/)(?:scripts|tools|\.vscode|\.devcontainer)(?:\/|$)/.test(norm)) {
+    return 'dev';
+  }
+  return 'prod';
+}
+
+/**
+ * Detects generated or minified content deterministically.
+ */
+export function isGeneratedOrMinified(relPath: string, content: string): boolean {
+  const norm = canonicalizeRepoPath(relPath);
+  if (norm.endsWith('.min.js') || norm.endsWith('.bundle.js') || norm.endsWith('.map')) {
+    return true;
+  }
+
+  const lines = content.split(/\r\n|\r|\n/);
+  const head = lines.slice(0, 20).join('\n');
+  if (
+    /@generated\b/.test(head) ||
+    /Code generated by .* DO NOT EDIT/i.test(head) ||
+    /DO NOT EDIT\b/.test(head) ||
+    /\/\/# sourceMappingURL=/.test(head) ||
+    /\/\*# sourceMappingURL=/.test(head)
+  ) {
+    return true;
+  }
+
+  if ((lines[0]?.length ?? 0) > 5000 && lines.length <= 3) {
+    // True minified JS/CSS blobs have low whitespace (< 2%) and high syntax punctuation (> 5%),
+    // distinguishing them from files containing a single long string/data line (handled by LINE_TOO_LONG).
+    const sample = lines[0]!.slice(0, 4096);
+    let spaces = 0;
+    let punct = 0;
+    for (let i = 0; i < sample.length; i++) {
+      const ch = sample[i]!;
+      if (ch === ' ' || ch === '\t') spaces++;
+      else if (ch === ';' || ch === ',' || ch === '(' || ch === ')' || ch === '{' || ch === '}') {
+        punct++;
+      }
+    }
+    if (spaces / sample.length < 0.02 && punct / sample.length > 0.05) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Bounded, TOCTOU-safe regular-file reader:
+ * Uses `openSync` + `fstatSync` + chunked reads capped at `maxBytes + 1` so procfs/sparse
+ * or concurrently growing files never cause unbounded allocation or infinite reads.
+ */
+function readFileBounded(
+  filePath: string,
+  maxBytes: number,
+  hooks?: WalkTestHooks,
+):
+  | { status: 'ok'; buffer: Buffer }
+  | { status: 'size_exceeded'; readBytes: number }
+  | { status: 'non_regular' } {
+  if (hooks?.readBoundedOverride) {
+    const custom = hooks.readBoundedOverride(filePath, maxBytes);
+    if (custom !== null) {
+      if (custom.length > maxBytes) {
+        return { status: 'size_exceeded', readBytes: custom.length };
+      }
+      return { status: 'ok', buffer: custom };
+    }
+  }
+
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const fstat = fs.fstatSync(fd);
+    if (!fstat.isFile()) {
+      return { status: 'non_regular' };
+    }
+    if (fstat.size > maxBytes) {
+      return { status: 'size_exceeded', readBytes: fstat.size };
+    }
+
+    const chunks: Buffer[] = [];
+    let totalRead = 0;
+    const chunkSize = 65536;
+    const scratch = Buffer.allocUnsafe(chunkSize);
+
+    while (true) {
+      const remaining = maxBytes + 1 - totalRead;
+      const toRead = Math.min(chunkSize, remaining);
+      if (toRead <= 0) break;
+      const bytesRead = fs.readSync(fd, scratch, 0, toRead, totalRead);
+      if (bytesRead === 0) break;
+      totalRead += bytesRead;
+      if (totalRead > maxBytes) {
+        return { status: 'size_exceeded', readBytes: totalRead };
+      }
+      chunks.push(Buffer.from(scratch.subarray(0, bytesRead)));
+    }
+
+    return { status: 'ok', buffer: Buffer.concat(chunks, totalRead) };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function isIgnored(relPath: string, ignorePatterns: string[]): boolean {
   const normalized = canonicalizeRepoPath(relPath);
   for (const pattern of ignorePatterns) {
@@ -257,11 +509,13 @@ function isIgnored(relPath: string, ignorePatterns: string[]): boolean {
 }
 
 /**
- * Recursively walks a repository directory deterministically.
+ * Iteratively walks a repository directory deterministically (R14: zero recursion stack overflow,
+ * safe non-regular/symlink/submodule/TOCTOU handling, optional .gitignore support).
  */
 export async function walkRepository(
   repoRoot: string,
   config: TimebombConfig,
+  hooks?: WalkTestHooks,
 ): Promise<WalkResult> {
   const resolvedRoot = path.resolve(repoRoot);
   const files: ScannedFile[] = [];
@@ -270,31 +524,113 @@ export async function walkRepository(
   const maxTotalBytes = config.limits.maxTotalBytes ?? 50 * 1024 * 1024;
   let totalBytesRead = 0;
 
+  const lstatFn = hooks?.lstatOverride ?? ((p: string) => fs.lstatSync(p));
+
   if (!fs.existsSync(resolvedRoot)) {
     throw new Error(`Repository root does not exist: ${resolvedRoot}`);
   }
+  const rootStat = lstatFn(resolvedRoot);
+  if (rootStat.isFile()) {
+    throw new Error(`Repository root is a file, expected a directory: ${resolvedRoot}`);
+  }
+  if (!rootStat.isDirectory()) {
+    throw new Error(`Repository root is not a directory: ${resolvedRoot}`);
+  }
 
-  // Collect all file paths recursively
+  // Detect bare git repository (HEAD + objects + refs without working tree source files)
+  if (
+    fs.existsSync(path.join(resolvedRoot, 'HEAD')) &&
+    fs.existsSync(path.join(resolvedRoot, 'objects')) &&
+    fs.existsSync(path.join(resolvedRoot, 'refs')) &&
+    !fs.existsSync(path.join(resolvedRoot, '.git'))
+  ) {
+    skipped.push({
+      path: '.',
+      reason: 'bare_repository',
+      details: 'Bare git repository has no checked-out working tree to scan',
+    });
+    return { files, skipped };
+  }
+
+  // Optional .gitignore support (ADR 005: opt-in via respectGitignore + presence of .git)
+  let gitignoreRules: string[] = [];
+  if (config.respectGitignore && fs.existsSync(path.join(resolvedRoot, '.git'))) {
+    const gitignorePath = path.join(resolvedRoot, '.gitignore');
+    if (fs.existsSync(gitignorePath) && lstatFn(gitignorePath).isFile()) {
+      gitignoreRules = fs.readFileSync(gitignorePath, 'utf-8').split(/\r\n|\r|\n/);
+    }
+  }
+
+  // Iterative DFS stack traversal (avoids call-stack overflow on arbitrarily deep trees)
   const allEntries: string[] = [];
+  const dirStack: string[] = [resolvedRoot];
 
-  function traverse(currentDir: string): void {
-    const entries = fs.readdirSync(currentDir, { withFileTypes: true });
-    // Sort entries deterministically by canonical codepoint name
-    entries.sort((a, b) => compareCodepoints(a.name, b.name));
+  while (dirStack.length > 0) {
+    const currentDir = dirStack.pop()!;
+    let dirEntries: fs.Dirent[];
+    try {
+      dirEntries = fs.readdirSync(currentDir, { withFileTypes: true });
+    } catch (err) {
+      const rawRel = path
+        .relative(resolvedRoot, currentDir)
+        .replace(/\\/g, '/')
+        .replace(/^\.\//, '');
+      skipped.push({
+        path: canonicalizeRepoPath(rawRel) || '.',
+        reason: 'unreadable_file',
+        details: `Directory read failed: ${String(err)}`,
+      });
+      continue;
+    }
 
-    for (const entry of entries) {
+    dirEntries.sort((a, b) => compareCodepoints(a.name, b.name));
+
+    // Check if a subdirectory is a nested repository or submodule (.git present inside subdir)
+    if (currentDir !== resolvedRoot && dirEntries.some((e) => e.name === '.git')) {
+      const rawRel = path
+        .relative(resolvedRoot, currentDir)
+        .replace(/\\/g, '/')
+        .replace(/^\.\//, '');
+      skipped.push({
+        path: canonicalizeRepoPath(rawRel),
+        reason: 'submodule_skipped',
+        details: 'Skipped nested repository or git submodule without descending',
+      });
+      continue;
+    }
+
+    const subdirsToPush: string[] = [];
+
+    for (const entry of dirEntries) {
+      // Root worktree .git file or .git directory: never read or traverse
+      if (currentDir === resolvedRoot && entry.name === '.git') {
+        skipped.push({ path: '.git', reason: 'ignored' });
+        continue;
+      }
+
       const fullPath = path.join(currentDir, entry.name);
       const rawRel = path.relative(resolvedRoot, fullPath).replace(/\\/g, '/').replace(/^\.\//, '');
       const relPath = canonicalizeRepoPath(rawRel);
 
-      // Check ignore
       if (isIgnored(relPath, config.ignore)) {
         skipped.push({ path: relPath, reason: 'ignored' });
         continue;
       }
 
-      // Check symlink safety
-      if (entry.isSymbolicLink()) {
+      let st: fs.Stats;
+      try {
+        st = lstatFn(fullPath);
+      } catch (err) {
+        skipped.push({
+          path: relPath,
+          reason: 'unreadable_file',
+          details: `lstat failed: ${String(err)}`,
+        });
+        continue;
+      }
+
+      // Symlink & junction safety: never follow symlinks by default
+      if (st.isSymbolicLink() || entry.isSymbolicLink()) {
         try {
           const realTarget = fs.realpathSync(fullPath);
           const relToRoot = path
@@ -303,23 +639,42 @@ export async function walkRepository(
             .replace(/^\.\//, '');
           if (relToRoot.startsWith('..') || path.isAbsolute(relToRoot)) {
             skipped.push({ path: relPath, reason: 'symlink_outside_root' });
-            continue;
+          } else {
+            skipped.push({ path: relPath, reason: 'symlink_skipped' });
           }
         } catch {
           skipped.push({ path: relPath, reason: 'symlink_outside_root' });
-          continue;
         }
+        continue;
       }
 
-      if (entry.isDirectory()) {
-        traverse(fullPath);
-      } else if (entry.isFile()) {
+      const isDir = st.isDirectory();
+      if (!isDir && !st.isFile()) {
+        skipped.push({
+          path: relPath,
+          reason: 'non_regular_file',
+          details: 'Skipped non-regular filesystem entry (FIFO, socket, or device)',
+        });
+        continue;
+      }
+
+      if (gitignoreRules.length > 0 && matchesGitignore(relPath, gitignoreRules, isDir)) {
+        skipped.push({ path: relPath, reason: 'ignored' });
+        continue;
+      }
+
+      if (isDir) {
+        subdirsToPush.push(fullPath);
+      } else {
         allEntries.push(fullPath);
       }
     }
-  }
 
-  traverse(resolvedRoot);
+    // Push in reverse sorted order so stack pop visits directories in sorted codepoint order
+    for (let i = subdirsToPush.length - 1; i >= 0; i--) {
+      dirStack.push(subdirsToPush[i]!);
+    }
+  }
 
   // Sort collected files lexicographically by canonical relative path for cross-platform determinism
   allEntries.sort((a, b) => {
@@ -345,17 +700,26 @@ export async function walkRepository(
     }
 
     try {
-      const stat = fs.statSync(filePath);
-      if (stat.size > maxBytes) {
+      const readRes = readFileBounded(filePath, maxBytes, hooks);
+      if (readRes.status === 'non_regular') {
+        skipped.push({
+          path: relativePath,
+          reason: 'non_regular_file',
+          details: 'Skipped non-regular file during open',
+        });
+        continue;
+      }
+      if (readRes.status === 'size_exceeded') {
         skipped.push({
           path: relativePath,
           reason: 'size_exceeded',
-          details: `Size ${stat.size}B exceeds cap ${maxBytes}B`,
+          details: `Size ${readRes.readBytes}B exceeds cap ${maxBytes}B`,
         });
         continue;
       }
 
-      if (totalBytesRead + stat.size > maxTotalBytes) {
+      const buffer = readRes.buffer;
+      if (totalBytesRead + buffer.length > maxTotalBytes) {
         skipped.push({
           path: relativePath,
           reason: 'total_bytes_exceeded',
@@ -363,8 +727,6 @@ export async function walkRepository(
         });
         continue;
       }
-
-      const buffer = fs.readFileSync(filePath);
 
       if (isUtf16Buffer(buffer)) {
         skipped.push({
@@ -381,8 +743,17 @@ export async function walkRepository(
       }
 
       const decoded = decodeUtf8Deterministic(buffer);
+      if (config.skipGenerated !== false && isGeneratedOrMinified(relativePath, decoded.content)) {
+        skipped.push({
+          path: relativePath,
+          reason: 'generated_file',
+          details: 'Generated or minified file skipped by heuristic',
+        });
+        continue;
+      }
+
       const contentHash = createHash('sha256').update(decoded.content).digest('hex');
-      totalBytesRead += stat.size;
+      totalBytesRead += buffer.length;
 
       files.push({
         path: filePath,
@@ -390,15 +761,16 @@ export async function walkRepository(
         rawRelativePath,
         content: decoded.content,
         contentHash,
-        sizeBytes: stat.size,
+        sizeBytes: buffer.length,
         hadBom: decoded.hadBom,
         replacedInvalidUtf8: decoded.replacedInvalidUtf8,
+        envTag: classifyEnvironment(relativePath, config.envRules),
       });
     } catch (err) {
       skipped.push({
         path: relativePath,
-        reason: 'binary_file',
-        details: `Read failed: ${String(err)}`,
+        reason: 'unreadable_file',
+        details: `Read failed: ${err instanceof Error ? err.message : String(err)}`,
       });
     }
   }

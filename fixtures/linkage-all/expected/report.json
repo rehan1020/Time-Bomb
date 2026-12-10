@@ -47,6 +47,7 @@
       "daysRemaining": -1,
       "detectorId": "TB-CERT-001",
       "detonatesAt": "2026-12-09T07:05:13.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 19,
@@ -69,6 +70,7 @@
       "daysRemaining": -224,
       "detectorId": "TB-EOL-001",
       "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 1,
@@ -91,6 +93,7 @@
       "daysRemaining": -1288,
       "detectorId": "TB-GHA-001",
       "detonatesAt": "2023-06-01T00:00:00.000Z",
+      "env": "test",
       "evidence": [
         {
           "endLine": 9,
@@ -113,6 +116,7 @@
       "daysRemaining": -224,
       "detectorId": "TB-EOL-001",
       "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 1,
@@ -135,6 +139,7 @@
       "daysRemaining": -90,
       "detectorId": "TB-KEY-001",
       "detonatesAt": "2026-09-11T10:44:16.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 25,
@@ -157,6 +162,7 @@
       "daysRemaining": -10,
       "detectorId": "TB-TODO-001",
       "detonatesAt": "2026-11-30T00:00:00.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 9,
@@ -179,6 +185,7 @@
       "daysRemaining": 21,
       "detectorId": "TB-LICENSE-001",
       "detonatesAt": "2026-12-31T00:00:00.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 12,
@@ -201,6 +208,7 @@
       "daysRemaining": 21,
       "detectorId": "TB-DATE-001",
       "detonatesAt": "2026-12-31T00:00:00.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 4,
@@ -223,6 +231,7 @@
       "daysRemaining": 4058,
       "detectorId": "TB-Y2038-001",
       "detonatesAt": "2038-01-19T03:14:07.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 15,
@@ -245,6 +254,7 @@
       "daysRemaining": null,
       "detectorId": "TB-DST-001",
       "detonatesAt": null,
+      "env": "prod",
       "evidence": [
         {
           "endLine": 18,
@@ -267,6 +277,7 @@
       "daysRemaining": null,
       "detectorId": "TB-LEAP-001",
       "detonatesAt": null,
+      "env": "prod",
       "evidence": [
         {
           "endLine": 21,
@@ -289,6 +300,7 @@
       "daysRemaining": null,
       "detectorId": "TB-CRON-001",
       "detonatesAt": null,
+      "env": "test",
       "evidence": [
         {
           "endLine": 4,
@@ -620,5 +632,5 @@
   ],
   "repoRef": "linkage-all",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.1.0"
+  "schemaVersion": "1.2.0"
 }

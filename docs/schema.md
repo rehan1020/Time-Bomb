@@ -1,7 +1,7 @@
 # Timebomb Domain Schema Reference
 
-- **Current Schema Version**: `1.0.0`
-- **Supported Schema Versions**: `1.0.0`
+- **Current Schema Version**: `1.2.0`
+- **Supported Schema Versions**: `1.0.0, 1.1.0, 1.2.0`
 
 ## 1. Node Entity
 
@@ -13,7 +13,7 @@ A **Node** represents any discrete, inspectable asset or program element tracked
 | `type`     | Enum                      | Element kind: `cert`, `key`, `dependency`, `image`, `module`, `function`, `env`, `flag`, `cron`, `workflow`, `job`, `service`, `endpoint`, `external` |
 | `label`    | `string`                  | Human-readable label (e.g. filename, service name, function name)                                                                                     |
 | `location` | `Location`                | Source location: `file`, `startLine`, `endLine`, optional columns                                                                                     |
-| `env`      | Enum                      | Environment scope: `prod`, `test`, `dev`, `unknown`                                                                                                   |
+| `env`      | Enum                      | Environment scope: `prod`, `test`, `dev`, `docs`, `examples`, `vendor`, `generated`, `unknown`                                                        |
 | `meta`     | `Record<string, unknown>` | Extensible metadata dictionary                                                                                                                        |
 
 ## 2. Edge Entity
@@ -70,7 +70,7 @@ The top-level output emitted by the `timebomb scan` CLI command.
 
 | Field           | Type           | Description                                                  |
 | --------------- | -------------- | ------------------------------------------------------------ |
-| `schemaVersion` | `string`       | Target schema version (`1.0.0`)                              |
+| `schemaVersion` | `string`       | Target schema version (`1.2.0`)                              |
 | `repoRef`       | `string`       | Repository URL or commit ref                                 |
 | `scannedAt`     | `string`       | ISO 8601 timestamp of scan execution                         |
 | `clock`         | `ClockInfo`    | Clock timestamp and simulation status                        |
@@ -85,7 +85,7 @@ Complete serialized dependency graph representation.
 
 | Field           | Type                      | Description                     |
 | --------------- | ------------------------- | ------------------------------- |
-| `schemaVersion` | `string`                  | Target schema version (`1.0.0`) |
+| `schemaVersion` | `string`                  | Target schema version (`1.2.0`) |
 | `createdAt`     | `string`                  | Optional creation timestamp     |
 | `nodes`         | `Node[]`                  | All extracted graph nodes       |
 | `edges`         | `Edge[]`                  | All extracted dependency edges  |

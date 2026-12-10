@@ -83,5 +83,16 @@ describe('Report Entity & Schema', () => {
       expect(parseResult110.data.schemaVersion).toBe('1.1.0');
       expect(parseResult110.data.diagnostics?.length).toBe(1);
     }
+
+    // 3. 1.2.0 with expanded environments validates cleanly
+    const report120 = {
+      ...report110,
+      schemaVersion: '1.2.0',
+    };
+    const parseResult120 = ReportSchema.safeParse(report120);
+    expect(parseResult120.success).toBe(true);
+    if (parseResult120.success) {
+      expect(parseResult120.data.schemaVersion).toBe('1.2.0');
+    }
   });
 });

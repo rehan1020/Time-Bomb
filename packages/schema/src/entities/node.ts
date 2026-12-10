@@ -18,7 +18,16 @@ export const NODE_TYPES = [
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
 
-export const ENVIRONMENTS = ['prod', 'test', 'dev', 'unknown'] as const;
+export const ENVIRONMENTS = [
+  'prod',
+  'test',
+  'dev',
+  'docs',
+  'examples',
+  'vendor',
+  'generated',
+  'unknown',
+] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 
 export interface Location {

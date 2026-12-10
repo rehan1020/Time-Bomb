@@ -26,6 +26,7 @@
       "daysRemaining": -224,
       "detectorId": "TB-EOL-001",
       "detonatesAt": "2026-04-30T00:00:00.000Z",
+      "env": "prod",
       "evidence": [
         {
           "endLine": 1,
@@ -61,5 +62,5 @@
   ],
   "repoRef": "cascade-unresolved",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.1.0"
+  "schemaVersion": "1.2.0"
 }

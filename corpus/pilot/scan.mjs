@@ -75,6 +75,7 @@ export async function runPilotScan(options) {
     'startLine',
     'endLine',
     'findingId',
+    'env',
     'label',
     'notes',
   ];
@@ -122,6 +123,7 @@ export async function runPilotScan(options) {
           startLine,
           endLine,
           findingId: finding.id,
+          env: finding.env ?? '',
           label: '',
           notes: '',
         });
@@ -155,6 +157,7 @@ export async function runPilotScan(options) {
         String(r.startLine),
         String(r.endLine),
         r.findingId,
+        r.env,
         r.label,
         r.notes,
       ]

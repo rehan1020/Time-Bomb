@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ENVIRONMENTS, type Environment } from './node.js';
 
 export const FINDING_SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'] as const;
 export type FindingSeverity = (typeof FINDING_SEVERITIES)[number];
@@ -42,6 +43,7 @@ export interface Finding {
   daysRemaining: number | null;
   severity: FindingSeverity;
   confidence: FindingConfidence;
+  env?: Environment;
   evidence: FindingEvidence[];
   remediation: FindingRemediation;
 }
@@ -62,6 +64,7 @@ export const FindingSchema: z.ZodType<Finding> = z.object({
       message: `Invalid finding confidence. Must be one of: ${FINDING_CONFIDENCES.join(', ')}`,
     }),
   }),
+  env: z.enum(ENVIRONMENTS).optional(),
   evidence: z.array(FindingEvidenceSchema).min(1, 'Finding must carry at least one evidence item'),
   remediation: FindingRemediationSchema,
 });

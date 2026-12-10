@@ -1,5 +1,6 @@
 import { Node, Edge, createModuleNodeId, createDependencyNodeId } from '@timebomb/schema';
 import { splitLines } from '@timebomb/parsers';
+import { classifyEnvironment } from '@timebomb/core';
 import path from 'node:path';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
@@ -26,7 +27,7 @@ export class ImportsExtractor implements Extractor {
         type: 'module',
         label: rel,
         location: { file: file.path, startLine: 1, endLine: splitLines(file.content).lines.length },
-        env: file.path.includes('test') ? 'test' : 'prod',
+        env: classifyEnvironment(rel, context.config?.envRules),
       });
 
       // Extract package.json runtime and dependencies

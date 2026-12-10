@@ -3,6 +3,7 @@ import {
   walkRepository,
   TimebombClock,
   loadTimebombConfig,
+  classifyEnvironment,
   type ScannedFile,
 } from '@timebomb/core';
 import { parseFile, ParsedFile, checkLongLines } from '@timebomb/parsers';
@@ -11,7 +12,7 @@ import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
 import { checkDefaultSnapshotStaleness } from '@timebomb/eol-data';
-import type { Report, Impact, Node, NodeType, Diagnostic } from '@timebomb/schema';
+import type { Report, Impact, Node, NodeType, Diagnostic, Environment } from '@timebomb/schema';
 import {
   CURRENT_SCHEMA_VERSION,
   createModuleNodeId,
@@ -172,6 +173,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   const diagnostics: Diagnostic[] = [];
 
   // Record deterministic skip, encoding, path collision, and portability diagnostics
+  let maxFilesTruncatedCount = 0;
   for (const skipped of walkResult.skipped) {
     if (skipped.reason === 'utf16_encoding') {
       diagnostics.push({
@@ -191,9 +193,85 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         line: 1,
         severity: 'warning',
       });
+    } else if (skipped.reason === 'max_files_reached') {
+      maxFilesTruncatedCount++;
+    } else if (skipped.reason === 'non_regular_file') {
+      diagnostics.push({
+        code: 'NON_REGULAR_FILE_SKIPPED',
+        message:
+          skipped.details ?? `Skipped non-regular file: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'warning',
+      });
+    } else if (skipped.reason === 'unreadable_file') {
+      diagnostics.push({
+        code: 'UNREADABLE_FILE_SKIPPED',
+        message:
+          skipped.details ?? `Skipped unreadable file: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'warning',
+      });
+    } else if (skipped.reason === 'submodule_skipped') {
+      diagnostics.push({
+        code: 'SUBMODULE_SKIPPED',
+        message:
+          skipped.details ??
+          `Skipped nested repository/submodule: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (skipped.reason === 'generated_file') {
+      diagnostics.push({
+        code: 'GENERATED_FILE_SKIPPED',
+        message:
+          skipped.details ??
+          `Skipped generated/minified file: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (skipped.reason === 'symlink_outside_root') {
+      diagnostics.push({
+        code: 'SYMLINK_OUTSIDE_ROOT',
+        message:
+          skipped.details ??
+          `Skipped symlink pointing outside root: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'warning',
+      });
+    } else if (skipped.reason === 'symlink_skipped') {
+      diagnostics.push({
+        code: 'SYMLINK_SKIPPED',
+        message:
+          skipped.details ?? `Skipped symbolic link: ${sanitizePathForDisplay(skipped.path)}`,
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (skipped.reason === 'bare_repository') {
+      diagnostics.push({
+        code: 'BARE_REPOSITORY',
+        message: skipped.details ?? 'Repository appears to be a bare git repository',
+        file: sanitizePathForDisplay(skipped.path),
+        line: 1,
+        severity: 'info',
+      });
     }
   }
 
+  if (maxFilesTruncatedCount > 0) {
+    diagnostics.push({
+      code: 'MAX_FILES_TRUNCATED',
+      message: `Repository exceeded maxFiles limit (${config.limits.maxFiles}); ${maxFilesTruncatedCount} additional file(s) were truncated deterministically`,
+      severity: 'warning',
+    });
+  }
+
+  const fileEnvMap = new Map<string, Environment>();
   const byLowerPath = new Map<string, string[]>();
   const byNfcPath = new Map<string, string[]>();
   for (const file of files) {
@@ -201,6 +279,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       .replace(/\\/g, '/')
       .replace(/^\.\//, '');
     const nfcRel = canonicalizeRepoPath(rawRel);
+    fileEnvMap.set(nfcRel, file.envTag ?? classifyEnvironment(nfcRel, config.envRules));
     const lowerRel = nfcRel.toLowerCase();
 
     const lowerList = byLowerPath.get(lowerRel) ?? [];
@@ -397,6 +476,10 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         line: ev?.startLine,
         severity: 'warning',
       });
+      const resolvedEnv: Environment = ev?.file
+        ? (fileEnvMap.get(canonicalizeRepoPath(ev.file)) ??
+          classifyEnvironment(ev.file, config.envRules))
+        : 'unknown';
       const virtualNode: Node = {
         id: finding.nodeId,
         type: inferNodeType(finding.detectorId),
@@ -406,7 +489,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
           startLine: ev?.startLine ?? 1,
           endLine: ev?.endLine ?? 1,
         },
-        env: 'unknown',
+        env: resolvedEnv,
         meta: { detectorId: finding.detectorId, unresolved: true },
       };
       graphStore.addNode(virtualNode);
@@ -433,12 +516,26 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     }
   }
 
+  const enrichedFindings = rawFindings.map((finding) => {
+    const evFile = finding.evidence[0]?.file;
+    const env: Environment =
+      finding.env ??
+      (evFile
+        ? (fileEnvMap.get(canonicalizeRepoPath(evFile)) ??
+          classifyEnvironment(evFile, config.envRules))
+        : 'unknown');
+    return {
+      ...finding,
+      env,
+    };
+  });
+
   // Stage 6: Propagate
   const impacts: Impact[] = [];
   const findingScores = new Map<string, number>();
   const findingBreakdowns = new Map<string, ScoreBreakdown>();
 
-  for (const finding of rawFindings) {
+  for (const finding of enrichedFindings) {
     const impact = calculateImpact(finding.nodeId, graphStore, { findingId: finding.id });
     impacts.push(impact);
 
@@ -449,7 +546,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         type: inferNodeType(finding.detectorId),
         label: finding.detectorId,
         location: { file: finding.evidence[0]?.file ?? '', startLine: 1, endLine: 1 },
-        env: 'unknown',
+        env: finding.env ?? 'unknown',
       } as Node);
 
     const scoreResult = scoreFinding(finding, impact, node, graphStore);
@@ -465,7 +562,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   // Primary: highest score first
   // Secondary: daysRemaining ascending (earliest detonation first, indefinite/null last)
   // Tertiary: deterministic finding ID
-  const sortedFindings = [...rawFindings].sort((a, b) => {
+  const sortedFindings = [...enrichedFindings].sort((a, b) => {
     const scoreA = findingScores.get(a.id) ?? 0;
     const scoreB = findingScores.get(b.id) ?? 0;
     const diff = scoreB - scoreA;

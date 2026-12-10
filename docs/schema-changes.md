@@ -2,6 +2,13 @@
 
 This file tracks all changes to the Timebomb domain schema (`packages/schema`).
 
+## Version 1.2.0 (Hardening Phase R14)
+
+- **Additive Changes**:
+  - `Environment`: Expanded enum to `['prod', 'test', 'dev', 'docs', 'examples', 'vendor', 'generated', 'unknown']`.
+  - `Finding`: Added optional `env?: Environment` field carrying the path/override environment classification.
+  - Backward compatibility: Version 1.2.0 validator accepts `1.0.0`, `1.1.0`, and `1.2.0` reports (`SUPPORTED_SCHEMA_VERSIONS = ['1.0.0', '1.1.0', '1.2.0']`).
+
 ## Version 1.1.0 (Hardening Phase R7c)
 
 - **Additive Changes**:
