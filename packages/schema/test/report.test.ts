@@ -124,5 +124,17 @@ describe('Report Entity & Schema', () => {
     if (parseResult140.success) {
       expect(parseResult140.data.schemaVersion).toBe('1.4.0');
     }
+
+    // 6. 1.5.0 with technologyCoverage validates cleanly
+    const report150 = {
+      ...report140,
+      schemaVersion: '1.5.0',
+      technologyCoverage: { analyzed: ['docker'], detectedUnanalyzed: ['terraform'] },
+    };
+    const parseResult150 = ReportSchema.safeParse(report150);
+    expect(parseResult150.success).toBe(true);
+    if (parseResult150.success) {
+      expect(parseResult150.data.schemaVersion).toBe('1.5.0');
+    }
   });
 });

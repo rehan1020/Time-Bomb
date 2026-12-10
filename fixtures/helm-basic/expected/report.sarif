@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "descriptor": {
+                "id": "HELM_TEMPLATE_NOT_RENDERED"
+              },
+              "level": "note",
+              "message": {
+                "text": "helm-template-not-rendered: Helm chart at \".\" contains Go templates evaluated statically only (helm binary never executed)"
+              }
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Chart.yaml"
+                },
+                "region": {
+                  "endLine": 1,
+                  "startColumn": 1,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "helm-template-not-rendered: Helm chart at \".\" contains Go templates evaluated statically only (helm binary never executed)"
+          },
+          "ruleId": "HELM_TEMPLATE_NOT_RENDERED"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/timebomb-dev/timebomb",
+          "name": "Timebomb",
+          "rules": [
+            {
+              "id": "HELM_TEMPLATE_NOT_RENDERED",
+              "name": "HELM_TEMPLATE_NOT_RENDERED",
+              "shortDescription": {
+                "text": "Timebomb diagnostic HELM_TEMPLATE_NOT_RENDERED"
+              }
+            }
+          ],
+          "version": "1.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

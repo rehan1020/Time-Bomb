@@ -3,3 +3,4 @@ export * from './detect.js';
 export * from './cache.js';
 export * from './parse.js';
 export * from './lines.js';
+export { safeParseYamlDocuments } from './parsers/yaml.js';

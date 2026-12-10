@@ -20,6 +20,7 @@ const FIXTURES = [
   'cascade-unresolved',
   'cascade-declared',
   'linkage-all',
+  'helm-basic',
 ];
 
 async function updateGoldens() {

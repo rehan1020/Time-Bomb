@@ -552,6 +552,7 @@
             {
               "evidence": {
                 "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "endLine": 2,
                 "file": "Dockerfile",
                 "line": 2,
                 "snippetRef": "COPY certs/server.crt /app/certs/server.crt"
@@ -583,6 +584,7 @@
             {
               "evidence": {
                 "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "endLine": 2,
                 "file": "Dockerfile",
                 "line": 2,
                 "snippetRef": "COPY certs/server.crt /app/certs/server.crt"
@@ -603,6 +605,7 @@
             {
               "evidence": {
                 "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "endLine": 2,
                 "file": "Dockerfile",
                 "line": 2,
                 "snippetRef": "COPY certs/server.crt /app/certs/server.crt"
@@ -653,5 +656,14 @@
   ],
   "repoRef": "linkage-all",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.4.0"
+  "schemaVersion": "1.5.0",
+  "technologyCoverage": {
+    "analyzed": [
+      "compose",
+      "docker",
+      "github-actions",
+      "javascript"
+    ],
+    "detectedUnanalyzed": []
+  }
 }

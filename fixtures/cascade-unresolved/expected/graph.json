@@ -5,6 +5,7 @@
       "confidence": "static-heuristic",
       "evidence": {
         "description": "Dockerfile references unresolved certificate asset nonexistent/cert.pem",
+        "endLine": 3,
         "file": "Dockerfile",
         "line": 3,
         "snippetRef": "COPY nonexistent/cert.pem /etc/ssl/certs/cert.pem"
@@ -69,5 +70,5 @@
       "type": "image"
     }
   ],
-  "schemaVersion": "1.4.0"
+  "schemaVersion": "1.5.0"
 }

@@ -1,0 +1,6 @@
+replicaCount: 2
+image:
+  repository: node
+  tag: '18-alpine'
+tls:
+  secretName: api-tls-secret

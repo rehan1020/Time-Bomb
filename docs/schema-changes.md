@@ -2,6 +2,12 @@
 
 This file tracks all changes to the Timebomb domain schema (`packages/schema`).
 
+## Version 1.5.0 (Hardening Phase R17)
+
+- **Additive Changes**:
+  - `Report`: Added optional `technologyCoverage?: { analyzed: string[]; detectedUnanalyzed: string[] }` reporting analyzed technologies vs detected-unanalyzed IaC/build files.
+  - Backward compatibility: Version 1.5.0 validator accepts `1.0.0` through `1.5.0` reports (`SUPPORTED_SCHEMA_VERSIONS = ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0']`).
+
 ## Version 1.4.0 (Hardening Phase R16)
 
 - **Additive Changes**:

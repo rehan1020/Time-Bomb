@@ -141,6 +141,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   );
 
   // Stage 2: Parse
+  const analyzedTech = new Set<string>();
   const parsedFiles: ParsedFile[] = [];
   for (let i = 0; i < files.length; i++) {
     const file = files[i]!;
@@ -156,6 +157,15 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       maxLines: config.limits.maxLinesPerFile,
       maxBytes: config.limits.maxFileSizeKb * 1024,
     });
+    const pfLang = parsed.language;
+    if (pfLang === 'javascript' || pfLang === 'typescript' || pfLang === 'python') {
+      analyzedTech.add(pfLang);
+    } else if (
+      pfLang === 'yaml' &&
+      /(?:^|\n)kind:\s*(?:Deployment|Service|Ingress|CronJob|Secret|ConfigMap)\b/.test(file.content)
+    ) {
+      analyzedTech.add('kubernetes');
+    }
     parsedFiles.push(parsed);
   }
 
@@ -283,6 +293,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     });
   }
 
+  const detectedUnanalyzedTech = new Set<string>();
   const fileEnvMap = new Map<string, Environment>();
   const byLowerPath = new Map<string, string[]>();
   const byNfcPath = new Map<string, string[]>();
@@ -291,8 +302,74 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       .replace(/\\/g, '/')
       .replace(/^\.\//, '');
     const nfcRel = canonicalizeRepoPath(rawRel);
+    const baseLower = nfcRel.split('/').pop()?.toLowerCase() ?? '';
     fileEnvMap.set(nfcRel, file.envTag ?? classifyEnvironment(nfcRel, config.envRules));
     const lowerRel = nfcRel.toLowerCase();
+
+    // Technology coverage & unsupported-tech diagnostics (R17)
+    if (baseLower === 'dockerfile' || baseLower.startsWith('dockerfile.')) {
+      analyzedTech.add('docker');
+    } else if (/^(?:docker-compose|compose)(?:\.[a-z0-9_-]+)?\.ya?ml$/.test(baseLower)) {
+      analyzedTech.add('compose');
+    } else if (baseLower === 'chart.yaml' || baseLower === 'chart.yml') {
+      analyzedTech.add('helm');
+    } else if (lowerRel.includes('.github/workflows')) {
+      analyzedTech.add('github-actions');
+    } else if (baseLower.endsWith('.tf') || baseLower.endsWith('.tfvars')) {
+      detectedUnanalyzedTech.add('terraform');
+      diagnostics.push({
+        code: 'UNSUPPORTED_TECH_DETECTED',
+        message: `terraform-files-present-not-analyzed: ${sanitizePathForDisplay(nfcRel)} (Terraform/HCL resources are out of scope)`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (baseLower === 'pulumi.yaml' || baseLower === 'pulumi.yml') {
+      detectedUnanalyzedTech.add('pulumi');
+      diagnostics.push({
+        code: 'UNSUPPORTED_TECH_DETECTED',
+        message: `Pulumi project manifest ${sanitizePathForDisplay(nfcRel)} is out of scope`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (baseLower.endsWith('.bicep')) {
+      detectedUnanalyzedTech.add('bicep');
+      diagnostics.push({
+        code: 'UNSUPPORTED_TECH_DETECTED',
+        message: `Azure Bicep file ${sanitizePathForDisplay(nfcRel)} is out of scope`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (baseLower === 'flake.nix' || baseLower.endsWith('.nix')) {
+      detectedUnanalyzedTech.add('nix');
+      diagnostics.push({
+        code: 'UNSUPPORTED_TECH_DETECTED',
+        message: `Nix configuration ${sanitizePathForDisplay(nfcRel)} is out of scope`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (baseLower === 'build.bazel' || baseLower === 'workspace.bazel') {
+      detectedUnanalyzedTech.add('bazel');
+      diagnostics.push({
+        code: 'UNSUPPORTED_TECH_DETECTED',
+        message: `Bazel build definition ${sanitizePathForDisplay(nfcRel)} is out of scope`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'info',
+      });
+    } else if (file.content.includes('AWSTemplateFormatVersion')) {
+      detectedUnanalyzedTech.add('cloudformation');
+      diagnostics.push({
+        code: 'UNSUPPORTED_TECH_DETECTED',
+        message: `CloudFormation template ${sanitizePathForDisplay(nfcRel)} is out of scope`,
+        file: sanitizePathForDisplay(nfcRel),
+        line: 1,
+        severity: 'info',
+      });
+    }
 
     const lowerList = byLowerPath.get(lowerRel) ?? [];
     if (!lowerList.includes(rawRel)) lowerList.push(rawRel);
@@ -656,6 +733,10 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       fetchDate: eolSnapshot.fetchDate ?? eolSnapshot.generatedAt,
       checksum: eolSnapshot.checksum,
       stale: staleness.isStale,
+    },
+    technologyCoverage: {
+      analyzed: [...analyzedTech].sort(compareCodepoints),
+      detectedUnanalyzed: [...detectedUnanalyzedTech].sort(compareCodepoints),
     },
     findings: headlineFindings,
     beyondHorizonFindings: beyondHorizonFindings.length > 0 ? beyondHorizonFindings : undefined,

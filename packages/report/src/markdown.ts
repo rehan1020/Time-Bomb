@@ -26,6 +26,19 @@ export function renderMarkdownReport(rawReport: Report, options?: MarkdownReport
     `- **Clock**: \`${report.clock.now}\` (${report.clock.isSimulated ? 'Simulated --now' : 'Real-time'})`,
   );
   lines.push(`- **Schema Version**: \`${report.schemaVersion}\``);
+  if (report.technologyCoverage?.analyzed && report.technologyCoverage.analyzed.length > 0) {
+    lines.push(
+      `- **Analyzed Technologies**: ${report.technologyCoverage.analyzed.map((t) => `\`${escapeTableCell(t)}\``).join(', ')}`,
+    );
+  }
+  if (
+    report.technologyCoverage?.detectedUnanalyzed &&
+    report.technologyCoverage.detectedUnanalyzed.length > 0
+  ) {
+    lines.push(
+      `- **Detected Unanalyzed Technologies**: ${report.technologyCoverage.detectedUnanalyzed.map((t) => `\`${escapeTableCell(t)}\``).join(', ')}`,
+    );
+  }
   lines.push('');
 
   // Summary Metrics

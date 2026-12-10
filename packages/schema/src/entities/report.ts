@@ -56,6 +56,16 @@ export const EolSnapshotMetadataSchema: z.ZodType<EolSnapshotMetadata> = z.objec
   stale: z.boolean().optional(),
 });
 
+export interface TechnologyCoverage {
+  analyzed: string[];
+  detectedUnanalyzed: string[];
+}
+
+export const TechnologyCoverageSchema: z.ZodType<TechnologyCoverage> = z.object({
+  analyzed: z.array(z.string()),
+  detectedUnanalyzed: z.array(z.string()),
+});
+
 export interface Report {
   schemaVersion: SupportedSchemaVersion;
   repoRef: string;
@@ -63,6 +73,7 @@ export interface Report {
   clock: ClockInfo;
   horizonDays?: number;
   eolSnapshot?: EolSnapshotMetadata;
+  technologyCoverage?: TechnologyCoverage;
   findings: Finding[];
   beyondHorizonFindings?: Finding[];
   graphStats: GraphStats;
@@ -82,6 +93,7 @@ export const ReportSchema: z.ZodType<Report> = z.object({
   clock: ClockInfoSchema,
   horizonDays: z.number().int().nonnegative().optional(),
   eolSnapshot: EolSnapshotMetadataSchema.optional(),
+  technologyCoverage: TechnologyCoverageSchema.optional(),
   findings: z.array(FindingSchema),
   beyondHorizonFindings: z.array(FindingSchema).optional(),
   graphStats: GraphStatsSchema,

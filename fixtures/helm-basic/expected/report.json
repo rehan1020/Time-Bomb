@@ -1,0 +1,52 @@
+{
+  "chokepoints": [
+    {
+      "label": "Secret/api-tls-secret",
+      "nodeId": "node_9f71d700fec765864899070e10b6cefb09b4746da8a4b8a474cc7baa61c7a4d4",
+      "reach": 1,
+      "score": 0.94
+    },
+    {
+      "label": "node:18-alpine",
+      "nodeId": "node_2f057adb3f1943d4c50b1c05614f650fc0732559cc0641c8e92d7f87b20416ca",
+      "reach": 1,
+      "score": 0.88
+    }
+  ],
+  "clock": {
+    "isSimulated": true,
+    "now": "2026-12-10T00:00:00.000Z"
+  },
+  "diagnostics": [
+    {
+      "code": "HELM_TEMPLATE_NOT_RENDERED",
+      "file": "Chart.yaml",
+      "line": 1,
+      "message": "helm-template-not-rendered: Helm chart at \".\" contains Go templates evaluated statically only (helm binary never executed)",
+      "severity": "info"
+    }
+  ],
+  "eolSnapshot": {
+    "checksum": "sha256:76a2ae653d4a3cb2505651a4db02e1a07908d47a87ae97d69b0337d096bc9425",
+    "fetchDate": "2026-11-01T00:00:00.000Z",
+    "id": "endoflife-2026-11-01",
+    "stale": true
+  },
+  "findings": [],
+  "graphStats": {
+    "edgeCount": 2,
+    "nodeCount": 6
+  },
+  "horizonDays": 730,
+  "impacts": [],
+  "repoRef": "helm-basic",
+  "scannedAt": "2026-12-10T00:00:00.000Z",
+  "schemaVersion": "1.5.0",
+  "technologyCoverage": {
+    "analyzed": [
+      "helm",
+      "kubernetes"
+    ],
+    "detectedUnanalyzed": []
+  }
+}

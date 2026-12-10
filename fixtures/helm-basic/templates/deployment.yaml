@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: { { include "helm-basic.fullname" . } }
+spec:
+  replicas: { { .Values.replicaCount } }
+  template:
+    spec:
+      containers:
+        - name: web
+          image: node:18-alpine
+      volumes:
+        - name: certs
+          secret:
+            secretName: api-tls-secret

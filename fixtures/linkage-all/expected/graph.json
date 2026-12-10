@@ -83,6 +83,7 @@
       "confidence": "static-heuristic",
       "evidence": {
         "description": "Dockerfile copies certificate asset certs/server.crt into image",
+        "endLine": 2,
         "file": "Dockerfile",
         "line": 2,
         "snippetRef": "COPY certs/server.crt /app/certs/server.crt"
@@ -259,5 +260,5 @@
       "type": "image"
     }
   ],
-  "schemaVersion": "1.4.0"
+  "schemaVersion": "1.5.0"
 }

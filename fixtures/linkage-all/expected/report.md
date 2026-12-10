@@ -3,7 +3,8 @@
 - **Target Repository**: `linkage-all`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.4.0`
+- **Schema Version**: `1.5.0`
+- **Analyzed Technologies**: `compose`, `docker`, `github-actions`, `javascript`
 
 ## Graph & Execution Summary
 

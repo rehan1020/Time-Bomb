@@ -1,0 +1,101 @@
+{
+  "createdAt": "2026-12-10T00:00:00.000Z",
+  "edges": [
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Helm template statically declares container image node:18-alpine",
+        "file": "templates/deployment.yaml",
+        "line": 11,
+        "snippetRef": "image: node:18-alpine"
+      },
+      "fallback": "none",
+      "from": "node_ca9d750a624020620770943456b3436e44f18a76be68baed4f33a6711059063d",
+      "kind": "requires",
+      "to": "node_2f057adb3f1943d4c50b1c05614f650fc0732559cc0641c8e92d7f87b20416ca"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Helm template statically references Secret api-tls-secret",
+        "file": "templates/deployment.yaml",
+        "line": 15,
+        "snippetRef": "secretName: api-tls-secret"
+      },
+      "fallback": "none",
+      "from": "node_ca9d750a624020620770943456b3436e44f18a76be68baed4f33a6711059063d",
+      "kind": "requires",
+      "to": "node_9f71d700fec765864899070e10b6cefb09b4746da8a4b8a474cc7baa61c7a4d4"
+    }
+  ],
+  "metadata": "helm-basic",
+  "nodes": [
+    {
+      "env": "prod",
+      "id": "node_0d32865a454d5cd4303e817a9b7a5dc4e820306b00b704e621d212cd52c312d9",
+      "label": "templates/deployment.yaml",
+      "location": {
+        "endLine": 16,
+        "file": "templates/deployment.yaml",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_13aca5794fd7e0ebbee839503e7368baaff13ed64de2a36edfe6427b162494b1",
+      "label": "values.yaml",
+      "location": {
+        "endLine": 7,
+        "file": "values.yaml",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_2f057adb3f1943d4c50b1c05614f650fc0732559cc0641c8e92d7f87b20416ca",
+      "label": "node:18-alpine",
+      "location": {
+        "endLine": 11,
+        "file": "templates/deployment.yaml",
+        "startLine": 11
+      },
+      "type": "image"
+    },
+    {
+      "env": "prod",
+      "id": "node_9f71d700fec765864899070e10b6cefb09b4746da8a4b8a474cc7baa61c7a4d4",
+      "label": "Secret/api-tls-secret",
+      "location": {
+        "endLine": 15,
+        "file": "templates/deployment.yaml",
+        "startLine": 15
+      },
+      "type": "key"
+    },
+    {
+      "env": "prod",
+      "id": "node_b32559cbdb2e25683af7797bbf565c59736bbb75cc4a0da25b55320bf86d402e",
+      "label": "Chart.yaml",
+      "location": {
+        "endLine": 7,
+        "file": "Chart.yaml",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_ca9d750a624020620770943456b3436e44f18a76be68baed4f33a6711059063d",
+      "label": "HelmChart/root",
+      "location": {
+        "endLine": 1,
+        "file": "Chart.yaml",
+        "startLine": 1
+      },
+      "type": "external"
+    }
+  ],
+  "schemaVersion": "1.5.0"
+}

@@ -62,7 +62,7 @@ export function parseFile(filePath: string, content: string, options?: ParseOpti
           break;
         }
         case 'json': {
-          const res = parseJsonContent(normalizedContent);
+          const res = parseJsonContent(normalizedContent, options?.relativePath ?? filePath);
           resultAst = res.ast;
           diagnostics = res.diagnostics;
           break;

@@ -183,6 +183,7 @@
             {
               "evidence": {
                 "description": "Dockerfile copies certificate asset certs/server.crt into image",
+                "endLine": 3,
                 "file": "Dockerfile",
                 "line": 3,
                 "snippetRef": "COPY certs/server.crt /etc/ssl/certs/server.crt"
@@ -204,5 +205,13 @@
   ],
   "repoRef": "cascade-declared",
   "scannedAt": "2026-12-10T00:00:00.000Z",
-  "schemaVersion": "1.4.0"
+  "schemaVersion": "1.5.0",
+  "technologyCoverage": {
+    "analyzed": [
+      "compose",
+      "docker",
+      "javascript"
+    ],
+    "detectedUnanalyzed": []
+  }
 }
