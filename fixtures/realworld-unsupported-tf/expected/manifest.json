@@ -1,0 +1,6 @@
+{
+  "expectedDetectors": [],
+  "minFindings": 0,
+  "minHardReach": 0,
+  "expectedDiagnosticCodes": ["UNSUPPORTED_TECH_DETECTED"]
+}

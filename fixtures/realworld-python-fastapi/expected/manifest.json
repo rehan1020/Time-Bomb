@@ -1,0 +1,5 @@
+{
+  "expectedDetectors": ["TB-EOL-001", "TB-GHA-001", "TB-CRON-001"],
+  "minFindings": 3,
+  "minHardReach": 1
+}
