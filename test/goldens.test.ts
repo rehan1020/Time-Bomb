@@ -25,6 +25,7 @@ const FIXTURES = [
   'cascade-declared',
   'linkage-all',
   'helm-basic',
+  'callgraph-basic',
 ] as const;
 
 describe('Phase R7d Acceptance: Stored Goldens Verification', () => {

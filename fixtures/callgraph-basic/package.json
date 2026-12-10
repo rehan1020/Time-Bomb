@@ -1,0 +1,10 @@
+{
+  "name": "callgraph-basic-app",
+  "version": "1.0.0",
+  "imports": {
+    "#internal/helpers": "./src/helpers.ts"
+  },
+  "engines": {
+    "node": "18.x"
+  }
+}

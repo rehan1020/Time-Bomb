@@ -158,6 +158,18 @@ export function isJsoncPath(filePath?: string): boolean {
   );
 }
 
+export function parseJsonValue(
+  content: string,
+  filePath?: string,
+): { value: unknown; error?: string } {
+  const parseText = isJsoncPath(filePath) ? stripJsoncCommentsAndTrailingCommas(content) : content;
+  try {
+    return { value: JSON.parse(parseText) as unknown };
+  } catch (err) {
+    return { value: undefined, error: String(err) };
+  }
+}
+
 export function parseJsonContent(
   content: string,
   filePath?: string,

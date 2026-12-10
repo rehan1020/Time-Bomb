@@ -21,6 +21,7 @@ const FIXTURES = [
   'cascade-declared',
   'linkage-all',
   'helm-basic',
+  'callgraph-basic',
 ];
 
 async function updateGoldens() {

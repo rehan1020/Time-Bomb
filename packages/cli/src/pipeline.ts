@@ -485,6 +485,39 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     diagnostics.push(...extraction.diagnostics);
   }
 
+  // Forward file parse error diagnostics (if not already emitted by an extractor)
+  // and record affected files for the parse-error-region confidence policy (ADR 007).
+  const filesWithParseErrors = new Set<string>();
+  const existingDiagKeys = new Set(
+    diagnostics.map((d) => `${d.code}|${d.file ?? ''}|${d.line ?? 0}`),
+  );
+  for (const parsed of parsedFiles) {
+    const fileRel = canonicalizeRepoPath(parsed.relativePath ?? parsed.path);
+    for (const pd of parsed.diagnostics) {
+      if (pd.severity === 'error') {
+        filesWithParseErrors.add(fileRel);
+        const code =
+          parsed.language === 'yaml'
+            ? 'YAML_PARSE_ERROR'
+            : parsed.language === 'json'
+              ? 'JSON_PARSE_ERROR'
+              : 'PARSE_ERROR';
+        const line = pd.line ?? 1;
+        const key = `${code}|${fileRel}|${line}`;
+        if (!existingDiagKeys.has(key)) {
+          existingDiagKeys.add(key);
+          diagnostics.push({
+            code,
+            message: pd.message,
+            file: fileRel,
+            line,
+            severity: pd.severity,
+          });
+        }
+      }
+    }
+  }
+
   for (const node of extraction.nodes) {
     graphStore.addNode(node);
   }
@@ -611,14 +644,19 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
 
   const enrichedFindings = rawFindings.map((finding) => {
     const evFile = finding.evidence[0]?.file;
+    const normEvFile = evFile ? canonicalizeRepoPath(evFile) : undefined;
     const env: Environment =
       finding.env ??
-      (evFile
-        ? (fileEnvMap.get(canonicalizeRepoPath(evFile)) ??
-          classifyEnvironment(evFile, config.envRules))
+      (normEvFile
+        ? (fileEnvMap.get(normEvFile) ?? classifyEnvironment(evFile!, config.envRules))
         : 'unknown');
+    const downgradedConfidence =
+      normEvFile && filesWithParseErrors.has(normEvFile) && finding.confidence === 'exact'
+        ? 'heuristic'
+        : finding.confidence;
     return {
       ...finding,
+      confidence: downgradedConfidence,
       env,
     };
   });

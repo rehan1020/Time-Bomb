@@ -1,0 +1,141 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "descriptor": {
+                "id": "UNRESOLVED_DYNAMIC_IMPORT"
+              },
+              "level": "warning",
+              "message": {
+                "text": "Non-literal dynamic import/require (import(pluginName)) cannot be statically resolved"
+              }
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "fixes": [
+            {
+              "description": {
+                "text": "Update engines.node field to an active LTS release."
+              }
+            }
+          ],
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "endLine": 1,
+                  "snippet": {
+                    "text": "\"node\": \"18.x\""
+                  },
+                  "startColumn": 1,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "engines.node \"18.x\" (cycle 18, EOL 2025-04-30, snapshot 2026-11-01) — semver range \"18.x\" has lowest satisfying cycle \"18\" (bounded) (detonates on 2025-04-30T00:00:00.000Z)"
+          },
+          "ruleId": "TB-EOL-001"
+        },
+        {
+          "fixes": [
+            {
+              "description": {
+                "text": "Address the pending work flagged by \"TODO(2026-06-01)\"."
+              }
+            }
+          ],
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/helpers.ts"
+                },
+                "region": {
+                  "endLine": 8,
+                  "snippet": {
+                    "text": "// TODO(2026-06-01): migrate audit storage"
+                  },
+                  "startColumn": 1,
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Temporal comment marker set for 2026-06-01 has expired (detonates on 2026-06-01T00:00:00.000Z)"
+          },
+          "ruleId": "TB-TODO-001"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/server.ts"
+                },
+                "region": {
+                  "endLine": 18,
+                  "startColumn": 1,
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Non-literal dynamic import/require (import(pluginName)) cannot be statically resolved"
+          },
+          "ruleId": "UNRESOLVED_DYNAMIC_IMPORT"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/timebomb-dev/timebomb",
+          "name": "Timebomb",
+          "rules": [
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+              "id": "TB-EOL-001",
+              "name": "TB-EOL-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-EOL-001"
+              }
+            },
+            {
+              "helpUri": "https://docs.timebomb.dev/detectors/TB-TODO-001",
+              "id": "TB-TODO-001",
+              "name": "TB-TODO-001",
+              "shortDescription": {
+                "text": "Timebomb detector TB-TODO-001"
+              }
+            },
+            {
+              "id": "UNRESOLVED_DYNAMIC_IMPORT",
+              "name": "UNRESOLVED_DYNAMIC_IMPORT",
+              "shortDescription": {
+                "text": "Timebomb diagnostic UNRESOLVED_DYNAMIC_IMPORT"
+              }
+            }
+          ],
+          "version": "1.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -5,12 +5,12 @@ import { parseFile } from '../packages/parsers/dist/index.js';
 import { TimebombClock, DEFAULT_TIMEBOMB_CONFIG } from '../packages/core/dist/index.js';
 
 const inputs = {
-  'repeating_100k': 'const secretKey = "' + 'A'.repeat(100000) + '";\n',
-  'repeating_1M': 'const secretKey = "' + 'A'.repeat(1000000) + '";\n',
-  'digits_50k': 'const num = ' + '9'.repeat(50000) + ';\n',
-  'assign_100k': 'a=1;'.repeat(25000) + '\n',
-  'quotes_20k': '"'.repeat(20000) + '\n',
-  'backslashes_20k': '\\'.repeat(20000) + '\n',
+  repeating_100k: 'const secretKey = "' + 'A'.repeat(100000) + '";\n',
+  repeating_1M: 'const secretKey = "' + 'A'.repeat(1000000) + '";\n',
+  digits_50k: 'const num = ' + '9'.repeat(50000) + ';\n',
+  assign_100k: 'a=1;'.repeat(25000) + '\n',
+  quotes_20k: '"'.repeat(20000) + '\n',
+  backslashes_20k: '\\'.repeat(20000) + '\n',
 };
 
 const clock = new TimebombClock('2026-12-10T00:00:00.000Z');
@@ -19,7 +19,16 @@ const clock = new TimebombClock('2026-12-10T00:00:00.000Z');
 for (const detector of ALL_DETECTORS) {
   const p = parseFile('test.js', 'const x = 1;\n');
   detector.detect({
-    files: [{ path: 'test.js', relativePath: 'test.js', content: 'const x = 1;\n', contentHash: 'h', sizeBytes: 13, language: p.language }],
+    files: [
+      {
+        path: 'test.js',
+        relativePath: 'test.js',
+        content: 'const x = 1;\n',
+        contentHash: 'h',
+        sizeBytes: 13,
+        language: p.language,
+      },
+    ],
     clock,
     config: DEFAULT_TIMEBOMB_CONFIG,
   });
@@ -27,7 +36,16 @@ for (const detector of ALL_DETECTORS) {
 for (const extractor of ALL_EXTRACTORS) {
   const p = parseFile('test.js', 'const x = 1;\n');
   extractor.extract({
-    files: [{ path: 'test.js', relativePath: 'test.js', content: 'const x = 1;\n', contentHash: 'h', sizeBytes: 13, language: p.language }],
+    files: [
+      {
+        path: 'test.js',
+        relativePath: 'test.js',
+        content: 'const x = 1;\n',
+        contentHash: 'h',
+        sizeBytes: 13,
+        language: p.language,
+      },
+    ],
     config: DEFAULT_TIMEBOMB_CONFIG,
   });
 }

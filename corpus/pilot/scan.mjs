@@ -44,13 +44,17 @@ export async function runPilotScan(options) {
     clonesDir.startsWith('ssh:') ||
     clonesDir.startsWith('ftp:')
   ) {
-    throw new Error(`Zero-network violation: clones directory must be a local path, got remote URL: ${clonesDir}`);
+    throw new Error(
+      `Zero-network violation: clones directory must be a local path, got remote URL: ${clonesDir}`,
+    );
   }
 
   const resolvedClonesDir = path.resolve(clonesDir);
   const outDir = path.resolve(options.outDir);
   const now = options.now;
-  const optOutFile = options.optOutFile ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../opt-out.txt');
+  const optOutFile =
+    options.optOutFile ??
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../opt-out.txt');
 
   if (!fs.existsSync(resolvedClonesDir)) {
     throw new Error(`Clones directory does not exist: ${resolvedClonesDir}`);
@@ -95,7 +99,11 @@ export async function runPilotScan(options) {
       fs.existsSync(path.join(repoPath, 'opt-out.txt'));
 
     if (localOptOut || isOptedOut(repoName, optOutList)) {
-      skippedRows.push([repoName, 'opted_out', '.timebomb-pilot-opt-out present or listed in opt-out list']);
+      skippedRows.push([
+        repoName,
+        'opted_out',
+        '.timebomb-pilot-opt-out present or listed in opt-out list',
+      ]);
       continue;
     }
 
@@ -147,31 +155,32 @@ export async function runPilotScan(options) {
   skippedRows.sort((a, b) => compareCodepoints(a[0], b[0]));
 
   // Write labels.csv
-  const labelsCsv = [
-    labelsHeader.join(','),
-    ...labelRows.map((r) =>
-      [
-        r.repo,
-        r.detector,
-        r.file,
-        String(r.startLine),
-        String(r.endLine),
-        r.findingId,
-        r.env,
-        r.label,
-        r.notes,
-      ]
-        .map(escapeCsvField)
-        .join(','),
-    ),
-  ].join('\n') + '\n';
+  const labelsCsv =
+    [
+      labelsHeader.join(','),
+      ...labelRows.map((r) =>
+        [
+          r.repo,
+          r.detector,
+          r.file,
+          String(r.startLine),
+          String(r.endLine),
+          r.findingId,
+          r.env,
+          r.label,
+          r.notes,
+        ]
+          .map(escapeCsvField)
+          .join(','),
+      ),
+    ].join('\n') + '\n';
   fs.writeFileSync(path.join(outDir, 'labels.csv'), labelsCsv, 'utf-8');
 
   // Write skipped.csv
-  const skippedCsv = [
-    skippedHeader.join(','),
-    ...skippedRows.map((r) => r.map(escapeCsvField).join(',')),
-  ].join('\n') + '\n';
+  const skippedCsv =
+    [skippedHeader.join(','), ...skippedRows.map((r) => r.map(escapeCsvField).join(','))].join(
+      '\n',
+    ) + '\n';
   fs.writeFileSync(path.join(outDir, 'skipped.csv'), skippedCsv, 'utf-8');
 
   return {

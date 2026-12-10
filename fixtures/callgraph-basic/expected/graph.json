@@ -1,0 +1,255 @@
+{
+  "createdAt": "2026-12-10T00:00:00.000Z",
+  "edges": [
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "HTTP endpoint POST /pay-critical handled by src/server.ts",
+        "file": "src/server.ts",
+        "line": 13,
+        "snippetRef": "app.post('/pay-critical'"
+      },
+      "fallback": "none",
+      "from": "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+      "kind": "requires",
+      "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Module resolves alias/workspace import #internal/helpers",
+        "file": "src/services/payment.ts",
+        "line": 1,
+        "snippetRef": "import { auditTrail, getAppVersion } from '#internal/helpers'"
+      },
+      "fallback": "none",
+      "from": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
+      "kind": "requires",
+      "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Module imports/re-exports local file ../package.json",
+        "file": "src/helpers.ts",
+        "line": 1,
+        "snippetRef": "import pkg from '../package.json'"
+      },
+      "fallback": "none",
+      "from": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+      "kind": "requires",
+      "to": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "HTTP endpoint POST /pay handled by src/server.ts",
+        "file": "src/server.ts",
+        "line": 7,
+        "snippetRef": "app.post('/pay'"
+      },
+      "fallback": "none",
+      "from": "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279",
+      "kind": "requires",
+      "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Module imports/re-exports local file ./payment",
+        "file": "src/services/index.ts",
+        "line": 1,
+        "snippetRef": "export * from './payment'"
+      },
+      "fallback": "none",
+      "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+      "kind": "requires",
+      "to": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Module imports/re-exports local file ../helpers",
+        "file": "src/services/index.ts",
+        "line": 2,
+        "snippetRef": "export { auditTrail } from '../helpers'"
+      },
+      "fallback": "none",
+      "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+      "kind": "requires",
+      "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+    },
+    {
+      "confidence": "static-exact",
+      "evidence": {
+        "description": "Package requires Node.js runtime 18.x",
+        "file": "package.json",
+        "line": 1,
+        "snippetRef": "\"node\": \"18.x\""
+      },
+      "fallback": "none",
+      "from": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "kind": "requires",
+      "to": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Module imports external dependency express",
+        "file": "src/server.ts",
+        "line": 1,
+        "snippetRef": "import express from 'express'"
+      },
+      "fallback": "none",
+      "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+      "kind": "requires",
+      "to": "node_19a54277f69e91796ba49445a021da4620947f6553c8658da5bfbb1b80fd6648"
+    },
+    {
+      "confidence": "static-heuristic",
+      "evidence": {
+        "description": "Module resolves alias/workspace import @services/index",
+        "file": "src/server.ts",
+        "line": 3,
+        "snippetRef": "import { processPayment, processCriticalPayment } from '@services/index'"
+      },
+      "fallback": "none",
+      "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+      "kind": "requires",
+      "to": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49"
+    }
+  ],
+  "metadata": "callgraph-basic",
+  "nodes": [
+    {
+      "env": "prod",
+      "id": "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+      "label": "POST /pay-critical",
+      "location": {
+        "endLine": 13,
+        "file": "src/server.ts",
+        "startLine": 13
+      },
+      "meta": {
+        "method": "POST",
+        "route": "/pay-critical"
+      },
+      "type": "endpoint"
+    },
+    {
+      "env": "prod",
+      "id": "node_19a54277f69e91796ba49445a021da4620947f6553c8658da5bfbb1b80fd6648",
+      "label": "express",
+      "location": {
+        "endLine": 1,
+        "file": "src/server.ts",
+        "startLine": 1
+      },
+      "type": "dependency"
+    },
+    {
+      "env": "prod",
+      "id": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
+      "label": "src/services/payment.ts",
+      "location": {
+        "endLine": 20,
+        "file": "src/services/payment.ts",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+      "label": "src/helpers.ts",
+      "location": {
+        "endLine": 11,
+        "file": "src/helpers.ts",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
+      "label": "node (18.x)",
+      "location": {
+        "endLine": 1,
+        "file": "package.json",
+        "startLine": 1
+      },
+      "type": "dependency"
+    },
+    {
+      "env": "prod",
+      "id": "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279",
+      "label": "POST /pay",
+      "location": {
+        "endLine": 7,
+        "file": "src/server.ts",
+        "startLine": 7
+      },
+      "meta": {
+        "method": "POST",
+        "route": "/pay"
+      },
+      "type": "endpoint"
+    },
+    {
+      "env": "prod",
+      "id": "node_8724bd6d59700e6841cb7ad0d5bd2c8a71cc9988136f68efe8b790ced8862064",
+      "label": "src/types.ts",
+      "location": {
+        "endLine": 4,
+        "file": "src/types.ts",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+      "label": "src/services/index.ts",
+      "location": {
+        "endLine": 3,
+        "file": "src/services/index.ts",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "label": "package.json",
+      "location": {
+        "endLine": 11,
+        "file": "package.json",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+      "label": "src/server.ts",
+      "location": {
+        "endLine": 22,
+        "file": "src/server.ts",
+        "startLine": 1
+      },
+      "type": "module"
+    },
+    {
+      "env": "prod",
+      "id": "node_fc22f468e22588c74fb96b2d1ebbac3f7379fd25eb5131b3041a7712a69685d0",
+      "label": "tsconfig.json",
+      "location": {
+        "endLine": 9,
+        "file": "tsconfig.json",
+        "startLine": 1
+      },
+      "type": "module"
+    }
+  ],
+  "schemaVersion": "1.5.0"
+}

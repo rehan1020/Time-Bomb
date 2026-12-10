@@ -1,0 +1,511 @@
+{
+  "chokepoints": [
+    {
+      "label": "node (18.x)",
+      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
+      "reach": 7,
+      "score": 5.74
+    },
+    {
+      "label": "package.json",
+      "nodeId": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+      "reach": 6,
+      "score": 4.56
+    },
+    {
+      "label": "src/helpers.ts",
+      "nodeId": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+      "reach": 5,
+      "score": 3.8
+    },
+    {
+      "label": "src/services/payment.ts",
+      "nodeId": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
+      "reach": 4,
+      "score": 3.04
+    },
+    {
+      "label": "express",
+      "nodeId": "node_19a54277f69e91796ba49445a021da4620947f6553c8658da5bfbb1b80fd6648",
+      "reach": 3,
+      "score": 2.46
+    },
+    {
+      "label": "src/services/index.ts",
+      "nodeId": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+      "reach": 3,
+      "score": 2.28
+    },
+    {
+      "label": "src/server.ts",
+      "nodeId": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+      "reach": 2,
+      "score": 1.52
+    }
+  ],
+  "clock": {
+    "isSimulated": true,
+    "now": "2026-12-10T00:00:00.000Z"
+  },
+  "diagnostics": [
+    {
+      "code": "UNRESOLVED_DYNAMIC_IMPORT",
+      "file": "src/server.ts",
+      "line": 18,
+      "message": "Non-literal dynamic import/require (import(pluginName)) cannot be statically resolved",
+      "severity": "warning"
+    }
+  ],
+  "eolSnapshot": {
+    "checksum": "sha256:76a2ae653d4a3cb2505651a4db02e1a07908d47a87ae97d69b0337d096bc9425",
+    "fetchDate": "2026-11-01T00:00:00.000Z",
+    "id": "endoflife-2026-11-01",
+    "stale": true
+  },
+  "findings": [
+    {
+      "confidence": "exact",
+      "daysRemaining": -589,
+      "detectorId": "TB-EOL-001",
+      "detonatesAt": "2025-04-30T00:00:00.000Z",
+      "env": "prod",
+      "evidence": [
+        {
+          "endLine": 1,
+          "file": "package.json",
+          "message": "engines.node \"18.x\" (cycle 18, EOL 2025-04-30, snapshot 2026-11-01) — semver range \"18.x\" has lowest satisfying cycle \"18\" (bounded)",
+          "snippet": "\"node\": \"18.x\"",
+          "startLine": 1
+        }
+      ],
+      "id": "find_b101d4a03406fb3e20c7e11ea5174cce93dab974d0699cef37abda5453850aad",
+      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-EOL-001",
+        "suggestion": "Update engines.node field to an active LTS release."
+      },
+      "severity": "critical",
+      "status": "expired"
+    },
+    {
+      "confidence": "heuristic",
+      "daysRemaining": -192,
+      "detectorId": "TB-TODO-001",
+      "detonatesAt": "2026-06-01T00:00:00.000Z",
+      "env": "prod",
+      "evidence": [
+        {
+          "endLine": 8,
+          "file": "src/helpers.ts",
+          "message": "Temporal comment marker set for 2026-06-01 has expired",
+          "snippet": "// TODO(2026-06-01): migrate audit storage",
+          "startLine": 8
+        }
+      ],
+      "id": "find_ff190241dc1c90ce4a1b2bbf0b2fad9187e2e70d553bf83f39911c32add62e76",
+      "nodeId": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+      "remediation": {
+        "docsUrl": "https://docs.timebomb.dev/detectors/TB-TODO-001",
+        "suggestion": "Address the pending work flagged by \"TODO(2026-06-01)\"."
+      },
+      "severity": "high",
+      "status": "expired"
+    }
+  ],
+  "graphStats": {
+    "edgeCount": 9,
+    "nodeCount": 11
+  },
+  "horizonDays": 730,
+  "impacts": [
+    {
+      "degradedReach": 0,
+      "entryPoints": [
+        "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+        "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279"
+      ],
+      "findingId": "find_b101d4a03406fb3e20c7e11ea5174cce93dab974d0699cef37abda5453850aad",
+      "hardReach": 7,
+      "lowerBound": true,
+      "nodeId": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669",
+      "paths": [
+        {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint POST /pay-critical handled by src/server.ts",
+                "file": "src/server.ts",
+                "line": 13,
+                "snippetRef": "app.post('/pay-critical'"
+              },
+              "from": "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+              "kind": "requires",
+              "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import @services/index",
+                "file": "src/server.ts",
+                "line": 3,
+                "snippetRef": "import { processPayment, processCriticalPayment } from '@services/index'"
+              },
+              "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+              "kind": "requires",
+              "to": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ./payment",
+                "file": "src/services/index.ts",
+                "line": 1,
+                "snippetRef": "export * from './payment'"
+              },
+              "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+              "kind": "requires",
+              "to": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import #internal/helpers",
+                "file": "src/services/payment.ts",
+                "line": 1,
+                "snippetRef": "import { auditTrail, getAppVersion } from '#internal/helpers'"
+              },
+              "from": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
+              "kind": "requires",
+              "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ../package.json",
+                "file": "src/helpers.ts",
+                "line": 1,
+                "snippetRef": "import pkg from '../package.json'"
+              },
+              "from": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+              "kind": "requires",
+              "to": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0"
+            },
+            {
+              "evidence": {
+                "description": "Package requires Node.js runtime 18.x",
+                "file": "package.json",
+                "line": 1,
+                "snippetRef": "\"node\": \"18.x\""
+              },
+              "from": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+              "kind": "requires",
+              "to": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+            }
+          ],
+          "nodes": [
+            "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+            "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+            "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+            "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
+            "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+            "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+            "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+          ]
+        },
+        {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint POST /pay-critical handled by src/server.ts",
+                "file": "src/server.ts",
+                "line": 13,
+                "snippetRef": "app.post('/pay-critical'"
+              },
+              "from": "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+              "kind": "requires",
+              "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import @services/index",
+                "file": "src/server.ts",
+                "line": 3,
+                "snippetRef": "import { processPayment, processCriticalPayment } from '@services/index'"
+              },
+              "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+              "kind": "requires",
+              "to": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ../helpers",
+                "file": "src/services/index.ts",
+                "line": 2,
+                "snippetRef": "export { auditTrail } from '../helpers'"
+              },
+              "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+              "kind": "requires",
+              "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ../package.json",
+                "file": "src/helpers.ts",
+                "line": 1,
+                "snippetRef": "import pkg from '../package.json'"
+              },
+              "from": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+              "kind": "requires",
+              "to": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0"
+            },
+            {
+              "evidence": {
+                "description": "Package requires Node.js runtime 18.x",
+                "file": "package.json",
+                "line": 1,
+                "snippetRef": "\"node\": \"18.x\""
+              },
+              "from": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+              "kind": "requires",
+              "to": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+            }
+          ],
+          "nodes": [
+            "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+            "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+            "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+            "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+            "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+            "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+          ]
+        },
+        {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint POST /pay handled by src/server.ts",
+                "file": "src/server.ts",
+                "line": 7,
+                "snippetRef": "app.post('/pay'"
+              },
+              "from": "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279",
+              "kind": "requires",
+              "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import @services/index",
+                "file": "src/server.ts",
+                "line": 3,
+                "snippetRef": "import { processPayment, processCriticalPayment } from '@services/index'"
+              },
+              "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+              "kind": "requires",
+              "to": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ../helpers",
+                "file": "src/services/index.ts",
+                "line": 2,
+                "snippetRef": "export { auditTrail } from '../helpers'"
+              },
+              "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+              "kind": "requires",
+              "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ../package.json",
+                "file": "src/helpers.ts",
+                "line": 1,
+                "snippetRef": "import pkg from '../package.json'"
+              },
+              "from": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+              "kind": "requires",
+              "to": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0"
+            },
+            {
+              "evidence": {
+                "description": "Package requires Node.js runtime 18.x",
+                "file": "package.json",
+                "line": 1,
+                "snippetRef": "\"node\": \"18.x\""
+              },
+              "from": "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+              "kind": "requires",
+              "to": "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+            }
+          ],
+          "nodes": [
+            "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279",
+            "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+            "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+            "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+            "node_a76202c07f34dd8cebd2a55784f8a45cf595fec09829210ab0bb521480a15bd0",
+            "node_4106cd1d723ed1d3c19134d2743d8ba6a323593db9faaf1b9174df7c25b1c669"
+          ]
+        }
+      ]
+    },
+    {
+      "degradedReach": 0,
+      "entryPoints": [
+        "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+        "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279"
+      ],
+      "findingId": "find_ff190241dc1c90ce4a1b2bbf0b2fad9187e2e70d553bf83f39911c32add62e76",
+      "hardReach": 5,
+      "lowerBound": true,
+      "nodeId": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e",
+      "paths": [
+        {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint POST /pay-critical handled by src/server.ts",
+                "file": "src/server.ts",
+                "line": 13,
+                "snippetRef": "app.post('/pay-critical'"
+              },
+              "from": "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+              "kind": "requires",
+              "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import @services/index",
+                "file": "src/server.ts",
+                "line": 3,
+                "snippetRef": "import { processPayment, processCriticalPayment } from '@services/index'"
+              },
+              "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+              "kind": "requires",
+              "to": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ./payment",
+                "file": "src/services/index.ts",
+                "line": 1,
+                "snippetRef": "export * from './payment'"
+              },
+              "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+              "kind": "requires",
+              "to": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import #internal/helpers",
+                "file": "src/services/payment.ts",
+                "line": 1,
+                "snippetRef": "import { auditTrail, getAppVersion } from '#internal/helpers'"
+              },
+              "from": "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
+              "kind": "requires",
+              "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+            }
+          ],
+          "nodes": [
+            "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+            "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+            "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+            "node_2ab314b61158a95bc11c532aed109119785415267b499bc1b5fbb1560b67ac39",
+            "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+          ]
+        },
+        {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint POST /pay-critical handled by src/server.ts",
+                "file": "src/server.ts",
+                "line": 13,
+                "snippetRef": "app.post('/pay-critical'"
+              },
+              "from": "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+              "kind": "requires",
+              "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import @services/index",
+                "file": "src/server.ts",
+                "line": 3,
+                "snippetRef": "import { processPayment, processCriticalPayment } from '@services/index'"
+              },
+              "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+              "kind": "requires",
+              "to": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ../helpers",
+                "file": "src/services/index.ts",
+                "line": 2,
+                "snippetRef": "export { auditTrail } from '../helpers'"
+              },
+              "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+              "kind": "requires",
+              "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+            }
+          ],
+          "nodes": [
+            "node_0a02a1d3bab558ccf551aaca4776d8c7bc5db198c1ddb309b133ce8bb71e4090",
+            "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+            "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+            "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+          ]
+        },
+        {
+          "edges": [
+            {
+              "evidence": {
+                "description": "HTTP endpoint POST /pay handled by src/server.ts",
+                "file": "src/server.ts",
+                "line": 7,
+                "snippetRef": "app.post('/pay'"
+              },
+              "from": "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279",
+              "kind": "requires",
+              "to": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74"
+            },
+            {
+              "evidence": {
+                "description": "Module resolves alias/workspace import @services/index",
+                "file": "src/server.ts",
+                "line": 3,
+                "snippetRef": "import { processPayment, processCriticalPayment } from '@services/index'"
+              },
+              "from": "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+              "kind": "requires",
+              "to": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49"
+            },
+            {
+              "evidence": {
+                "description": "Module imports/re-exports local file ../helpers",
+                "file": "src/services/index.ts",
+                "line": 2,
+                "snippetRef": "export { auditTrail } from '../helpers'"
+              },
+              "from": "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+              "kind": "requires",
+              "to": "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+            }
+          ],
+          "nodes": [
+            "node_7876b0f891e12bfa5ef5a0ff590f3b1ac2818cef78fe53a18a4c3cf9829b3279",
+            "node_abeab50d3394b4adad9b9705ae4a55d0ff391c84ecfbf2304e1c40ca1315ec74",
+            "node_94583079185806384f542834b3b4d99f6fb7e62de2dd4fba5ef794c3f6c8bc49",
+            "node_36b33dd0a95ae0995366b32422fa212f014a82102a3813142601f0fdc4c5c13e"
+          ]
+        }
+      ]
+    }
+  ],
+  "repoRef": "callgraph-basic",
+  "scannedAt": "2026-12-10T00:00:00.000Z",
+  "schemaVersion": "1.5.0",
+  "technologyCoverage": {
+    "analyzed": [
+      "typescript"
+    ],
+    "detectedUnanalyzed": []
+  }
+}

@@ -67,7 +67,7 @@
         },
         {
           "evidence": {
-            "description": "Module imports local file ./routes",
+            "description": "Module imports/re-exports local file ./routes",
             "file": "src/gateway.js",
             "line": 1,
             "snippetRef": "require('./routes')"
@@ -167,7 +167,7 @@
         },
         {
           "evidence": {
-            "description": "Module imports local file ./routes",
+            "description": "Module imports/re-exports local file ./routes",
             "file": "src/gateway.js",
             "line": 1,
             "snippetRef": "require('./routes')"

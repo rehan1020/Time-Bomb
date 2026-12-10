@@ -115,8 +115,10 @@ export function summarizeLabels(options) {
     const repo = (row[colIndex.repo] ?? '').trim();
     const detector = (row[colIndex.detector] ?? '').trim();
     const file = colIndex.file !== undefined ? (row[colIndex.file] ?? '').trim() : '';
-    const startLine = colIndex.startLine !== undefined ? parseInt(row[colIndex.startLine], 10) || 1 : 1;
-    const endLine = colIndex.endLine !== undefined ? parseInt(row[colIndex.endLine], 10) || startLine : startLine;
+    const startLine =
+      colIndex.startLine !== undefined ? parseInt(row[colIndex.startLine], 10) || 1 : 1;
+    const endLine =
+      colIndex.endLine !== undefined ? parseInt(row[colIndex.endLine], 10) || startLine : startLine;
     const findingId = (row[colIndex.findingId] ?? '').trim();
     const notes = colIndex.notes !== undefined ? (row[colIndex.notes] ?? '').trim() : '';
 
@@ -134,9 +136,7 @@ export function summarizeLabels(options) {
   }
 
   if (invalidRows.length > 0) {
-    const errorDetails = invalidRows
-      .map((r) => `  Row ${r.rowNum}: "${r.label}"`)
-      .join('\n');
+    const errorDetails = invalidRows.map((r) => `  Row ${r.rowNum}: "${r.label}"`).join('\n');
     throw new Error(
       `Invalid labels found. Allowed values are TP, TP-test-only, FP, UNSURE:\n${errorDetails}`,
     );
@@ -213,7 +213,10 @@ export function summarizeLabels(options) {
       overallFP++;
 
       // Track snippet for FP pattern
-      const snippet = finding?.evidence?.[0]?.snippet || item.notes || `${item.detector} at ${item.file}:${item.startLine}`;
+      const snippet =
+        finding?.evidence?.[0]?.snippet ||
+        item.notes ||
+        `${item.detector} at ${item.file}:${item.startLine}`;
       const normalizedSnippet = snippet.replace(/\r?\n/g, ' ').trim();
       fpPatterns.set(normalizedSnippet, (fpPatterns.get(normalizedSnippet) || 0) + 1);
     } else if (item.label === 'UNSURE') {
@@ -238,13 +241,19 @@ export function summarizeLabels(options) {
   const overallDenominator = overallTP + overallTPTestOnly + overallFP;
   lines.push('## Overall Precision');
   lines.push('');
-  lines.push(`- **Strict Precision**: ${formatPercent(overallTP, overallDenominator)} (${overallTP}/${overallDenominator})`);
-  lines.push(`- **Lenient Precision**: ${formatPercent(overallTP + overallTPTestOnly, overallDenominator)} (${overallTP + overallTPTestOnly}/${overallDenominator})`);
+  lines.push(
+    `- **Strict Precision**: ${formatPercent(overallTP, overallDenominator)} (${overallTP}/${overallDenominator})`,
+  );
+  lines.push(
+    `- **Lenient Precision**: ${formatPercent(overallTP + overallTPTestOnly, overallDenominator)} (${overallTP + overallTPTestOnly}/${overallDenominator})`,
+  );
   lines.push('');
 
   lines.push('## Per-Detector Precision');
   lines.push('');
-  lines.push('| Detector | n | TP | TP-test-only | FP | UNSURE | Strict Precision | Lenient Precision | Status |');
+  lines.push(
+    '| Detector | n | TP | TP-test-only | FP | UNSURE | Strict Precision | Lenient Precision | Status |',
+  );
   lines.push('| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |');
 
   const sortedDetectors = Array.from(detectorStats.keys()).sort(compareCodepoints);
@@ -266,7 +275,9 @@ export function summarizeLabels(options) {
 
   lines.push('## Precision by Confidence Tier');
   lines.push('');
-  lines.push('| Tier | n | TP | TP-test-only | FP | UNSURE | Strict Precision | Lenient Precision |');
+  lines.push(
+    '| Tier | n | TP | TP-test-only | FP | UNSURE | Strict Precision | Lenient Precision |',
+  );
   lines.push('| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |');
 
   for (const tierName of ['exact', 'heuristic']) {
