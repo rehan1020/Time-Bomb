@@ -3,7 +3,7 @@
 - **Target Repository**: `linkage-all`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.3.0`
+- **Schema Version**: `1.4.0`
 
 ## Graph & Execution Summary
 
@@ -21,7 +21,7 @@
 | `find_eee5313` | `TB-CERT-001` | **CRITICAL** | exact | 2026-12-09 | **EXPIRED (-1d)** | `certs/server.crt:1` |
 | `find_bb1f6d6` | `TB-EOL-001` | **CRITICAL** | exact | 2026-04-30 | **EXPIRED (-224d)** | `Dockerfile:1` |
 | `find_3981e12` | `TB-GHA-001` | **CRITICAL** | exact | 2023-06-01 | **EXPIRED (-1288d)** | `.github/workflows/ci.yml:9` |
-| `find_8a44a2c` | `TB-EOL-001` | **CRITICAL** | exact | 2026-04-30 | **EXPIRED (-224d)** | `package.json:1` |
+| `find_8a44a2c` | `TB-EOL-001` | **CRITICAL** | heuristic | 2026-04-30 | **EXPIRED (-224d)** | `package.json:1` |
 | `find_7b715c6` | `TB-KEY-001` | **CRITICAL** | heuristic | 2026-09-11 | **EXPIRED (-90d)** | `src/index.js:25` |
 | `find_e63c993` | `TB-TODO-001` | **HIGH** | heuristic | 2026-11-30 | **EXPIRED (-10d)** | `src/index.js:9` |
 | `find_cfc4d1a` | `TB-LICENSE-001` | **HIGH** | heuristic | 2026-12-31 | 21d | `src/index.js:12` |
@@ -53,7 +53,7 @@
 | #1 | `find_eee5313` | `TB-CERT-001` | **2.82** | **CRITICAL** | exact | `certs/server.crt:1` |
 | #2 | `find_bb1f6d6` | `TB-EOL-001` | **1.76** | **CRITICAL** | exact | `Dockerfile:1` |
 | #3 | `find_3981e12` | `TB-GHA-001` | **1.18** | **CRITICAL** | exact | `.github/workflows/ci.yml:9` |
-| #4 | `find_8a44a2c` | `TB-EOL-001` | **0.82** | **CRITICAL** | exact | `package.json:1` |
+| #4 | `find_8a44a2c` | `TB-EOL-001` | **0.82** | **CRITICAL** | heuristic | `package.json:1` |
 | #5 | `find_7b715c6` | `TB-KEY-001` | **0.76** | **CRITICAL** | heuristic | `src/index.js:25` |
 | #6 | `find_e63c993` | `TB-TODO-001` | **0.76** | **HIGH** | heuristic | `src/index.js:9` |
 | #7 | `find_cfc4d1a` | `TB-LICENSE-001` | **0.76** | **HIGH** | heuristic | `src/index.js:12` |
@@ -97,7 +97,7 @@
 - **Remediation**: Upgrade node:20-alpine to an active supported release cycle.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-EOL-001)
 - **Evidence**:
-  - `Dockerfile:1-1`: Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30
+  - `Dockerfile:1-1`: image node:20-alpine (cycle 20, EOL 2026-04-30, snapshot 2026-11-01)
     ```
     FROM node:20-alpine
     ```
@@ -108,7 +108,7 @@
 - **Remediation**: Upgrade action from actions/checkout\@v2 to actions/checkout\@v4.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-GHA-001)
 - **Evidence**:
-  - `.github/workflows/ci.yml:9-9`: Action actions/checkout\@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner)
+  - `.github/workflows/ci.yml:9-9`: Action actions/checkout\@v2 deprecated on 2023-06-01, snapshot 2026-11-01 (Deprecated Node12 runner)
     ```
     - uses: actions/checkout\@v2
     ```
@@ -119,7 +119,7 @@
 - **Remediation**: Update engines.node field to an active LTS release.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-EOL-001)
 - **Evidence**:
-  - `package.json:1-1`: engines.node "&gt;=20.0.0" targets EOL cycle 20
+  - `package.json:1-1`: engines.node "&gt;=20.0.0" (cycle 20, EOL 2026-04-30, snapshot 2026-11-01) — semver range "&gt;=20.0.0" permits newer active cycles, but lowest satisfying cycle "20" is tracked against EOL 2026-04-30
     ```
     "node": "&gt;=20.0.0"
     ```

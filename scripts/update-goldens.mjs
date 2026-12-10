@@ -24,6 +24,9 @@ const FIXTURES = [
 
 async function updateGoldens() {
   const rootDir = path.resolve(__dirname, '..');
+  const frozenSnapshot = JSON.parse(
+    fs.readFileSync(path.join(rootDir, 'fixtures/wp5-eol/frozen-golden-snapshot.json'), 'utf-8'),
+  );
 
   for (const name of FIXTURES) {
     const fixtureDir = path.join(rootDir, 'fixtures', name);
@@ -42,6 +45,7 @@ async function updateGoldens() {
       repoPath: fixtureDir,
       repoRef: name,
       now: PINNED_NOW,
+      eolSnapshot: frozenSnapshot,
     });
 
     const reportJson = renderJsonReport(result.report);

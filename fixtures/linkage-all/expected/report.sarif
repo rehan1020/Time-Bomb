@@ -67,7 +67,7 @@
             }
           ],
           "message": {
-            "text": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30 (detonates on 2026-04-30T00:00:00.000Z)"
+            "text": "image node:20-alpine (cycle 20, EOL 2026-04-30, snapshot 2026-11-01) (detonates on 2026-04-30T00:00:00.000Z)"
           },
           "ruleId": "TB-EOL-001"
         },
@@ -98,7 +98,7 @@
             }
           ],
           "message": {
-            "text": "Action actions/checkout@v2 was deprecated on 2023-06-01T00:00:00.000Z (Deprecated Node12 runner) (detonates on 2023-06-01T00:00:00.000Z)"
+            "text": "Action actions/checkout@v2 deprecated on 2023-06-01, snapshot 2026-11-01 (Deprecated Node12 runner) (detonates on 2023-06-01T00:00:00.000Z)"
           },
           "ruleId": "TB-GHA-001"
         },
@@ -129,7 +129,7 @@
             }
           ],
           "message": {
-            "text": "engines.node \">=20.0.0\" targets EOL cycle 20 (detonates on 2026-04-30T00:00:00.000Z)"
+            "text": "engines.node \">=20.0.0\" (cycle 20, EOL 2026-04-30, snapshot 2026-11-01) — semver range \">=20.0.0\" permits newer active cycles, but lowest satisfying cycle \"20\" is tracked against EOL 2026-04-30 (detonates on 2026-04-30T00:00:00.000Z)"
           },
           "ruleId": "TB-EOL-001"
         },

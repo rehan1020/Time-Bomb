@@ -12,7 +12,7 @@
           {
             "endLine": 1,
             "file": "Dockerfile",
-            "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30",
+            "message": "image node:20-alpine (cycle 20, EOL 2026-04-30, snapshot 2026-11-01)",
             "snippet": "FROM node:20-alpine",
             "startLine": 1
           }
@@ -36,7 +36,7 @@
           {
             "endLine": 1,
             "file": "Dockerfile",
-            "message": "Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30",
+            "message": "image node:20-alpine (cycle 20, EOL 2026-04-30, snapshot 2026-11-01)",
             "snippet": "FROM node:20-alpine",
             "startLine": 1
           }

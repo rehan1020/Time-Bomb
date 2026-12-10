@@ -1,0 +1,71 @@
+name: Refresh Vendored EOL Snapshot
+
+on:
+  schedule:
+    # Weekly Monday 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-eol-snapshot:
+    name: Refresh EOL Data (Opens PR for Human Review)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install & build packages
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Refresh EOL snapshot from upstream endoflife.date
+        run: node scripts/refresh-eol.mjs
+
+      - name: Validate production snapshot schema and unit tests
+        run: |
+          pnpm --filter @timebomb/eol-data test
+          npx vitest run test/eol-resolution.test.ts
+
+      - name: Check for snapshot changes
+        id: git_diff
+        run: |
+          if git diff --quiet packages/eol-data/src/data/eol-snapshot.json; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "SUMMARY<<EOF" >> $GITHUB_OUTPUT
+            git diff --stat packages/eol-data/src/data/eol-snapshot.json >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Open Pull Request for Human Review (No Auto-Merge)
+        if: steps.git_diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="chore/eol-refresh-$(date -u +%Y-%m-%d)"
+          git config user.name "timebomb-eol-bot"
+          git config user.email "noreply@timebomb.dev"
+          git checkout -b "$BRANCH"
+          git add packages/eol-data/src/data/eol-snapshot.json
+          git commit -m "chore(eol-data): refresh vendored endoflife.date snapshot"
+          git push origin "$BRANCH"
+          gh pr create \
+            --title "chore(eol-data): refresh vendored EOL snapshot ($(date -u +%Y-%m-%d))" \
+            --body "Automated refresh via \`scripts/refresh-eol.mjs\`. **HUMAN REVIEW REQUIRED before merge** (no auto-merge).${{ steps.git_diff.outputs.SUMMARY }}"

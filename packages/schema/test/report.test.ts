@@ -107,5 +107,22 @@ describe('Report Entity & Schema', () => {
     if (parseResult130.success) {
       expect(parseResult130.data.schemaVersion).toBe('1.3.0');
     }
+
+    // 5. 1.4.0 with eolSnapshot provenance validates cleanly
+    const report140 = {
+      ...report130,
+      schemaVersion: '1.4.0',
+      eolSnapshot: {
+        id: 'endoflife-2026-11-01',
+        fetchDate: '2026-11-01T00:00:00.000Z',
+        checksum: 'sha256:0000',
+        stale: false,
+      },
+    };
+    const parseResult140 = ReportSchema.safeParse(report140);
+    expect(parseResult140.success).toBe(true);
+    if (parseResult140.success) {
+      expect(parseResult140.data.schemaVersion).toBe('1.4.0');
+    }
   });
 });

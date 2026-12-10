@@ -3,7 +3,7 @@
 - **Target Repository**: `cascade-optional`
 - **Scanned At**: `2026-12-10T00:00:00.000Z`
 - **Clock**: `2026-12-10T00:00:00.000Z` (Simulated --now)
-- **Schema Version**: `1.3.0`
+- **Schema Version**: `1.4.0`
 
 ## Graph & Execution Summary
 
@@ -61,7 +61,7 @@
 - **Remediation**: Upgrade node:20-alpine to an active supported release cycle.
 - **Documentation**: [Link](https://docs.timebomb.dev/detectors/TB-EOL-001)
 - **Evidence**:
-  - `Dockerfile:1-1`: Base image node:20-alpine (cycle 20) reached EOL on 2026-04-30
+  - `Dockerfile:1-1`: image node:20-alpine (cycle 20, EOL 2026-04-30, snapshot 2026-11-01)
     ```
     FROM node:20-alpine
     ```

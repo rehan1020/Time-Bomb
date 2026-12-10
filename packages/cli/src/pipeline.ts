@@ -11,7 +11,7 @@ import { runAllDetectors, ALL_DETECTORS, type Detector } from '@timebomb/detecto
 import { runAllExtractors } from '@timebomb/extractors';
 import { GraphStore, calculateImpact } from '@timebomb/graph';
 import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
-import { checkDefaultSnapshotStaleness } from '@timebomb/eol-data';
+import { checkSnapshotStaleness, loadDefaultSnapshot, type EolSnapshot } from '@timebomb/eol-data';
 import type { Report, Impact, Node, NodeType, Diagnostic, Environment } from '@timebomb/schema';
 import {
   CURRENT_SCHEMA_VERSION,
@@ -29,6 +29,7 @@ export interface PipelineOptions {
   repoRef?: string;
   now?: string;
   horizonDays?: number;
+  eolSnapshot?: EolSnapshot;
   configPath?: string;
   minConfidence?: 'exact' | 'heuristic';
   includeExperimental?: boolean;
@@ -382,12 +383,15 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     });
   }
 
+  const eolSnapshot = options.eolSnapshot ?? loadDefaultSnapshot();
+
   const rawFindings = runAllDetectors(
     {
       files: parsedFiles,
       clock,
       config: effectiveConfig,
       diagnostics,
+      eolSnapshot,
     },
     activeDetectors,
   );
@@ -607,7 +611,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
 
   // Check EOL snapshot staleness
-  const staleness = checkDefaultSnapshotStaleness(clock.nowDate());
+  const staleness = checkSnapshotStaleness(eolSnapshot, clock.nowDate(), config.eolStaleDays ?? 30);
 
   // Sort diagnostics deterministically
   diagnostics.sort((a, b) => {
@@ -647,6 +651,12 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       isSimulated: clock.isSimulated(),
     },
     horizonDays,
+    eolSnapshot: {
+      id: eolSnapshot.id ?? `eol-snapshot-${eolSnapshot.version}`,
+      fetchDate: eolSnapshot.fetchDate ?? eolSnapshot.generatedAt,
+      checksum: eolSnapshot.checksum,
+      stale: staleness.isStale,
+    },
     findings: headlineFindings,
     beyondHorizonFindings: beyondHorizonFindings.length > 0 ? beyondHorizonFindings : undefined,
     graphStats: {

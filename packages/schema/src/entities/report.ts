@@ -42,12 +42,27 @@ export const ChokepointSchema: z.ZodType<Chokepoint> = z.object({
   score: z.number().nonnegative(),
 });
 
+export interface EolSnapshotMetadata {
+  id: string;
+  fetchDate: string;
+  checksum?: string;
+  stale?: boolean;
+}
+
+export const EolSnapshotMetadataSchema: z.ZodType<EolSnapshotMetadata> = z.object({
+  id: z.string().min(1),
+  fetchDate: z.string().min(1),
+  checksum: z.string().optional(),
+  stale: z.boolean().optional(),
+});
+
 export interface Report {
   schemaVersion: SupportedSchemaVersion;
   repoRef: string;
   scannedAt: string;
   clock: ClockInfo;
   horizonDays?: number;
+  eolSnapshot?: EolSnapshotMetadata;
   findings: Finding[];
   beyondHorizonFindings?: Finding[];
   graphStats: GraphStats;
@@ -66,6 +81,7 @@ export const ReportSchema: z.ZodType<Report> = z.object({
   scannedAt: z.string().datetime(),
   clock: ClockInfoSchema,
   horizonDays: z.number().int().nonnegative().optional(),
+  eolSnapshot: EolSnapshotMetadataSchema.optional(),
   findings: z.array(FindingSchema),
   beyondHorizonFindings: z.array(FindingSchema).optional(),
   graphStats: GraphStatsSchema,

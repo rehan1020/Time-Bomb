@@ -44,6 +44,7 @@ export interface TimebombConfig {
   version: string;
   repoRef?: string;
   horizonDays?: number;
+  eolStaleDays?: number;
   maxLineLength?: number;
   respectGitignore?: boolean;
   skipGenerated?: boolean;
@@ -57,6 +58,7 @@ export interface TimebombConfig {
 export const DEFAULT_TIMEBOMB_CONFIG: TimebombConfig = {
   version: '1.0',
   horizonDays: 730,
+  eolStaleDays: 30,
   respectGitignore: false,
   skipGenerated: true,
   envRules: [],
@@ -199,6 +201,10 @@ export function loadTimebombConfig(targetPath: string): TimebombConfig {
         typeof parsed.horizonDays === 'number' && parsed.horizonDays >= 0
           ? Math.floor(parsed.horizonDays)
           : DEFAULT_TIMEBOMB_CONFIG.horizonDays,
+      eolStaleDays:
+        typeof parsed.eolStaleDays === 'number' && parsed.eolStaleDays >= 0
+          ? Math.floor(parsed.eolStaleDays)
+          : DEFAULT_TIMEBOMB_CONFIG.eolStaleDays,
       maxLineLength,
       respectGitignore: parsed.respectGitignore ?? DEFAULT_TIMEBOMB_CONFIG.respectGitignore,
       skipGenerated: parsed.skipGenerated ?? DEFAULT_TIMEBOMB_CONFIG.skipGenerated,

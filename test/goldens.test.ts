@@ -11,6 +11,12 @@ import {
 } from '../packages/report/src/index.js';
 
 const PINNED_NOW = '2026-12-10T00:00:00.000Z';
+const FROZEN_EOL_SNAPSHOT = JSON.parse(
+  fs.readFileSync(
+    path.resolve(__dirname, '../fixtures/wp5-eol/frozen-golden-snapshot.json'),
+    'utf-8',
+  ),
+);
 const FIXTURES = [
   'cascade-basic',
   'cascade-optional',
@@ -39,6 +45,7 @@ describe('Phase R7d Acceptance: Stored Goldens Verification', () => {
         repoPath: fixtureDir,
         repoRef: name,
         now: PINNED_NOW,
+        eolSnapshot: FROZEN_EOL_SNAPSHOT,
       });
 
       const actualReportJson = renderJsonReport(result.report);

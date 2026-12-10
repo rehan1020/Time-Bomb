@@ -27,6 +27,10 @@ import {
 
 export const PINNED_NOW = '2026-12-10T00:00:00.000Z';
 export const TARGET_FIXTURES = ['cascade-basic', 'linkage-all'];
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FROZEN_EOL_SNAPSHOT = JSON.parse(
+  fs.readFileSync(path.join(ROOT_DIR, 'fixtures/wp5-eol/frozen-golden-snapshot.json'), 'utf-8'),
+);
 
 /**
  * Computes deterministic SHA-256 hash of a string or Buffer.
@@ -124,6 +128,7 @@ export async function scanFixture(fixtureName, fixtureDir, now = PINNED_NOW) {
       repoPath: dir1,
       repoRef: fixtureName,
       now,
+      eolSnapshot: FROZEN_EOL_SNAPSHOT,
     });
     const reportJson1 = renderJsonReport(res1.report);
     const graphJson1 =
@@ -138,6 +143,7 @@ export async function scanFixture(fixtureName, fixtureDir, now = PINNED_NOW) {
       repoPath: dir2,
       repoRef: fixtureName,
       now,
+      eolSnapshot: FROZEN_EOL_SNAPSHOT,
     });
     const reportJson2 = renderJsonReport(res2.report);
     const graphJson2 =
