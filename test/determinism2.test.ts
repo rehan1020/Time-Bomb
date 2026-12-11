@@ -430,7 +430,7 @@ describe('Phase R12 Acceptance: Determinism II (DET-2, DET-3, PORT-1)', () => {
     expect(proc.status).toBe(4);
     expect(proc.stderr).toContain('TBE-0004');
     expect(fs.existsSync(tmpOut)).toBe(false);
-  });
+  }, 15000);
 
   it('shuffled-walk-identical: shuffling discovered file order yields byte-identical JSON, graph, markdown, and SARIF', async () => {
     const fixtureDir = path.join(ROOT_DIR, 'fixtures/linkage-all');

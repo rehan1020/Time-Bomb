@@ -1,21 +1,12 @@
 # @timebomb/cli
 
-Command-line interface and execution pipeline for Timebomb static analyzer.
+Command-line interface and static analysis pipeline for `timebomb` (provisional name; see the root [README.md](../../README.md)).
 
-## Commands
+## Usage
 
-- `scan [path]`: Run full 8-stage pipeline, write report and dependency graph (`timebomb.graph.json`).
-- `explain <finding-id>`: Print deep blast-radius tree and causal evidence paths for a specific finding.
-- `whatif <node> [--date D]`: Simulate hypothetical failure of a node or all temporal items detonating by date.
-- `why-critical <entry>`: Reverse traversal to identify ranked latent failure sources compromising an entry point.
-- `chokepoints [--top N]`: Rank single points of failure (SPOFs) by downstream reach.
-- `diff <base> <head>`: Compare two reports or scans and show failure/reach deltas (powers PR comment bot).
+Run `node packages/cli/dist/bin/timebomb.js --help` for the authoritative flag and command reference (`HUMAN: add npm bin install steps after first publish`).
 
-## Global Options
+- **Commands**: `scan [path]`, `explain <finding-id>`, `explain-rule <rule-id>`, `whatif <node> [--date D]`, `why-critical <entry>`, `chokepoints [--top N]`, `diff <base> <head>`
+- **Key Options**: `--now <date>`, `--horizon <duration>`, `--format <fmt>`, `--output` (`-o`), `--graph-out <file>` (opt-in only; refuses in-repo writes without `--allow-write-in-repo`), `--repo-ref <ref>`, `--config <path>`, `--baseline <path>`, `--min-confidence <conf>`, `--fail-on <expr>`, `--fail-on-incomplete`, `--include-experimental`, `--cache-dir <dir>`, `--no-cache`, `--workers <n>`, `--quiet` (`-q`), `--debug`, `--timings`, `--watchdog-ms <ms>`, `--help` (`-h`), `--version` (`-v`).
 
-- `--now <ISO-date>`: Injected simulated clock timestamp.
-- `--format <fmt>`: Report format (`markdown`, `json`, `sarif`, `html`).
-- `--config <path>`: Custom configuration file path.
-- `--min-confidence <conf>`: Minimum detector confidence (`exact` or `heuristic`).
-- `--fail-on <severity>`: Exit code 1 if findings meet or exceed severity (`critical`, `high`, `medium`, `low`).
-- `--output <file>`: Output file destination.
+See [README.md](../../README.md) for quickstart, invariants, configuration, and limitations.

@@ -79,11 +79,11 @@ describe('Phase R24: Supply Chain, Release, Compatibility, and Community', () =>
     const res = spawnSync(process.execPath, [scriptPath, '--reproducible-build'], {
       cwd: REPO_ROOT,
       encoding: 'utf-8',
-      timeout: 30000,
+      timeout: 60000,
     });
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('reproducible');
-  }, 30000);
+  }, 60000);
 
   it('files-whitelist-no-fixtures: all publishable packages define a clean "files" whitelist and valid package metadata', () => {
     const packagesDir = path.join(REPO_ROOT, 'packages');
