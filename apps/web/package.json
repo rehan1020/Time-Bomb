@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/web",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Static cascade graph viewer and report inspector for Timebomb",
   "type": "module",

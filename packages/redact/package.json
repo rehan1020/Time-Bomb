@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/redact",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Secret redaction and sink-aware output sanitization for Timebomb (SAFE-1, SEC-1)",
   "type": "module",
   "main": "./dist/index.js",

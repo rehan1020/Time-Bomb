@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/schema",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Domain model, entities, versioning, and validation engine for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/report",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Report emitters (Markdown, JSON, SARIF, HTML data) for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

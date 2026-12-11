@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/parsers",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Multi-language AST parser engine with content-hash caching and safety caps for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

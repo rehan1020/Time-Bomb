@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/detectors",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Detector catalog and pure temporal failure detectors for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

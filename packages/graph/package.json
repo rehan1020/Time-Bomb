@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/graph",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "In-memory typed dependency graph store, traversal, reach propagation, and blast radius calculation for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

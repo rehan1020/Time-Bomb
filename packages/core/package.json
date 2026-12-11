@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/core",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Clock, configuration loader, and repository file walker for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/eol-data",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Vendored endoflife.date snapshot, query API, and staleness checker for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

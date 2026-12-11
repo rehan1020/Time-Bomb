@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/card",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "SVG countdown card and blast radius renderer for Timebomb",
   "type": "module",
   "main": "./dist/index.js",

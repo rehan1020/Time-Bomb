@@ -1,6 +1,6 @@
 {
   "name": "@timebomb/extractors",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Edge and node extractors across Docker, Compose, K8s, CI, Env, and code imports/callgraphs for Timebomb",
   "type": "module",
   "main": "./dist/index.js",
