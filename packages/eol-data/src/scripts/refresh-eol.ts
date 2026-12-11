@@ -12,7 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const targetPath = path.resolve(__dirname, '../data/eol-snapshot.json');
 
-export async function refreshEolSnapshot(): Promise<void> {
+export async function refreshEolSnapshot(nowIso?: string): Promise<void> {
   console.log('[EOL Refresh] Updating vendored endoflife.date snapshot...');
 
   // Read existing snapshot as base
@@ -22,10 +22,10 @@ export async function refreshEolSnapshot(): Promise<void> {
 
   const existing = JSON.parse(fs.readFileSync(targetPath, 'utf-8')) as EolSnapshot;
 
-  // Update generation timestamp to now
+  // Update generation timestamp to supplied clock or fallback to existing snapshot timestamp (Clock Invariant)
   const updated: EolSnapshot = {
     ...existing,
-    generatedAt: new Date().toISOString(),
+    generatedAt: nowIso ?? process.env.TIMEBOMB_NOW ?? existing.generatedAt,
   };
 
   fs.writeFileSync(targetPath, JSON.stringify(updated, null, 2) + '\n', 'utf-8');

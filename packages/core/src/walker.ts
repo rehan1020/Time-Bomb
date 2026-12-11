@@ -537,6 +537,13 @@ export async function walkRepository(
   if (!rootStat.isDirectory()) {
     throw new Error(`Repository root is not a directory: ${resolvedRoot}`);
   }
+  const realRoot = (() => {
+    try {
+      return fs.realpathSync(resolvedRoot);
+    } catch {
+      return resolvedRoot;
+    }
+  })();
 
   // Detect bare git repository (HEAD + objects + refs without working tree source files)
   if (
@@ -635,7 +642,7 @@ export async function walkRepository(
         try {
           const realTarget = fs.realpathSync(fullPath);
           const relToRoot = path
-            .relative(resolvedRoot, realTarget)
+            .relative(realRoot, realTarget)
             .replace(/\\/g, '/')
             .replace(/^\.\//, '');
           if (relToRoot.startsWith('..') || path.isAbsolute(relToRoot)) {

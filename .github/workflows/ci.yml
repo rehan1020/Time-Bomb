@@ -96,8 +96,8 @@ jobs:
       - name: Self-Scan Report Artifact
         if: always()
         run: |
-          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --format json -o self-scan-report.json
-          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --format markdown -o self-scan-report.md
+          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --repo-ref timebomb-monorepo --format json -o "${RUNNER_TEMP}/self-scan-report.json"
+          node packages/cli/dist/bin/timebomb.js scan . --now 2026-12-10T00:00:00.000Z --repo-ref timebomb-monorepo --format markdown -o "${RUNNER_TEMP}/self-scan-report.md"
 
       - name: Upload Self-Scan Report
         if: always()
@@ -105,8 +105,8 @@ jobs:
         with:
           name: self-scan-report-${{ matrix.node-version }}
           path: |
-            self-scan-report.json
-            self-scan-report.md
+            ${{ runner.temp }}/self-scan-report.json
+            ${{ runner.temp }}/self-scan-report.md
           if-no-files-found: ignore
 
   determinism:
@@ -193,7 +193,8 @@ jobs:
             sudo apt-get update && sudo apt-get install -y locales
             sudo locale-gen "$LOCALE_NAME"
             sudo update-locale
-            locale -a | grep -i "$LOCALE_NAME"
+            NORM_BASE="${LOCALE_NAME%.UTF-8}"
+            locale -a | grep -iE "^${NORM_BASE}\.utf-?8$"
           fi
 
       - name: Install pnpm
@@ -355,6 +356,7 @@ jobs:
         run: pnpm build
 
       - name: Generate cross-OS determinism hashes
+        shell: bash
         env:
           MATRIX_OS: ${{ matrix.os }}
           NODE_VERSION: ${{ matrix.node-version }}
