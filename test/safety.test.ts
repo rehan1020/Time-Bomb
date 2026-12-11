@@ -178,23 +178,25 @@ describe('Phase R9c & R11a: Deep Safety, Linear-Time Scanning & Boundary Stress 
       extractor.extract({ files: [file100k], config: noCapConfig });
     }
 
-    const medianMs = (fn: () => void, trials = 5): number => {
-      const times: number[] = [];
-      for (let i = 0; i < trials; i++) {
+    const minBatchedMs = (fn: () => void, batchSize = 5, trials = 5): number => {
+      let best = Infinity;
+      for (let t = 0; t < trials; t++) {
         const s = performance.now();
-        fn();
-        times.push(performance.now() - s);
+        for (let b = 0; b < batchSize; b++) fn();
+        const elapsed = (performance.now() - s) / batchSize;
+        if (elapsed < best) best = elapsed;
       }
-      times.sort((a, b) => a - b);
-      return times[Math.floor(trials / 2)]!;
+      return best;
     };
 
     // Benchmark detectors
     for (const detector of ALL_DETECTORS) {
-      const t100k = medianMs(() =>
+      const t100k = minBatchedMs(() =>
         detector.detect({ files: [file100k], clock, config: noCapConfig }),
       );
-      const t1M = medianMs(() => detector.detect({ files: [file1M], clock, config: noCapConfig }));
+      const t1M = minBatchedMs(() =>
+        detector.detect({ files: [file1M], clock, config: noCapConfig }),
+      );
 
       const effective100k = Math.max(t100k, 0.5);
       const ratio = t1M / effective100k;
@@ -206,8 +208,10 @@ describe('Phase R9c & R11a: Deep Safety, Linear-Time Scanning & Boundary Stress 
 
     // Benchmark extractors
     for (const extractor of ALL_EXTRACTORS) {
-      const t100k = medianMs(() => extractor.extract({ files: [file100k], config: noCapConfig }));
-      const t1M = medianMs(() => extractor.extract({ files: [file1M], config: noCapConfig }));
+      const t100k = minBatchedMs(() =>
+        extractor.extract({ files: [file100k], config: noCapConfig }),
+      );
+      const t1M = minBatchedMs(() => extractor.extract({ files: [file1M], config: noCapConfig }));
 
       const effective100k = Math.max(t100k, 0.5);
       const ratio = t1M / effective100k;
