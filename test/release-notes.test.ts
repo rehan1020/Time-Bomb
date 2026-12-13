@@ -24,6 +24,8 @@ function initScratchGitRepo(pkgVersion = '0.1.0'): string {
     });
 
   git(['init', '-b', 'main']);
+  git(['config', 'user.name', 'rehan1020']);
+  git(['config', 'user.email', 'private-author@example.com']);
   fs.writeFileSync(
     path.join(dir, 'package.json'),
     JSON.stringify({ name: 'timebomb-monorepo', version: pkgVersion, private: true }, null, 2) +
