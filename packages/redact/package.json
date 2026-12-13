@@ -32,5 +32,13 @@
   ],
   "engines": {
     "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rehan1020/Time-Bomb.git",
+    "directory": "packages/redact"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
