@@ -61,7 +61,7 @@ export function checkWorkspaceVersionsConsistent(repoRoot, expectedVersion) {
   }
 }
 
-function resolvePreviousTag(repoRoot, toRef) {
+function resolvePreviousTag(repoRoot, toRef, targetVersion) {
   let tagsRaw = '';
   try {
     tagsRaw = runGit(repoRoot, ['tag', '--merged', toRef, '--sort=-creatordate']).trim();
@@ -74,12 +74,29 @@ function resolvePreviousTag(repoRoot, toRef) {
     .map((t) => t.trim())
     .filter(Boolean);
 
-  // Exclude exact match to toRef itself
+  let toSha = '';
+  try {
+    toSha = runGit(repoRoot, ['rev-list', '-n', '1', toRef]).trim();
+  } catch {
+    toSha = '';
+  }
+
+  // Exclude exact match to toRef itself, the target release version tag, or tags pointing at toRef
   const cleanTo = normalizeVersion(toRef);
+  const cleanTarget = targetVersion ? normalizeVersion(targetVersion) : '';
   for (const tag of tags) {
-    if (tag !== toRef && normalizeVersion(tag) !== cleanTo) {
-      return tag;
+    const cleanTag = normalizeVersion(tag);
+    if (tag === toRef || cleanTag === cleanTo) continue;
+    if (cleanTarget && cleanTag === cleanTarget) continue;
+    if (toSha) {
+      try {
+        const tagSha = runGit(repoRoot, ['rev-list', '-n', '1', tag]).trim();
+        if (tagSha === toSha) continue;
+      } catch {
+        // Ignore rev-list failure for unusual tag refs
+      }
     }
+    return tag;
   }
   return null;
 }
@@ -432,7 +449,8 @@ export function generateReleaseNotes(options) {
   }
   const version = normalizeVersion(rawVersion);
   const toRef = options.to ?? 'HEAD';
-  const fromRef = options.from !== undefined ? options.from : resolvePreviousTag(repoRoot, toRef);
+  const fromRef =
+    options.from !== undefined ? options.from : resolvePreviousTag(repoRoot, toRef, version);
 
   // Validate consistent versions across all workspace package.json manifests
   checkWorkspaceVersionsConsistent(repoRoot, version);

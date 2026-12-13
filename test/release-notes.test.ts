@@ -470,4 +470,23 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     expect(rel.toLowerCase()).toContain('heuristic');
     expect(rel).toContain('docs/limitations.md');
   });
+
+  it('release-notes-ignores-target-tag-on-head: excludes current release tag pointing at HEAD when resolving previous tag', () => {
+    const dir = initScratchGitRepo('0.2.0');
+    try {
+      commitSynthetic(dir, 'chore: init', 'README.md', 'v1', '2026-12-01T00:00:00Z');
+      execFileSync('git', ['tag', 'v0.1.0'], { cwd: dir });
+      commitSynthetic(dir, 'feat(cli): add new scan output', 'a.ts', '1', '2026-12-02T00:00:00Z');
+      execFileSync('git', ['tag', '-a', 'v0.2.0', '-m', 'Release v0.2.0'], { cwd: dir });
+      const out = execFileSync(
+        process.execPath,
+        [SCRIPT_PATH, '--repo', dir, '--version', '0.2.0', '--date', '2026-12-03', '--stdout'],
+        { cwd: REPO_ROOT, encoding: 'utf-8' },
+      );
+      expect(out).toContain('add new scan output');
+      expect(out).toContain('v0.1.0...v0.2.0');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
