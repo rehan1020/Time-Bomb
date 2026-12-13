@@ -24,7 +24,7 @@ This document defines the core domain semantics, node identities, and dependency
 
 ## 2. Node Identity & Emitter Matrix
 
-To maintain **DET-1** (Determinism) and **EVID-1** (Evidence Integrity), every node ID is generated via a canonical typed helper in `@timebomb/schema`. Detectors and extractors never invoke raw `createNodeId`. Findings attach directly to extractor-modeled nodes or the enclosing module node.
+To maintain **DET-1** (Determinism) and **EVID-1** (Evidence Integrity), every node ID is generated via a canonical typed helper in `@rehan-shashi/timebomb-schema`. Detectors and extractors never invoke raw `createNodeId`. Findings attach directly to extractor-modeled nodes or the enclosing module node.
 
 | Node Type    | Emitters (Extractor / Detector)                                                                                         | Canonical Key / ID Helper                                                         | Scope & Description                                   |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |

@@ -1,4 +1,4 @@
-import { Impact, ImpactPath, compareCodepoints } from '@timebomb/schema';
+import { Impact, ImpactPath, compareCodepoints } from '@rehan-shashi/timebomb-schema';
 import { GraphStore } from './store.js';
 import { reverseTraverse, findPaths } from './traversal.js';
 

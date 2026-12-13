@@ -1,10 +1,10 @@
-# `@timebomb/schema`
+# `@rehan-shashi/timebomb-schema`
 
 The foundational schema package for **Timebomb**, containing domain entity definitions, deterministic hashing, runtime validators, and schema documentation generators.
 
 ## Purpose
 
-`@timebomb/schema` acts as the single source of truth for all domain data models transferred between pipeline stages (Walk, Parse, Detect, Extract, Link, Propagate, Score, Emit).
+`@rehan-shashi/timebomb-schema` acts as the single source of truth for all domain data models transferred between pipeline stages (Walk, Parse, Detect, Extract, Link, Propagate, Score, Emit).
 
 ## Domain Entities
 
@@ -67,13 +67,13 @@ import {
   CURRENT_SCHEMA_VERSION,
   SUPPORTED_SCHEMA_VERSIONS,
   isSupportedSchemaVersion,
-} from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-schema';
 ```
 
 ## Validation Example
 
 ```typescript
-import { validateReport, assertValidGraph } from '@timebomb/schema';
+import { validateReport, assertValidGraph } from '@rehan-shashi/timebomb-schema';
 
 // Safe parse returning typed success or error details
 const result = validateReport(data);
@@ -96,7 +96,7 @@ try {
 ## Generating Documentation
 
 ```bash
-pnpm --filter @timebomb/schema generate-docs
+pnpm --filter @rehan-shashi/timebomb-schema generate-docs
 ```
 
 This updates `docs/schema.md` and `docs/schema-v1.json`.

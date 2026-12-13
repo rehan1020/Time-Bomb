@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/parsers",
+  "name": "@rehan-shashi/timebomb-parsers",
   "version": "0.1.0",
   "description": "Multi-language AST parser engine with content-hash caching and safety caps for Timebomb",
   "type": "module",
@@ -18,8 +18,8 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/core": "workspace:*",
-    "@timebomb/schema": "workspace:*",
+    "@rehan-shashi/timebomb-core": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*",
     "yaml": "^2.7.0"
   },
   "devDependencies": {

@@ -17,7 +17,7 @@ Every contribution, automated edit, and pull request MUST preserve all six produ
 
 ### Clock Invariant
 
-All timestamps and elapsed time calculations MUST use the injected clock (`TimebombClock` from `@timebomb/core`).
+All timestamps and elapsed time calculations MUST use the injected clock (`TimebombClock` from `@rehan-shashi/timebomb-core`).
 Forbidden in shipped code: `Date.now()`, `new Date()` (with zero arguments), `performance.now()` for domain logic. The only sanctioned clock source is `context.clock`.
 
 ---

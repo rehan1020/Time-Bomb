@@ -1,6 +1,6 @@
-import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
-import { VENDORED_DST_ZONES, findNextDstTransition } from '@timebomb/core';
-import { splitLines } from '@timebomb/parsers';
+import { Finding, createFindingId, createModuleNodeId } from '@rehan-shashi/timebomb-schema';
+import { VENDORED_DST_ZONES, findNextDstTransition } from '@rehan-shashi/timebomb-core';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class DstSensitivityDetector implements Detector {

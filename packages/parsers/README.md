@@ -1,4 +1,4 @@
-# `@timebomb/parsers`
+# `@rehan-shashi/timebomb-parsers`
 
 Multi-language AST parser engine with content-hash based caching and safety caps for **Timebomb**.
 
@@ -19,5 +19,5 @@ import {
   ParsedFile,
   AstNode,
   Language,
-} from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-parsers';
 ```

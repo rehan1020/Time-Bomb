@@ -4,7 +4,7 @@ import {
   TimebombGraph,
   CURRENT_SCHEMA_VERSION,
   compareCodepoints,
-} from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-schema';
 
 export interface ReverseTraversalEntry {
   hardNodes: Set<string>;

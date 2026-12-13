@@ -7,16 +7,27 @@ import {
   DiskParseCache,
   TimebombConfig,
   type ScannedFile,
-} from '@timebomb/core';
-import { ParsedFile, checkLongLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-core';
+import { ParsedFile, checkLongLines } from '@rehan-shashi/timebomb-parsers';
 import { parseFilesParallelDeterministic } from './workers.js';
 import { applySuppressions, loadBaselineIds } from './suppressions.js';
-import { runAllDetectors, ALL_DETECTORS, type Detector } from '@timebomb/detectors';
-import { runAllExtractors } from '@timebomb/extractors';
-import { GraphStore, calculateImpact } from '@timebomb/graph';
-import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@timebomb/scoring';
-import { checkSnapshotStaleness, loadDefaultSnapshot, type EolSnapshot } from '@timebomb/eol-data';
-import type { Report, Impact, Node, NodeType, Diagnostic, Environment } from '@timebomb/schema';
+import { runAllDetectors, ALL_DETECTORS, type Detector } from '@rehan-shashi/timebomb-detectors';
+import { runAllExtractors } from '@rehan-shashi/timebomb-extractors';
+import { GraphStore, calculateImpact } from '@rehan-shashi/timebomb-graph';
+import { scoreFinding, calculateChokepoints, ScoreBreakdown } from '@rehan-shashi/timebomb-scoring';
+import {
+  checkSnapshotStaleness,
+  loadDefaultSnapshot,
+  type EolSnapshot,
+} from '@rehan-shashi/timebomb-eol-data';
+import type {
+  Report,
+  Impact,
+  Node,
+  NodeType,
+  Diagnostic,
+  Environment,
+} from '@rehan-shashi/timebomb-schema';
 import {
   CURRENT_SCHEMA_VERSION,
   createModuleNodeId,
@@ -26,9 +37,14 @@ import {
   analyzeRepoPathPortability,
   IdCollisionRegistry,
   stableStringify,
-} from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-schema';
 import crypto from 'node:crypto';
-import { redactReport, redactGraph, capSnippet, sanitizeForTerminal } from '@timebomb/redact';
+import {
+  redactReport,
+  redactGraph,
+  capSnippet,
+  sanitizeForTerminal,
+} from '@rehan-shashi/timebomb-redact';
 
 export interface PipelineOptions {
   repoPath: string;

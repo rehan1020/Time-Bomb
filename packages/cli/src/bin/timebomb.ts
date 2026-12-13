@@ -6,7 +6,7 @@ import {
   ConfigValidationError,
   InvalidTimeArgumentError,
   parseHorizonDuration,
-} from '@timebomb/core';
+} from '@rehan-shashi/timebomb-core';
 import { runScan, cleanupActiveTempFiles } from '../commands/scan.js';
 import { runExplain } from '../commands/explain.js';
 import { runExplainRule } from '../commands/explain-rule.js';

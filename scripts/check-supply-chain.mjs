@@ -116,7 +116,7 @@ export function checkLicenses() {
     if (!fs.existsSync(pkgPath)) continue;
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
     for (const dep of Object.keys(pkg.dependencies ?? {})) {
-      if (dep.startsWith('@timebomb/')) continue;
+      if (dep === '@rehan-shashi/timebomb' || dep.startsWith('@rehan-shashi/timebomb-')) continue;
       if (!allowedExternalRuntimeDeps.has(dep)) {
         violations.push(`Unregistered runtime dependency "${dep}" in ${pkg.name} (requires ADR)`);
       }

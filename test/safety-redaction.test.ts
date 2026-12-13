@@ -7,13 +7,13 @@ import {
   renderMarkdownReport,
   renderSarifReport,
   renderHtmlReport,
-} from '@timebomb/report';
-import { renderCountdownCard, renderBadge } from '@timebomb/card';
-import { runPipeline } from '@timebomb/cli';
-import { parseFile } from '@timebomb/parsers';
-import { TimebombClock, DEFAULT_TIMEBOMB_CONFIG } from '@timebomb/core';
-import { KeyExpiryDetector, CertExpiryDetector } from '@timebomb/detectors';
-import type { Report } from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-report';
+import { renderCountdownCard, renderBadge } from '@rehan-shashi/timebomb-card';
+import { runPipeline } from '@rehan-shashi/timebomb';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
+import { TimebombClock, DEFAULT_TIMEBOMB_CONFIG } from '@rehan-shashi/timebomb-core';
+import { KeyExpiryDetector, CertExpiryDetector } from '@rehan-shashi/timebomb-detectors';
+import type { Report } from '@rehan-shashi/timebomb-schema';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 

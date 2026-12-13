@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/detectors",
+  "name": "@rehan-shashi/timebomb-detectors",
   "version": "0.1.0",
   "description": "Detector catalog and pure temporal failure detectors for Timebomb",
   "type": "module",
@@ -18,10 +18,10 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/core": "workspace:*",
-    "@timebomb/eol-data": "workspace:*",
-    "@timebomb/parsers": "workspace:*",
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb-core": "workspace:*",
+    "@rehan-shashi/timebomb-eol-data": "workspace:*",
+    "@rehan-shashi/timebomb-parsers": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

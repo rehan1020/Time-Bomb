@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareCodepoints } from '@timebomb/schema';
+import { compareCodepoints } from '@rehan-shashi/timebomb-schema';
 import {
   EolSnapshot,
   RuntimeEolResult,

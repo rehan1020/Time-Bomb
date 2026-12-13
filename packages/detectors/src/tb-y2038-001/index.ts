@@ -4,8 +4,8 @@ import {
   computeDaysRemaining,
   createFindingId,
   createModuleNodeId,
-} from '@timebomb/schema';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 const SIGNED_INT32_MAX_ISO = '2038-01-19T03:14:07.000Z';

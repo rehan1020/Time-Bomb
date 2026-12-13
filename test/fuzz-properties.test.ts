@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalizeRepoPath, sanitizeLoneSurrogates, stableStringify } from '@timebomb/schema';
-import { parseStrictIsoInstant, parseCalendarDate, matchesGlob } from '@timebomb/core';
-import { parseFile, parseJsonValue, safeParseYamlDocuments } from '@timebomb/parsers';
-import { minSatisfyingVersion } from '@timebomb/eol-data';
-import { redactSecrets, sanitizeForMarkdownProse, sanitizeForTerminal } from '@timebomb/redact';
+import {
+  canonicalizeRepoPath,
+  sanitizeLoneSurrogates,
+  stableStringify,
+} from '@rehan-shashi/timebomb-schema';
+import { parseStrictIsoInstant, parseCalendarDate, matchesGlob } from '@rehan-shashi/timebomb-core';
+import { parseFile, parseJsonValue, safeParseYamlDocuments } from '@rehan-shashi/timebomb-parsers';
+import { minSatisfyingVersion } from '@rehan-shashi/timebomb-eol-data';
+import {
+  redactSecrets,
+  sanitizeForMarkdownProse,
+  sanitizeForTerminal,
+} from '@rehan-shashi/timebomb-redact';
 
 function createRng(seed: number): () => number {
   let a = seed >>> 0;

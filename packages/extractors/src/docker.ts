@@ -8,9 +8,9 @@ import {
   createKeyNodeId,
   createExternalNodeId,
   createSecretNodeId,
-} from '@timebomb/schema';
-import { matchesGlob } from '@timebomb/core';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { matchesGlob } from '@rehan-shashi/timebomb-core';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 interface LogicalInstruction {

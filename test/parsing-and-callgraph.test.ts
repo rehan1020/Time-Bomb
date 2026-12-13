@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { DEFAULT_TIMEBOMB_CONFIG, TimebombClock } from '@timebomb/core';
-import { parseFile } from '@timebomb/parsers';
-import { ImportsExtractor, tagEdgeFallbacks } from '@timebomb/extractors';
-import { CertExpiryDetector } from '@timebomb/detectors';
-import { runPipeline } from '@timebomb/cli';
+import { DEFAULT_TIMEBOMB_CONFIG, TimebombClock } from '@rehan-shashi/timebomb-core';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
+import { ImportsExtractor, tagEdgeFallbacks } from '@rehan-shashi/timebomb-extractors';
+import { CertExpiryDetector } from '@rehan-shashi/timebomb-detectors';
+import { runPipeline } from '@rehan-shashi/timebomb';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 

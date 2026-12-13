@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/redact",
+  "name": "@rehan-shashi/timebomb-redact",
   "version": "0.1.0",
   "description": "Secret redaction and sink-aware output sanitization for Timebomb (SAFE-1, SEC-1)",
   "type": "module",
@@ -18,7 +18,7 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

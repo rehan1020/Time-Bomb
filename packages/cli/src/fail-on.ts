@@ -1,5 +1,5 @@
-import { Finding, FindingSeverity, FINDING_SEVERITIES } from '@timebomb/schema';
-import { ConfigValidationError } from '@timebomb/core';
+import { Finding, FindingSeverity, FINDING_SEVERITIES } from '@rehan-shashi/timebomb-schema';
+import { ConfigValidationError } from '@rehan-shashi/timebomb-core';
 
 const SEVERITY_LEVELS: Record<FindingSeverity, number> = {
   critical: 4,

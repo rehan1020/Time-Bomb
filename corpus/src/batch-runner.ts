@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { runPipeline } from '@timebomb/cli';
+import { runPipeline } from '@rehan-shashi/timebomb';
 import {
   Report,
   FindingSeverity,
@@ -9,9 +9,9 @@ import {
   CURRENT_SCHEMA_VERSION,
   compareCodepoints,
   stableStringify,
-} from '@timebomb/schema';
-import { DEFAULT_TIMEBOMB_CONFIG, loadTimebombConfig } from '@timebomb/core';
-import { redactReport } from '@timebomb/redact';
+} from '@rehan-shashi/timebomb-schema';
+import { DEFAULT_TIMEBOMB_CONFIG, loadTimebombConfig } from '@rehan-shashi/timebomb-core';
+import { redactReport } from '@rehan-shashi/timebomb-redact';
 
 export interface RepoTarget {
   name: string;

@@ -2,17 +2,21 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { GraphStore, reverseTraverse, calculateImpact } from '@timebomb/graph';
-import { calculateChokepoints } from '@timebomb/scoring';
-import { runPipeline, runWhatIf, runDiff } from '@timebomb/cli';
-import { renderJsonReport, renderMarkdownReport, renderSarifJson } from '@timebomb/report';
+import { GraphStore, reverseTraverse, calculateImpact } from '@rehan-shashi/timebomb-graph';
+import { calculateChokepoints } from '@rehan-shashi/timebomb-scoring';
+import { runPipeline, runWhatIf, runDiff } from '@rehan-shashi/timebomb';
+import {
+  renderJsonReport,
+  renderMarkdownReport,
+  renderSarifJson,
+} from '@rehan-shashi/timebomb-report';
 import {
   Node,
   createCertNodeId,
   createImageNodeId,
   createModuleNodeId,
   stableStringify,
-} from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-schema';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
@@ -345,8 +349,8 @@ describe('Phase R19 Acceptance: Graph Scale, Dominator Chokepoints, Diff Rename,
   });
 
   it('incomplete-fail-on-gate & streaming-graph: runScan returns exit code 5 under --fail-on-incomplete and writeGraphStreaming matches stableStringify byte-for-byte', async () => {
-    const { runScan } = await import('@timebomb/cli');
-    const { writeGraphStreaming } = await import('@timebomb/graph');
+    const { runScan } = await import('@rehan-shashi/timebomb');
+    const { writeGraphStreaming } = await import('@rehan-shashi/timebomb-graph');
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r19-inc-'));
     try {
       const scanRes = await runScan({

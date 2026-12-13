@@ -27,6 +27,6 @@ Additional supply-chain controls:
 
 ## 3. Output Safety & Secret Protection (`SAFE-1`, `SEC-1`)
 
-- **Redaction Before Every Sink (`SEC-1`)**: `@timebomb/redact` scrubs PEM private key blocks, OpenSSH keys, PKCS#8 keys, JWT bodies (exposing only header/claim names and numeric `exp`), and cloud/SaaS token patterns (`AWS`, `GitHub`, `Slack`, `Stripe`) into `[REDACTED:<kind>]` before emitting JSON, Markdown, SARIF, HTML, cards, logs, or corpus manifests.
+- **Redaction Before Every Sink (`SEC-1`)**: `@rehan-shashi/timebomb-redact` scrubs PEM private key blocks, OpenSSH keys, PKCS#8 keys, JWT bodies (exposing only header/claim names and numeric `exp`), and cloud/SaaS token patterns (`AWS`, `GitHub`, `Slack`, `Stripe`) into `[REDACTED:<kind>]` before emitting JSON, Markdown, SARIF, HTML, cards, logs, or corpus manifests.
 - **Zero Telemetry**: Timebomb writes no metrics, analytics, or external beacons. See [Privacy Policy](../policies/PRIVACY.md).
 - **Reporting Vulnerabilities**: See [SECURITY.md](../SECURITY.md) and [Security Report Runbook](runbooks/security-report.md).

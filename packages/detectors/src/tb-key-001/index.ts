@@ -5,9 +5,9 @@ import {
   createFindingId,
   createKeyNodeId,
   createModuleNodeId,
-} from '@timebomb/schema';
-import { parseEpochTimestamp } from '@timebomb/core';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { parseEpochTimestamp } from '@rehan-shashi/timebomb-core';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class KeyExpiryDetector implements Detector {

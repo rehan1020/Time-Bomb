@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/core",
+  "name": "@rehan-shashi/timebomb-core",
   "version": "0.1.0",
   "description": "Clock, configuration loader, and repository file walker for Timebomb",
   "type": "module",
@@ -18,7 +18,7 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/schema": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*",
     "yaml": "^2.7.0"
   },
   "devDependencies": {

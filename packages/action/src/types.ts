@@ -1,4 +1,4 @@
-import { Diagnostic, FindingSeverity, FINDING_SEVERITIES } from '@timebomb/schema';
+import { Diagnostic, FindingSeverity, FINDING_SEVERITIES } from '@rehan-shashi/timebomb-schema';
 
 export interface ActionInputs {
   repoPath: string;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { Node, Finding, Impact, Edge, compareCodepoints } from '@timebomb/schema';
-import { GraphStore } from '@timebomb/graph';
+import { Node, Finding, Impact, Edge, compareCodepoints } from '@rehan-shashi/timebomb-schema';
+import { GraphStore } from '@rehan-shashi/timebomb-graph';
 import { scoreFinding, ScoreBreakdown } from '../src/rank.js';
 
 describe('Phase R6: Scoring Semantics Acceptance Tests', () => {

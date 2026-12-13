@@ -1,4 +1,4 @@
-# @timebomb/web
+# @rehan-shashi/timebomb-web
 
 Static Cascade Graph Report Viewer and Landing Page for Timebomb.
 

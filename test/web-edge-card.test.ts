@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { handleRequest } from '../apps/edge/src/index.js';
 import { computeCascadeLayout } from '../apps/web/src/layout.js';
-import { renderCountdownCard, renderBadge } from '@timebomb/card';
-import { Node, Report } from '@timebomb/schema';
+import { renderCountdownCard, renderBadge } from '@rehan-shashi/timebomb-card';
+import { Node, Report } from '@rehan-shashi/timebomb-schema';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 

@@ -1,4 +1,4 @@
-import { Finding, compareCodepoints } from '@timebomb/schema';
+import { Finding, compareCodepoints } from '@rehan-shashi/timebomb-schema';
 import { Detector, DetectorContext } from './types.js';
 import { CertExpiryDetector } from './tb-cert-001/index.js';
 import { EolDetector } from './tb-eol-001/index.js';

@@ -5,8 +5,8 @@ import {
   computeDaysRemaining,
   createFindingId,
   createCertNodeId,
-} from '@timebomb/schema';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 import { parseDerCertificateInfo } from './asn1.js';
 

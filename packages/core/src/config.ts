@@ -7,7 +7,7 @@ import {
   EdgeFallback,
   EdgeEvidence,
   Environment,
-} from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-schema';
 import { parseCalendarDate } from './datetime.js';
 
 export class ConfigValidationError extends Error {

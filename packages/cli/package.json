@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/cli",
+  "name": "@rehan-shashi/timebomb",
   "version": "0.1.0",
   "description": "CLI commands and execution pipeline for Timebomb",
   "type": "module",
@@ -21,16 +21,16 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/core": "workspace:*",
-    "@timebomb/detectors": "workspace:*",
-    "@timebomb/eol-data": "workspace:*",
-    "@timebomb/extractors": "workspace:*",
-    "@timebomb/graph": "workspace:*",
-    "@timebomb/parsers": "workspace:*",
-    "@timebomb/redact": "workspace:*",
-    "@timebomb/report": "workspace:*",
-    "@timebomb/schema": "workspace:*",
-    "@timebomb/scoring": "workspace:*"
+    "@rehan-shashi/timebomb-core": "workspace:*",
+    "@rehan-shashi/timebomb-detectors": "workspace:*",
+    "@rehan-shashi/timebomb-eol-data": "workspace:*",
+    "@rehan-shashi/timebomb-extractors": "workspace:*",
+    "@rehan-shashi/timebomb-graph": "workspace:*",
+    "@rehan-shashi/timebomb-parsers": "workspace:*",
+    "@rehan-shashi/timebomb-redact": "workspace:*",
+    "@rehan-shashi/timebomb-report": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*",
+    "@rehan-shashi/timebomb-scoring": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

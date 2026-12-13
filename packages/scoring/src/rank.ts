@@ -1,5 +1,5 @@
-import { Finding, Impact, Node } from '@timebomb/schema';
-import { GraphStore } from '@timebomb/graph';
+import { Finding, Impact, Node } from '@rehan-shashi/timebomb-schema';
+import { GraphStore } from '@rehan-shashi/timebomb-graph';
 import { calculateNodeCriticalityHundredths } from './criticality.js';
 
 export interface ScoreBreakdown {

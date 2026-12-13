@@ -10,7 +10,7 @@ import {
   capSnippet,
 } from '../src/index.js';
 
-describe('@timebomb/redact unit tests', () => {
+describe('@rehan-shashi/timebomb-redact unit tests', () => {
   it('redacts private keys, tokens, and secrets', () => {
     const fakeKey = `-----BEGIN RSA PRIVATE KEY-----\nSECRET_BODY\n-----END RSA PRIVATE KEY-----`;
     expect(redactSecrets(fakeKey)).toBe('[REDACTED:PRIVATE_KEY]');

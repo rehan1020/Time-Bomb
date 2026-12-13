@@ -1,4 +1,4 @@
-import { sanitizeForTerminal } from '@timebomb/redact';
+import { sanitizeForTerminal } from '@rehan-shashi/timebomb-redact';
 
 export interface RuleDoc {
   id: string;

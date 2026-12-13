@@ -13,9 +13,13 @@ import {
   parseEpochTimestamp,
   parseHorizonDuration,
   findNextDstTransition,
-} from '@timebomb/core';
-import { computeDaysRemaining, formatDaysRemaining, type FindingStatus } from '@timebomb/schema';
-import { parseFile } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-core';
+import {
+  computeDaysRemaining,
+  formatDaysRemaining,
+  type FindingStatus,
+} from '@rehan-shashi/timebomb-schema';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
 import {
   ALL_DETECTORS,
   CertExpiryDetector,
@@ -28,9 +32,9 @@ import {
   Y2038Detector,
   parseDerCertificateTime,
   parseDerCertificateInfo,
-} from '@timebomb/detectors';
-import { renderMarkdownReport } from '@timebomb/report';
-import { runPipeline } from '@timebomb/cli';
+} from '@rehan-shashi/timebomb-detectors';
+import { renderMarkdownReport } from '@rehan-shashi/timebomb-report';
+import { runPipeline } from '@rehan-shashi/timebomb';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CLI_BIN = path.join(ROOT_DIR, 'packages/cli/dist/bin/timebomb.js');

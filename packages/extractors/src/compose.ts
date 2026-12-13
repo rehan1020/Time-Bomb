@@ -10,9 +10,9 @@ import {
   createKeyNodeId,
   createModuleNodeId,
   createEnvNodeId,
-} from '@timebomb/schema';
-import { matchesGitignore } from '@timebomb/core';
-import { splitLines, safeParseYamlDocuments } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { matchesGitignore } from '@rehan-shashi/timebomb-core';
+import { splitLines, safeParseYamlDocuments } from '@rehan-shashi/timebomb-parsers';
 import { isMap, isSeq, isScalar, isNode, type LineCounter } from 'yaml';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 

@@ -9,7 +9,7 @@ describe('Phase R11b Acceptance: Packages Entrypoint Isolation', () => {
       expect(typeof actionMod.getActionMetadata).toBe('function');
       const meta = actionMod.getActionMetadata();
       expect(meta).toBeDefined();
-      expect(meta.name).toBe('@timebomb/action');
+      expect(meta.name).toBe('@rehan-shashi/timebomb-action');
       expect(meta.version).toBe('1.0.0');
       expect(typeof actionMod.runAction).toBe('function');
       expect(exitSpy).not.toHaveBeenCalled();

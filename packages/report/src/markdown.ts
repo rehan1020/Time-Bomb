@@ -1,6 +1,15 @@
-import { Report, Finding, compareCodepoints, formatDaysRemaining } from '@timebomb/schema';
-import { redactReport, sanitizeForMarkdownProse, formatSafeMarkdownFence } from '@timebomb/redact';
-import { ScoreBreakdown, computeFailureModeFactor } from '@timebomb/scoring';
+import {
+  Report,
+  Finding,
+  compareCodepoints,
+  formatDaysRemaining,
+} from '@rehan-shashi/timebomb-schema';
+import {
+  redactReport,
+  sanitizeForMarkdownProse,
+  formatSafeMarkdownFence,
+} from '@rehan-shashi/timebomb-redact';
+import { ScoreBreakdown, computeFailureModeFactor } from '@rehan-shashi/timebomb-scoring';
 
 export interface MarkdownReportOptions {
   breakdowns?: Map<string, ScoreBreakdown>;

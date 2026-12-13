@@ -1,8 +1,8 @@
 import { runPipeline } from '../pipeline.js';
-import { calculateImpact, reverseTraverse } from '@timebomb/graph';
-import { sanitizeForTerminal } from '@timebomb/redact';
-import { compareCodepoints } from '@timebomb/schema';
-import { parseStrictIsoInstant } from '@timebomb/core';
+import { calculateImpact, reverseTraverse } from '@rehan-shashi/timebomb-graph';
+import { sanitizeForTerminal } from '@rehan-shashi/timebomb-redact';
+import { compareCodepoints } from '@rehan-shashi/timebomb-schema';
+import { parseStrictIsoInstant } from '@rehan-shashi/timebomb-core';
 
 export interface WhatIfCommandOptions {
   repoPath: string;

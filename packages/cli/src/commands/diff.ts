@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { Report, Finding, compareCodepoints, stableStringify } from '@timebomb/schema';
-import { redactReport, sanitizeForMarkdownProse } from '@timebomb/redact';
-import { GraphStore, reverseTraverse } from '@timebomb/graph';
+import { Report, Finding, compareCodepoints, stableStringify } from '@rehan-shashi/timebomb-schema';
+import { redactReport, sanitizeForMarkdownProse } from '@rehan-shashi/timebomb-redact';
+import { GraphStore, reverseTraverse } from '@rehan-shashi/timebomb-graph';
 import { runPipeline } from '../pipeline.js';
 
 export interface DiffCommandOptions {

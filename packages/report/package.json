@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/report",
+  "name": "@rehan-shashi/timebomb-report",
   "version": "0.1.0",
   "description": "Report emitters (Markdown, JSON, SARIF, HTML data) for Timebomb",
   "type": "module",
@@ -18,11 +18,11 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/core": "workspace:*",
-    "@timebomb/graph": "workspace:*",
-    "@timebomb/redact": "workspace:*",
-    "@timebomb/schema": "workspace:*",
-    "@timebomb/scoring": "workspace:*"
+    "@rehan-shashi/timebomb-core": "workspace:*",
+    "@rehan-shashi/timebomb-graph": "workspace:*",
+    "@rehan-shashi/timebomb-redact": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*",
+    "@rehan-shashi/timebomb-scoring": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

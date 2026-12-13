@@ -6,7 +6,7 @@ import {
   stableStringify,
   compareCodepoints,
   sanitizeLoneSurrogates,
-} from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-schema';
 
 async function writeChunk(stream: fs.WriteStream, chunk: string): Promise<void> {
   if (!stream.write(chunk, 'utf-8')) {

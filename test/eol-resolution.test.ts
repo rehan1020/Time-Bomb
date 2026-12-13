@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { TimebombClock } from '@timebomb/core';
+import { TimebombClock } from '@rehan-shashi/timebomb-core';
 import {
   loadDefaultSnapshot,
   resolveRuntimeEol,
@@ -11,10 +11,10 @@ import {
   satisfiesSemverRange,
   minSatisfyingVersion,
   resolveDockerImageTag,
-} from '@timebomb/eol-data';
-import { parseFile } from '@timebomb/parsers';
-import { EolDetector, GhaDeprecationDetector } from '@timebomb/detectors';
-import { runPipeline } from '@timebomb/cli';
+} from '@rehan-shashi/timebomb-eol-data';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
+import { EolDetector, GhaDeprecationDetector } from '@rehan-shashi/timebomb-detectors';
+import { runPipeline } from '@rehan-shashi/timebomb';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 

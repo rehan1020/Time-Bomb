@@ -1,4 +1,4 @@
-import { TimebombGraph, Report, Node, compareCodepoints } from '@timebomb/schema';
+import { TimebombGraph, Report, Node, compareCodepoints } from '@rehan-shashi/timebomb-schema';
 
 export interface LayoutNode {
   id: string;

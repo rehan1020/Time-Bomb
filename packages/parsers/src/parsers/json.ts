@@ -1,4 +1,4 @@
-import { compareCodepoints, stableStringify } from '@timebomb/schema';
+import { compareCodepoints, stableStringify } from '@rehan-shashi/timebomb-schema';
 import { AstNode, ParseDiagnostic } from '../types.js';
 import { splitLines } from '../lines.js';
 

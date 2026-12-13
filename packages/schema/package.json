@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/schema",
+  "name": "@rehan-shashi/timebomb-schema",
   "version": "0.1.0",
   "description": "Domain model, entities, versioning, and validation engine for Timebomb",
   "type": "module",

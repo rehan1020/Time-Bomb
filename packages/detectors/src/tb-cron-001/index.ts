@@ -1,10 +1,15 @@
-import { Finding, createFindingId, createCronNodeId, createModuleNodeId } from '@timebomb/schema';
+import {
+  Finding,
+  createFindingId,
+  createCronNodeId,
+  createModuleNodeId,
+} from '@rehan-shashi/timebomb-schema';
 import {
   isLocalTimeAffectedByDst,
   findNextDstTransition,
   VENDORED_DST_ZONES,
-} from '@timebomb/core';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-core';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 const MONTH_ALIASES: Record<string, number> = {

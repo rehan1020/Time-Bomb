@@ -1,4 +1,4 @@
-# `@timebomb/scoring`
+# `@rehan-shashi/timebomb-scoring`
 
 Rank model, criticality tagging, and Single Point of Failure (SPOF) chokepoint ranking for **Timebomb**.
 
@@ -19,5 +19,5 @@ import {
   scoreFinding,
   calculateChokepoints,
   ScoreBreakdown,
-} from '@timebomb/scoring';
+} from '@rehan-shashi/timebomb-scoring';
 ```

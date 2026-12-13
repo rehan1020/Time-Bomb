@@ -8,8 +8,8 @@ import {
   DEFAULT_TIMEBOMB_CONFIG,
   classifyEnvironment,
   matchesGitignore,
-} from '@timebomb/core';
-import { runPipeline } from '@timebomb/cli';
+} from '@rehan-shashi/timebomb-core';
+import { runPipeline } from '@rehan-shashi/timebomb';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 

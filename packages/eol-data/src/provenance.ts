@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { stableStringify } from '@timebomb/schema';
+import { stableStringify } from '@rehan-shashi/timebomb-schema';
 import type { EolSnapshot, EolCycle } from './types.js';
 
 export function computeSnapshotChecksum(snapshot: EolSnapshot): string {

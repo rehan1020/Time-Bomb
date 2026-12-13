@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/card",
+  "name": "@rehan-shashi/timebomb-card",
   "version": "0.1.0",
   "description": "SVG countdown card and blast radius renderer for Timebomb",
   "type": "module",
@@ -18,8 +18,8 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/redact": "workspace:*",
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb-redact": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

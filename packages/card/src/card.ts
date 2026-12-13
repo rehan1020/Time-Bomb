@@ -1,5 +1,5 @@
-import { FindingSeverity } from '@timebomb/schema';
-import { escapeXmlSafe } from '@timebomb/redact';
+import { FindingSeverity } from '@rehan-shashi/timebomb-schema';
+import { escapeXmlSafe } from '@rehan-shashi/timebomb-redact';
 
 export interface CardOptions {
   detectorId: string;

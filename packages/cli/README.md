@@ -1,4 +1,4 @@
-# @timebomb/cli
+# @rehan-shashi/timebomb
 
 Command-line interface and static analysis pipeline for `timebomb` (provisional name; see the root [README.md](../../README.md)).
 

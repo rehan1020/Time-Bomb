@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/web",
+  "name": "@rehan-shashi/timebomb-web",
   "version": "0.1.0",
   "private": true,
   "description": "Static cascade graph viewer and report inspector for Timebomb",
@@ -13,7 +13,7 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

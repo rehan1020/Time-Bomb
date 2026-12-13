@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
-import { loadTimebombConfig } from '@timebomb/core';
-import { runPipeline, runScan } from '@timebomb/cli';
+import { loadTimebombConfig } from '@rehan-shashi/timebomb-core';
+import { runPipeline, runScan } from '@rehan-shashi/timebomb';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CLI_BIN = path.join(ROOT_DIR, 'packages/cli/dist/bin/timebomb.js');

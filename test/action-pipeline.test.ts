@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { safeParseYamlDocuments } from '@timebomb/parsers';
-import { runAction, COMMENT_SIGNATURE } from '@timebomb/action';
-import { renderSarifReport } from '@timebomb/report';
-import { runPipeline } from '@timebomb/cli';
-import { Report } from '@timebomb/schema';
+import { safeParseYamlDocuments } from '@rehan-shashi/timebomb-parsers';
+import { runAction, COMMENT_SIGNATURE } from '@rehan-shashi/timebomb-action';
+import { renderSarifReport } from '@rehan-shashi/timebomb-report';
+import { runPipeline } from '@rehan-shashi/timebomb';
+import { Report } from '@rehan-shashi/timebomb-schema';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 
@@ -61,7 +61,7 @@ describe('Phase R21 Acceptance: GitHub Action, Fork Safety, Hardened Git & SARIF
   });
 
   it('hostile-gitconfig-not-executed: hardened git env & flags refuse executing repo-controlled fsmonitor/hooks/diff config', async () => {
-    const { getHardenedGitArgs, getHardenedGitEnv } = await import('@timebomb/action');
+    const { getHardenedGitArgs, getHardenedGitEnv } = await import('@rehan-shashi/timebomb-action');
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-r21-git-'));
     try {
       const canaryFile = path.join(tmp, 'pwned.txt');
@@ -197,7 +197,7 @@ describe('Phase R21 Acceptance: GitHub Action, Fork Safety, Hardened Git & SARIF
     ).toBe(true);
 
     // Step summary sanitizer removes <script>, ANSI escapes, and caps bytes
-    const { formatStepSummary } = await import('@timebomb/action');
+    const { formatStepSummary } = await import('@rehan-shashi/timebomb-action');
     const summary = formatStepSummary('Alert \x1b[31mRED\x1b[0m <script>evil()</script> @team');
     expect(summary).not.toContain('\x1b');
     expect(summary).not.toContain('<script>');

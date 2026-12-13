@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/scoring",
+  "name": "@rehan-shashi/timebomb-scoring",
   "version": "0.1.0",
   "description": "Criticality tagging, rank model, and chokepoint / SPOF ranking engine for Timebomb",
   "type": "module",
@@ -18,9 +18,9 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/core": "workspace:*",
-    "@timebomb/graph": "workspace:*",
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb-core": "workspace:*",
+    "@rehan-shashi/timebomb-graph": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

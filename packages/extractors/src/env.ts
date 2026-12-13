@@ -1,5 +1,5 @@
-import { Node, Edge, createEnvNodeId, createModuleNodeId } from '@timebomb/schema';
-import { splitLines } from '@timebomb/parsers';
+import { Node, Edge, createEnvNodeId, createModuleNodeId } from '@rehan-shashi/timebomb-schema';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 export class EnvExtractor implements Extractor {

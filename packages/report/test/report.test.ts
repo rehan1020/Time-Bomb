@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Report } from '@timebomb/schema';
+import { Report } from '@rehan-shashi/timebomb-schema';
 import {
   renderMarkdownReport,
   renderJsonReport,

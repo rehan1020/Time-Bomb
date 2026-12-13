@@ -1,5 +1,5 @@
-import { renderBadge } from '@timebomb/card';
-import { stableStringify } from '@timebomb/schema';
+import { renderBadge } from '@rehan-shashi/timebomb-card';
+import { stableStringify } from '@rehan-shashi/timebomb-schema';
 
 const STALE_TTL_MS = 30 * 86_400_000;
 

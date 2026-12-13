@@ -1,4 +1,4 @@
-import { Node, Environment, NodeType } from '@timebomb/schema';
+import { Node, Environment, NodeType } from '@rehan-shashi/timebomb-schema';
 
 const ENV_WEIGHTS_PCT: Record<Environment, number> = {
   prod: 100,

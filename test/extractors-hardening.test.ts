@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { createModuleNodeId } from '@timebomb/schema';
-import { DEFAULT_TIMEBOMB_CONFIG, TimebombClock } from '@timebomb/core';
-import { parseFile } from '@timebomb/parsers';
+import { createModuleNodeId } from '@rehan-shashi/timebomb-schema';
+import { DEFAULT_TIMEBOMB_CONFIG, TimebombClock } from '@rehan-shashi/timebomb-core';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
 import {
   ALL_EXTRACTORS,
   DockerExtractor,
@@ -14,9 +14,9 @@ import {
   EnvExtractor,
   EntrypointsExtractor,
   runAllExtractors,
-} from '@timebomb/extractors';
-import { renderMarkdownReport } from '@timebomb/report';
-import { runPipeline } from '@timebomb/cli';
+} from '@rehan-shashi/timebomb-extractors';
+import { renderMarkdownReport } from '@rehan-shashi/timebomb-report';
+import { runPipeline } from '@rehan-shashi/timebomb';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 

@@ -1,5 +1,5 @@
 import { parentPort, workerData } from 'node:worker_threads';
-import { parseFile, ParsedFile } from '@timebomb/parsers';
+import { parseFile, ParsedFile } from '@rehan-shashi/timebomb-parsers';
 
 interface WorkerTaskInput {
   items: Array<{ path: string; relativePath: string; content: string }>;

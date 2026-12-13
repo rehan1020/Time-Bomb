@@ -11,7 +11,7 @@
 ## Decision
 
 1. **Zero `Intl` in Detectors**: `packages/detectors` MUST NEVER import or call `Intl.DateTimeFormat` or depend on host timezone databases. Enforced by a CI/test gate (`dst-detector-no-intl`).
-2. **Vendored Minimal Transition Snapshot**: Store a small, deterministic UTC transition snapshot for major documented IANA zones (`America/New_York`, `America/Los_Angeles`, `Europe/London`, `Europe/Berlin`, `Australia/Sydney`, plus `UTC`/`Etc/UTC`) in `@timebomb/core` (`src/datetime.ts`).
+2. **Vendored Minimal Transition Snapshot**: Store a small, deterministic UTC transition snapshot for major documented IANA zones (`America/New_York`, `America/Los_Angeles`, `Europe/London`, `Europe/Berlin`, `Australia/Sydney`, plus `UTC`/`Etc/UTC`) in `@rehan-shashi/timebomb-core` (`src/datetime.ts`).
 3. **Pattern Flagging + Documented Zone Lookup**: `TB-DST-001` flags naive fixed-24h arithmetic unconditionally (`heuristic`) and resolves next spring-forward gap / fall-back overlap transitions strictly from the vendored snapshot; unknown or unvendored zones report pattern risk without querying host tzdata.
 
 ## Alternatives Rejected
@@ -21,4 +21,4 @@
 
 ## Risks
 
-- Vendored zone rules assume post-2007 DST rules unless updated alongside `@timebomb/eol-data` snapshots; mitigated by documenting the supported zone list clearly in `docs/time-semantics.md`.
+- Vendored zone rules assume post-2007 DST rules unless updated alongside `@rehan-shashi/timebomb-eol-data` snapshots; mitigated by documenting the supported zone list clearly in `docs/time-semantics.md`.

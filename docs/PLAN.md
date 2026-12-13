@@ -32,7 +32,7 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 
 ### Phase R3: Graph Linkage & Cascade
 
-- Centralized canonical Node ID helpers in `@timebomb/schema`.
+- Centralized canonical Node ID helpers in `@rehan-shashi/timebomb-schema`.
 - Aligned cert detector and Dockerfile extractor node IDs on `createCertNodeId(relPath, index)`.
 - Extracted real YAML AST line positions for Docker Compose services, images, builds, volumes, and secrets.
 - Implemented unbroken blast-radius cascade: `Cert -> Image -> Service -> Module -> Endpoint`.
@@ -62,7 +62,7 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 
 ### Phase R7a: Unified Node Identity for All Detectors
 
-- Eliminated all raw `createNodeId` calls in detectors and extractors in favor of typed helpers in `@timebomb/schema`.
+- Eliminated all raw `createNodeId` calls in detectors and extractors in favor of typed helpers in `@rehan-shashi/timebomb-schema`.
 - Aligned findings to join extractor nodes: base-image EOL joins Docker image nodes, action deprecation joins CI workflow/action nodes, and code constructs attach to enclosing file module nodes.
 - Created `fixtures/linkage-all` and documented edge direction semantics in `docs/graph-semantics.md`.
 - Enforcing tests: `test/linkage.test.ts` (`no-raw-createNodeId`, `detector-node-linkage`, `eol-image-links-dockerfile`, `gha-links-workflow`).
@@ -121,8 +121,8 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 ### Phase R8b: Test Identity and Reach Definition (V2, V4, V7)
 
 - Updated `test/linkage.test.ts` to parse files with `{ relativePath: f.relativePath }` matching the pipeline, eliminating drive-letter paths in node ID generation. Added `linkage-ids-are-relative` acceptance test (V2).
-- Confirmed that `calculateImpact` and `reverseTraverse` in `@timebomb/graph` strictly exclude the detonated origin node from `hardReach` and `degradedReach` (V4 recorded as "not reproduced"; fixed misleading comment in `test/cascade.test.ts`).
-- Added test `reach-excludes-origin` to `@timebomb/graph` and documented the formal reach contract in `docs/graph-semantics.md`.
+- Confirmed that `calculateImpact` and `reverseTraverse` in `@rehan-shashi/timebomb-graph` strictly exclude the detonated origin node from `hardReach` and `degradedReach` (V4 recorded as "not reproduced"; fixed misleading comment in `test/cascade.test.ts`).
+- Added test `reach-excludes-origin` to `@rehan-shashi/timebomb-graph` and documented the formal reach contract in `docs/graph-semantics.md`.
 - Verified and enforced 5-point network guard test suite across all 14 workspace packages and apps (`fetch`, `http.request`, `net.connect`, `dns.lookup`, `child_process.spawn`).
 - Added `schema-1.0-compat` test validating stored schema 1.0.0 fixture against current schema 1.1.0 validators.
 - Enforcing tests: `test/linkage.test.ts` (`linkage-ids-are-relative`), `packages/graph/test/graph.test.ts` (`reach-excludes-origin`), `test/cascade.test.ts` (`optional-endpoint-degraded-only`), per-package `network-guard.test.ts`, `test/diagnostics-and-confidence.test.ts` (`schema-1.0-compat`).
@@ -149,7 +149,7 @@ This document maps the architectural hardening phases (R1 through R6) to Timebom
 ### Phase R9a: Codepoint Comparator and Elimination of localeCompare (W3)
 
 - Confirmed Fact W3: Shipped code contained 18 calls to `localeCompare` across 6 packages (`cli`, `core`, `detectors`, `extractors`, `graph`, `report`, `scoring`), risking locale-dependent ICU divergence under different OS platforms and system locales (DET-1).
-- Implemented `compareCodepoints(a, b)` in `@timebomb/schema` (and re-exported from `@timebomb/core`) using deterministic Unicode binary codepoint ordering (`a < b ? -1 : a > b ? 1 : 0`).
+- Implemented `compareCodepoints(a, b)` in `@rehan-shashi/timebomb-schema` (and re-exported from `@rehan-shashi/timebomb-core`) using deterministic Unicode binary codepoint ordering (`a < b ? -1 : a > b ? 1 : 0`).
 - Replaced all 18 occurrences in shipped source and 2 test call sites with `compareCodepoints`.
 - Added automated determinism gate `no-localeCompare-in-shipped-source` in `test/determinism.test.ts` scanning `packages/*/src/**` and `apps/*/src/**` to permanently ban `localeCompare` in shipped code.
 - Verified that stored goldens in `fixtures/**/expected/**` remained 100% byte-identical.

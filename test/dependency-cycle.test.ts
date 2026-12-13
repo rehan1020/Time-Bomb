@@ -11,18 +11,28 @@ describe('Architecture Gate: Dependency Cycle Check', () => {
       .map((d) => d.name);
 
     const graph = new Map<string, string[]>();
+    const pkgNameToDir = new Map<string, string>();
+    const pkgJsons = new Map<
+      string,
+      { dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
+    >();
 
     for (const pkgName of packageDirs) {
       const pkgJsonPath = path.join(packagesDir, pkgName, 'package.json');
       if (!fs.existsSync(pkgJsonPath)) continue;
 
       const pkgJson = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf-8'));
+      pkgNameToDir.set(pkgJson.name, pkgName);
+      pkgJsons.set(pkgName, pkgJson);
+    }
+
+    for (const [pkgName, pkgJson] of pkgJsons) {
       const deps = Object.keys({
         ...(pkgJson.dependencies || {}),
         ...(pkgJson.devDependencies || {}),
       })
-        .filter((d) => d.startsWith('@timebomb/'))
-        .map((d) => d.replace('@timebomb/', ''));
+        .filter((d) => pkgNameToDir.has(d))
+        .map((d) => pkgNameToDir.get(d)!);
 
       graph.set(pkgName, deps);
     }

@@ -4,9 +4,9 @@ import {
   computeDaysRemaining,
   createFindingId,
   createModuleNodeId,
-} from '@timebomb/schema';
-import { parseCalendarDate } from '@timebomb/core';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { parseCalendarDate } from '@rehan-shashi/timebomb-core';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class LicenseExpiryDetector implements Detector {

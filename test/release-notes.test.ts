@@ -32,7 +32,7 @@ function initScratchGitRepo(pkgVersion = '0.1.0'): string {
   fs.mkdirSync(path.join(dir, 'packages/cli'), { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'packages/cli/package.json'),
-    JSON.stringify({ name: '@timebomb/cli', version: pkgVersion }, null, 2) + '\n',
+    JSON.stringify({ name: '@rehan-shashi/timebomb', version: pkgVersion }, null, 2) + '\n',
   );
   fs.mkdirSync(path.join(dir, 'docs'), { recursive: true });
   fs.writeFileSync(
@@ -82,18 +82,68 @@ function commitSynthetic(
 describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
   it('release-notes-deterministic: two invocations produce byte-identical Markdown and release body', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
-    const out1 = execFileSync(
-      process.execPath,
-      [SCRIPT_PATH, '--version', '0.1.0', '--date', '2026-12-11', '--stdout'],
-      { cwd: REPO_ROOT, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 },
-    );
-    const out2 = execFileSync(
-      process.execPath,
-      [SCRIPT_PATH, '--version', '0.1.0', '--date', '2026-12-11', '--stdout'],
-      { cwd: REPO_ROOT, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 },
-    );
-    expect(out1).toBe(out2);
-    expect(out1.length).toBeLessThanOrEqual(125000);
+    const isShallow =
+      execFileSync('git', ['rev-parse', '--is-shallow-repository'], {
+        cwd: REPO_ROOT,
+        encoding: 'utf-8',
+      }).trim() === 'true';
+
+    let targetRepo = REPO_ROOT;
+    let scratchDir: string | null = null;
+    if (isShallow) {
+      scratchDir = initScratchGitRepo('0.1.0');
+      commitSynthetic(
+        scratchDir,
+        'feat(cli): initial scan',
+        'a.ts',
+        'export const a = 1;\n',
+        '2026-12-01T00:00:00Z',
+      );
+      commitSynthetic(
+        scratchDir,
+        'fix(core): harden clock',
+        'b.ts',
+        'export const b = 2;\n',
+        '2026-12-02T00:00:00Z',
+      );
+      targetRepo = scratchDir;
+    }
+
+    try {
+      const out1 = execFileSync(
+        process.execPath,
+        [
+          SCRIPT_PATH,
+          '--repo',
+          targetRepo,
+          '--version',
+          '0.1.0',
+          '--date',
+          '2026-12-11',
+          '--stdout',
+        ],
+        { cwd: REPO_ROOT, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 },
+      );
+      const out2 = execFileSync(
+        process.execPath,
+        [
+          SCRIPT_PATH,
+          '--repo',
+          targetRepo,
+          '--version',
+          '0.1.0',
+          '--date',
+          '2026-12-11',
+          '--stdout',
+        ],
+        { cwd: REPO_ROOT, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 },
+      );
+      expect(out1).toBe(out2);
+      expect(out1.length).toBeGreaterThan(200);
+      expect(out1.length).toBeLessThanOrEqual(125000);
+    } finally {
+      if (scratchDir) fs.rmSync(scratchDir, { recursive: true, force: true });
+    }
   });
 
   it('release-notes-every-bullet-has-ref: every change bullet references (#PR) or (<short-sha>)', () => {
@@ -278,7 +328,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     try {
       fs.writeFileSync(
         path.join(dir, 'packages/cli/package.json'),
-        JSON.stringify({ name: '@timebomb/cli', version: '9.9.9' }, null, 2),
+        JSON.stringify({ name: '@rehan-shashi/timebomb', version: '9.9.9' }, null, 2),
       );
       commitSynthetic(dir, 'feat(cli): x', 'a.ts', '1', '2026-12-01T00:00:00Z');
       const res = spawnSync(

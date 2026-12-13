@@ -1,7 +1,7 @@
-import { Diagnostic, Finding } from '@timebomb/schema';
-import { ParsedFile } from '@timebomb/parsers';
-import { TimebombClock, TimebombConfig } from '@timebomb/core';
-import type { EolSnapshot } from '@timebomb/eol-data';
+import { Diagnostic, Finding } from '@rehan-shashi/timebomb-schema';
+import { ParsedFile } from '@rehan-shashi/timebomb-parsers';
+import { TimebombClock, TimebombConfig } from '@rehan-shashi/timebomb-core';
+import type { EolSnapshot } from '@rehan-shashi/timebomb-eol-data';
 
 export interface DetectorContext {
   files: ParsedFile[];

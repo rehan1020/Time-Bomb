@@ -4,9 +4,14 @@ import {
   computeDaysRemaining,
   createFindingId,
   createModuleNodeId,
-} from '@timebomb/schema';
-import { formatUtcIso, isValidCalendarDate, parseCalendarDate, toUtcMs } from '@timebomb/core';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import {
+  formatUtcIso,
+  isValidCalendarDate,
+  parseCalendarDate,
+  toUtcMs,
+} from '@rehan-shashi/timebomb-core';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 const GO_MONTHS: Record<string, number> = {

@@ -10,7 +10,7 @@ Emitted automatically when a configured `.timebomb.yml` waiver or an inline supp
 
 ## Known Limitations
 
-- Applies strictly to configured repository waivers parsed by `@timebomb/core`.
+- Applies strictly to configured repository waivers parsed by `@rehan-shashi/timebomb-core`.
 
 ## Remediation
 

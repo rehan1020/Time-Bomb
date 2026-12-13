@@ -1,5 +1,5 @@
-import { renderCountdownCard } from '@timebomb/card';
-import { FindingSeverity } from '@timebomb/schema';
+import { renderCountdownCard } from '@rehan-shashi/timebomb-card';
+import { FindingSeverity } from '@rehan-shashi/timebomb-schema';
 
 export function handleCard(url: URL): Response {
   const detectorId = url.searchParams.get('detector') ?? 'TB-DATE-001';

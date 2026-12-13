@@ -1,4 +1,4 @@
-# `@timebomb/graph`
+# `@rehan-shashi/timebomb-graph`
 
 In-memory typed dependency graph store, reach propagation, and blast-radius calculator for **Timebomb**.
 
@@ -12,5 +12,10 @@ In-memory typed dependency graph store, reach propagation, and blast-radius calc
 ## Public API
 
 ```typescript
-import { GraphStore, calculateImpact, findPaths, reverseTraverse } from '@timebomb/graph';
+import {
+  GraphStore,
+  calculateImpact,
+  findPaths,
+  reverseTraverse,
+} from '@rehan-shashi/timebomb-graph';
 ```

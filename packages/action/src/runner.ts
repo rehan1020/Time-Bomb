@@ -1,9 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Diagnostic, stableStringify } from '@timebomb/schema';
-import { capPrComment, sanitizeForMarkdownProse, sanitizeForTerminal } from '@timebomb/redact';
-import { runScan, runDiff } from '@timebomb/cli';
-import { renderSarifReport } from '@timebomb/report';
+import { Diagnostic, stableStringify } from '@rehan-shashi/timebomb-schema';
+import {
+  capPrComment,
+  sanitizeForMarkdownProse,
+  sanitizeForTerminal,
+} from '@rehan-shashi/timebomb-redact';
+import { runScan, runDiff } from '@rehan-shashi/timebomb';
+import { renderSarifReport } from '@rehan-shashi/timebomb-report';
 import { ActionInputs, ActionOutputs, GitHubClient, validateActionInputs } from './types.js';
 
 export const COMMENT_SIGNATURE = '<!-- timebomb-pr-comment -->';

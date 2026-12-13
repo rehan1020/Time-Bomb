@@ -2,12 +2,16 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { walkRepository, DEFAULT_TIMEBOMB_CONFIG, TimebombClock } from '@timebomb/core';
-import { parseFile } from '@timebomb/parsers';
-import { ALL_EXTRACTORS } from '@timebomb/extractors';
-import { ALL_DETECTORS } from '@timebomb/detectors';
-import { runPipeline } from '@timebomb/cli';
-import { renderMarkdownReport, renderSarifReport } from '@timebomb/report';
+import {
+  walkRepository,
+  DEFAULT_TIMEBOMB_CONFIG,
+  TimebombClock,
+} from '@rehan-shashi/timebomb-core';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
+import { ALL_EXTRACTORS } from '@rehan-shashi/timebomb-extractors';
+import { ALL_DETECTORS } from '@rehan-shashi/timebomb-detectors';
+import { runPipeline } from '@rehan-shashi/timebomb';
+import { renderMarkdownReport, renderSarifReport } from '@rehan-shashi/timebomb-report';
 
 describe('Phase R9c & R11a: Deep Safety, Linear-Time Scanning & Boundary Stress Tests', () => {
   it('safety-symlink-outside-root: rejects symlinks pointing outside repository root', async () => {

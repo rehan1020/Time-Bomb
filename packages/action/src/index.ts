@@ -10,7 +10,7 @@ export interface ActionMetadata {
 
 export function getActionMetadata(): ActionMetadata {
   return {
-    name: '@timebomb/action',
+    name: '@rehan-shashi/timebomb-action',
     version: '1.0.0',
     description: 'GitHub Action wrapper for Timebomb diff and PR commenting',
   };

@@ -1,4 +1,4 @@
-import { stableStringify } from '@timebomb/schema';
+import { stableStringify } from '@rehan-shashi/timebomb-schema';
 
 const GITHUB_NAME_REGEX = /^[A-Za-z0-9_.-]{1,100}$/;
 

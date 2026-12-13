@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { Node, Edge, createNodeId } from '@timebomb/schema';
-import { CURRENT_SCHEMA_VERSION } from '@timebomb/schema';
+import { Node, Edge, createNodeId } from '@rehan-shashi/timebomb-schema';
+import { CURRENT_SCHEMA_VERSION } from '@rehan-shashi/timebomb-schema';
 import { GraphStore, calculateImpact, findPaths } from '../src/index.js';
 
 describe('Graph Store & Impact Propagation (WP8 Acceptance Criteria)', () => {

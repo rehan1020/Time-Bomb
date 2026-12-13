@@ -1,4 +1,4 @@
-# @timebomb/card
+# @rehan-shashi/timebomb-card
 
 SVG countdown card and blast-radius badge renderer for Timebomb.
 

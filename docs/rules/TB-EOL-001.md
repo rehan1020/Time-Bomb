@@ -6,7 +6,7 @@
 
 ## Signal & Semantics
 
-Matches pinned container base images (`Dockerfile` `FROM`), `.nvmrc`, `package.json` `engines.node`, Python version specifiers, and Kubernetes/Compose runtimes against the offline vendored EOL snapshot inside `@timebomb/eol-data`.
+Matches pinned container base images (`Dockerfile` `FROM`), `.nvmrc`, `package.json` `engines.node`, Python version specifiers, and Kubernetes/Compose runtimes against the offline vendored EOL snapshot inside `@rehan-shashi/timebomb-eol-data`.
 
 ## Known Limitations
 

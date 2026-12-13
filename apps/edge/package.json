@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/edge",
+  "name": "@rehan-shashi/timebomb-edge",
   "version": "0.1.0",
   "private": true,
   "description": "Serverless edge handler for badges, OG cards, and URL swap",
@@ -13,8 +13,8 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/card": "workspace:*",
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb-card": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseFile } from '@timebomb/parsers';
-import { DEFAULT_TIMEBOMB_CONFIG } from '@timebomb/core';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
+import { DEFAULT_TIMEBOMB_CONFIG } from '@rehan-shashi/timebomb-core';
 import {
   DockerExtractor,
   ComposeExtractor,

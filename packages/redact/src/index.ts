@@ -1,4 +1,9 @@
-import { Report, TimebombGraph, sanitizeLoneSurrogates, stableStringify } from '@timebomb/schema';
+import {
+  Report,
+  TimebombGraph,
+  sanitizeLoneSurrogates,
+  stableStringify,
+} from '@rehan-shashi/timebomb-schema';
 
 export const DEFAULT_SNIPPET_CAP = 200;
 export const GITHUB_PR_COMMENT_LIMIT = 65536;

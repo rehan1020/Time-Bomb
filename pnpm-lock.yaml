@@ -26,10 +26,10 @@ importers:
 
   apps/edge:
     dependencies:
-      '@timebomb/card':
+      '@rehan-shashi/timebomb-card':
         specifier: workspace:*
         version: link:../../packages/card
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../../packages/schema
     devDependencies:
@@ -42,7 +42,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../../packages/schema
     devDependencies:
@@ -55,16 +55,16 @@ importers:
 
   packages/action:
     dependencies:
-      '@timebomb/cli':
+      '@rehan-shashi/timebomb':
         specifier: workspace:*
         version: link:../cli
-      '@timebomb/redact':
+      '@rehan-shashi/timebomb-redact':
         specifier: workspace:*
         version: link:../redact
-      '@timebomb/report':
+      '@rehan-shashi/timebomb-report':
         specifier: workspace:*
         version: link:../report
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -77,10 +77,10 @@ importers:
 
   packages/card:
     dependencies:
-      '@timebomb/redact':
+      '@rehan-shashi/timebomb-redact':
         specifier: workspace:*
         version: link:../redact
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -93,34 +93,34 @@ importers:
 
   packages/cli:
     dependencies:
-      '@timebomb/core':
+      '@rehan-shashi/timebomb-core':
         specifier: workspace:*
         version: link:../core
-      '@timebomb/detectors':
+      '@rehan-shashi/timebomb-detectors':
         specifier: workspace:*
         version: link:../detectors
-      '@timebomb/eol-data':
+      '@rehan-shashi/timebomb-eol-data':
         specifier: workspace:*
         version: link:../eol-data
-      '@timebomb/extractors':
+      '@rehan-shashi/timebomb-extractors':
         specifier: workspace:*
         version: link:../extractors
-      '@timebomb/graph':
+      '@rehan-shashi/timebomb-graph':
         specifier: workspace:*
         version: link:../graph
-      '@timebomb/parsers':
+      '@rehan-shashi/timebomb-parsers':
         specifier: workspace:*
         version: link:../parsers
-      '@timebomb/redact':
+      '@rehan-shashi/timebomb-redact':
         specifier: workspace:*
         version: link:../redact
-      '@timebomb/report':
+      '@rehan-shashi/timebomb-report':
         specifier: workspace:*
         version: link:../report
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
-      '@timebomb/scoring':
+      '@rehan-shashi/timebomb-scoring':
         specifier: workspace:*
         version: link:../scoring
     devDependencies:
@@ -133,7 +133,7 @@ importers:
 
   packages/core:
     dependencies:
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
       yaml:
@@ -149,16 +149,16 @@ importers:
 
   packages/detectors:
     dependencies:
-      '@timebomb/core':
+      '@rehan-shashi/timebomb-core':
         specifier: workspace:*
         version: link:../core
-      '@timebomb/eol-data':
+      '@rehan-shashi/timebomb-eol-data':
         specifier: workspace:*
         version: link:../eol-data
-      '@timebomb/parsers':
+      '@rehan-shashi/timebomb-parsers':
         specifier: workspace:*
         version: link:../parsers
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -171,7 +171,7 @@ importers:
 
   packages/eol-data:
     dependencies:
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -184,13 +184,13 @@ importers:
 
   packages/extractors:
     dependencies:
-      '@timebomb/core':
+      '@rehan-shashi/timebomb-core':
         specifier: workspace:*
         version: link:../core
-      '@timebomb/parsers':
+      '@rehan-shashi/timebomb-parsers':
         specifier: workspace:*
         version: link:../parsers
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
       yaml:
@@ -206,10 +206,10 @@ importers:
 
   packages/graph:
     dependencies:
-      '@timebomb/core':
+      '@rehan-shashi/timebomb-core':
         specifier: workspace:*
         version: link:../core
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -222,10 +222,10 @@ importers:
 
   packages/parsers:
     dependencies:
-      '@timebomb/core':
+      '@rehan-shashi/timebomb-core':
         specifier: workspace:*
         version: link:../core
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
       yaml:
@@ -241,7 +241,7 @@ importers:
 
   packages/redact:
     dependencies:
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -254,19 +254,19 @@ importers:
 
   packages/report:
     dependencies:
-      '@timebomb/core':
+      '@rehan-shashi/timebomb-core':
         specifier: workspace:*
         version: link:../core
-      '@timebomb/graph':
+      '@rehan-shashi/timebomb-graph':
         specifier: workspace:*
         version: link:../graph
-      '@timebomb/redact':
+      '@rehan-shashi/timebomb-redact':
         specifier: workspace:*
         version: link:../redact
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
-      '@timebomb/scoring':
+      '@rehan-shashi/timebomb-scoring':
         specifier: workspace:*
         version: link:../scoring
     devDependencies:
@@ -292,13 +292,13 @@ importers:
 
   packages/scoring:
     dependencies:
-      '@timebomb/core':
+      '@rehan-shashi/timebomb-core':
         specifier: workspace:*
         version: link:../core
-      '@timebomb/graph':
+      '@rehan-shashi/timebomb-graph':
         specifier: workspace:*
         version: link:../graph
-      '@timebomb/schema':
+      '@rehan-shashi/timebomb-schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { stableStringify } from '@timebomb/schema';
+import { stableStringify } from '@rehan-shashi/timebomb-schema';
 
 export const PARSE_CACHE_FORMAT_VERSION = 1;
 

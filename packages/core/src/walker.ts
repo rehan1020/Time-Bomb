@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { canonicalizeRepoPath, compareCodepoints, type Environment } from '@timebomb/schema';
+import {
+  canonicalizeRepoPath,
+  compareCodepoints,
+  type Environment,
+} from '@rehan-shashi/timebomb-schema';
 import { TimebombConfig, EnvRule } from './config.js';
 
 export interface ScannedFile {

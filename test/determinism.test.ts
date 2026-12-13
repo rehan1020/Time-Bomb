@@ -2,8 +2,12 @@ import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
-import { runScan } from '@timebomb/cli';
-import { renderMarkdownReport, renderJsonReport, renderSarifReport } from '@timebomb/report';
+import { runScan } from '@rehan-shashi/timebomb';
+import {
+  renderMarkdownReport,
+  renderJsonReport,
+  renderSarifReport,
+} from '@rehan-shashi/timebomb-report';
 import {
   computeSha256,
   verifyEnvironment,

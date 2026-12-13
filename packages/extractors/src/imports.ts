@@ -5,9 +5,9 @@ import {
   createModuleNodeId,
   createDependencyNodeId,
   compareCodepoints,
-} from '@timebomb/schema';
-import { splitLines, parseJsonValue } from '@timebomb/parsers';
-import { classifyEnvironment } from '@timebomb/core';
+} from '@rehan-shashi/timebomb-schema';
+import { splitLines, parseJsonValue } from '@rehan-shashi/timebomb-parsers';
+import { classifyEnvironment } from '@rehan-shashi/timebomb-core';
 import path from 'node:path';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 

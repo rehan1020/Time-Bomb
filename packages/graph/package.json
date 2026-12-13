@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/graph",
+  "name": "@rehan-shashi/timebomb-graph",
   "version": "0.1.0",
   "description": "In-memory typed dependency graph store, traversal, reach propagation, and blast radius calculation for Timebomb",
   "type": "module",
@@ -18,8 +18,8 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/core": "workspace:*",
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb-core": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",

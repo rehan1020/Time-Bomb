@@ -35,8 +35,8 @@ All launch gates are currently **NOT DONE** pending human execution and review.
 ## 4. Release Engineering & Distribution
 
 - [ ] **Release Tagging**: Tag official v1.0.0 or v1.1.0 semantic version release on `main`. (Owner: HUMAN)
-- [ ] **npm Publish**: Publish `@timebomb/schema`, `@timebomb/core`, `@timebomb/parsers`, `@timebomb/detectors`, `@timebomb/extractors`, `@timebomb/graph`, `@timebomb/scoring`, `@timebomb/report`, `@timebomb/card`, `@timebomb/cli`, and `@timebomb/action`. (Owner: HUMAN)
-- [ ] **GitHub Action Release**: Tag `@timebomb/action` commit and publish to GitHub Actions Marketplace. (Owner: HUMAN)
+- [ ] **npm Publish**: Publish `@rehan-shashi/timebomb-schema`, `@rehan-shashi/timebomb-core`, `@rehan-shashi/timebomb-parsers`, `@rehan-shashi/timebomb-detectors`, `@rehan-shashi/timebomb-extractors`, `@rehan-shashi/timebomb-graph`, `@rehan-shashi/timebomb-scoring`, `@rehan-shashi/timebomb-report`, `@rehan-shashi/timebomb-card`, `@rehan-shashi/timebomb`, and `@rehan-shashi/timebomb-action`. (Owner: HUMAN)
+- [ ] **GitHub Action Release**: Tag `@rehan-shashi/timebomb-action` commit and publish to GitHub Actions Marketplace. (Owner: HUMAN)
 - [ ] **Edge Badge Deployment**: Deploy `apps/edge` to global serverless edge provider with caching rules configured. (Owner: HUMAN)
 
 ## 5. Community & Launch Announcement

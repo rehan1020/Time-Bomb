@@ -1,4 +1,4 @@
-import { stableStringify } from '@timebomb/schema';
+import { stableStringify } from '@rehan-shashi/timebomb-schema';
 import { isRepoOptedOut, parseGitHubRepoUrl } from './security.js';
 
 export function handleUrlSwap(url: URL, optOutRepos: Set<string> = new Set()): Response {

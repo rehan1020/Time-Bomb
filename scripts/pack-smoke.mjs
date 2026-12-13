@@ -52,11 +52,11 @@ export function runPackSmoke() {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-pack-smoke-'));
   try {
     const nmRoot = path.join(tmpDir, 'node_modules');
-    const tbScope = path.join(nmRoot, '@timebomb');
-    fs.mkdirSync(tbScope, { recursive: true });
+    fs.mkdirSync(nmRoot, { recursive: true });
 
     const packagesDir = path.join(REPO_ROOT, 'packages');
     let totalDistBytes = 0;
+    let cliTargetPkgDir = '';
 
     for (const dir of fs.readdirSync(packagesDir, { withFileTypes: true })) {
       if (!dir.isDirectory()) continue;
@@ -66,7 +66,10 @@ export function runPackSmoke() {
         throw new Error(`Package ${pkg.name} lacks "dist" in "files" whitelist`);
       }
 
-      const targetPkgDir = path.join(tbScope, dir.name);
+      const targetPkgDir = path.join(nmRoot, ...pkg.name.split('/'));
+      if (dir.name === 'cli') {
+        cliTargetPkgDir = targetPkgDir;
+      }
       fs.mkdirSync(targetPkgDir, { recursive: true });
       fs.copyFileSync(path.join(pkgDir, 'package.json'), path.join(targetPkgDir, 'package.json'));
 
@@ -94,7 +97,7 @@ export function runPackSmoke() {
 
     // Install budget check: packed workspace dist files must stay under 2 MB
     if (totalDistBytes > 2 * 1024 * 1024) {
-      throw new Error(`Packed @timebomb dist size ${totalDistBytes} exceeds 2 MB budget`);
+      throw new Error(`Packed @rehan-shashi/timebomb dist size ${totalDistBytes} exceeds 2 MB budget`);
     }
 
     // Copy runtime externals (yaml, zod) into staged node_modules cleanly
@@ -113,7 +116,10 @@ export function runPackSmoke() {
       'utf-8',
     );
 
-    const cliBin = path.join(tbScope, 'cli', 'dist', 'bin', 'timebomb.js');
+    if (!cliTargetPkgDir) {
+      throw new Error('CLI package directory not found during pack smoke staging');
+    }
+    const cliBin = path.join(cliTargetPkgDir, 'dist', 'bin', 'timebomb.js');
     const cliCode = fs.readFileSync(cliBin, 'utf-8');
     if (!cliCode.startsWith('#!/usr/bin/env node')) {
       throw new Error('CLI binary is missing #!/usr/bin/env node shebang');

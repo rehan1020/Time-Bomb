@@ -9,8 +9,8 @@ import {
   createActionNodeId,
   createCronNodeId,
   createImageNodeId,
-} from '@timebomb/schema';
-import { safeParseYamlDocuments } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { safeParseYamlDocuments } from '@rehan-shashi/timebomb-parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 interface WorkflowJob {

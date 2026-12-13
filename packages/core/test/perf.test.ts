@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ParserCache, parseFile } from '@timebomb/parsers';
+import { ParserCache, parseFile } from '@rehan-shashi/timebomb-parsers';
 
 describe('Performance Budget & Caching Verification (WP15)', () => {
   it('ParserCache achieves >5x speedup on repeated scans via content-hash caching', () => {

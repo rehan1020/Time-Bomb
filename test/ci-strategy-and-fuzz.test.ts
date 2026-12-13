@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { canonicalizeRepoPath } from '@timebomb/schema';
-import { parseStrictIsoInstant, parseCalendarDate, matchesGlob } from '@timebomb/core';
-import { parseFile, parseJsonValue, safeParseYamlDocuments } from '@timebomb/parsers';
-import { minSatisfyingVersion } from '@timebomb/eol-data';
-import { redactSecrets, sanitizeForMarkdownProse } from '@timebomb/redact';
-import { runPipeline, runDiff } from '@timebomb/cli';
+import { canonicalizeRepoPath } from '@rehan-shashi/timebomb-schema';
+import { parseStrictIsoInstant, parseCalendarDate, matchesGlob } from '@rehan-shashi/timebomb-core';
+import { parseFile, parseJsonValue, safeParseYamlDocuments } from '@rehan-shashi/timebomb-parsers';
+import { minSatisfyingVersion } from '@rehan-shashi/timebomb-eol-data';
+import { redactSecrets, sanitizeForMarkdownProse } from '@rehan-shashi/timebomb-redact';
+import { runPipeline, runDiff } from '@rehan-shashi/timebomb';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 

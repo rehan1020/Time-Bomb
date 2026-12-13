@@ -11,4 +11,4 @@ Timebomb keeps its production runtime dependency footprint minimal (`2` direct e
 
 ## Development Tooling (Not Shipped)
 
-Build, formatting, and testing rely on workspace `devDependencies` (`typescript`, `vitest`, `prettier`, `turbo`, `@types/node`), which are excluded from all published `@timebomb/*` tarballs via explicit `"files"` whitelists.
+Build, formatting, and testing rely on workspace `devDependencies` (`typescript`, `vitest`, `prettier`, `turbo`, `@types/node`), which are excluded from all published `@rehan-shashi/timebomb*` tarballs via explicit `"files"` whitelists.

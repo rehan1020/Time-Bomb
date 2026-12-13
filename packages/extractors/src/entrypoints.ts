@@ -1,6 +1,12 @@
 import path from 'node:path';
-import { Node, Edge, Diagnostic, createEndpointNodeId, createModuleNodeId } from '@timebomb/schema';
-import { splitLines } from '@timebomb/parsers';
+import {
+  Node,
+  Edge,
+  Diagnostic,
+  createEndpointNodeId,
+  createModuleNodeId,
+} from '@rehan-shashi/timebomb-schema';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 function joinRoutePrefix(prefix: string, route: string): string {

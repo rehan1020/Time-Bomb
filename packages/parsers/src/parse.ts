@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { canonicalizeRepoPath } from '@timebomb/schema';
+import { canonicalizeRepoPath } from '@rehan-shashi/timebomb-schema';
 import { ParsedFile, ParseDiagnostic } from './types.js';
 import { detectLanguage } from './detect.js';
 import { ParserCache } from './cache.js';

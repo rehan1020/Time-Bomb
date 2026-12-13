@@ -6,11 +6,11 @@ import {
   renderJsonReport,
   renderSarifJson,
   renderHtmlReport,
-} from '@timebomb/report';
-import { Report } from '@timebomb/schema';
-import { ConfigValidationError } from '@timebomb/core';
-import { writeGraphStreaming } from '@timebomb/graph';
-import { redactGraph } from '@timebomb/redact';
+} from '@rehan-shashi/timebomb-report';
+import { Report } from '@rehan-shashi/timebomb-schema';
+import { ConfigValidationError } from '@rehan-shashi/timebomb-core';
+import { writeGraphStreaming } from '@rehan-shashi/timebomb-graph';
+import { redactGraph } from '@rehan-shashi/timebomb-redact';
 import { evaluateFailOn, parseFailOnExpression } from '../fail-on.js';
 
 const ACTIVE_TEMP_FILES = new Set<string>();

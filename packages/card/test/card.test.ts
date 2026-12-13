@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderCountdownCard, renderBadge } from '../src/index.js';
 
-describe('@timebomb/card renderer', () => {
+describe('@rehan-shashi/timebomb-card renderer', () => {
   it('renders a valid SVG countdown card', () => {
     const svg = renderCountdownCard({
       detectorId: 'TB-CERT-001',

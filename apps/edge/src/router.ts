@@ -1,4 +1,4 @@
-import { stableStringify } from '@timebomb/schema';
+import { stableStringify } from '@rehan-shashi/timebomb-schema';
 import { handleBadge } from './badge.js';
 import { handleCard } from './card.js';
 import { handleUrlSwap } from './swap.js';

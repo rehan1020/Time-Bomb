@@ -1,4 +1,4 @@
-# @timebomb/report
+# @rehan-shashi/timebomb-report
 
 Formatters and emitters for Timebomb scan results.
 

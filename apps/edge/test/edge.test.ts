@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { handleRequest } from '../src/index.js';
 
-describe('@timebomb/edge handlers', () => {
+describe('@rehan-shashi/timebomb-edge handlers', () => {
   it('serves SVG badge with proper headers', async () => {
     const req = new Request('https://timebomb.dev/badge.svg?days=14&label=expires');
     const res = await handleRequest(req);

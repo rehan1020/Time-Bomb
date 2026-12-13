@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { ReportSchema, SUPPORTED_SCHEMA_VERSIONS } from '@timebomb/schema';
-import { ALL_DETECTORS } from '@timebomb/detectors';
-import { runPipeline } from '@timebomb/cli';
-import { renderSarifReport } from '@timebomb/report';
+import { ReportSchema, SUPPORTED_SCHEMA_VERSIONS } from '@rehan-shashi/timebomb-schema';
+import { ALL_DETECTORS } from '@rehan-shashi/timebomb-detectors';
+import { runPipeline } from '@rehan-shashi/timebomb';
+import { renderSarifReport } from '@rehan-shashi/timebomb-report';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 
@@ -60,7 +60,7 @@ describe('Phase R24: Supply Chain, Release, Compatibility, and Community', () =>
       expect(sbom.bomFormat).toBe('CycloneDX');
       expect(sbom.specVersion).toBe('1.5');
       const names = sbom.components.map((c: { name: string }) => c.name);
-      expect(names).toContain('@timebomb/cli');
+      expect(names).toContain('@rehan-shashi/timebomb');
       expect(names).toContain('yaml');
       expect(names).toContain('zod');
     } finally {

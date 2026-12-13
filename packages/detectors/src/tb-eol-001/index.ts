@@ -4,15 +4,15 @@ import {
   createImageNodeId,
   createDependencyNodeId,
   createModuleNodeId,
-} from '@timebomb/schema';
-import { splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import {
   loadDefaultSnapshot,
   resolveRuntimeEol,
   resolveSemverRangeEol,
   resolveDockerImageTag,
   type RuntimeEolResolution,
-} from '@timebomb/eol-data';
+} from '@rehan-shashi/timebomb-eol-data';
 import { Detector, DetectorContext } from '../types.js';
 
 export class EolDetector implements Detector {

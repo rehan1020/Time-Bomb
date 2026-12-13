@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseFile } from '@timebomb/parsers';
-import { TimebombClock, DEFAULT_TIMEBOMB_CONFIG } from '@timebomb/core';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
+import { TimebombClock, DEFAULT_TIMEBOMB_CONFIG } from '@rehan-shashi/timebomb-core';
 import {
   DateCutoffDetector,
   Y2038Detector,

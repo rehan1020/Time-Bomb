@@ -1,5 +1,5 @@
-import { Finding, createFindingId, createModuleNodeId } from '@timebomb/schema';
-import { splitLines } from '@timebomb/parsers';
+import { Finding, createFindingId, createModuleNodeId } from '@rehan-shashi/timebomb-schema';
+import { splitLines } from '@rehan-shashi/timebomb-parsers';
 import { Detector, DetectorContext } from '../types.js';
 
 export class LeapYearDetector implements Detector {

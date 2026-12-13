@@ -5,16 +5,16 @@ import {
   createFindingId,
   createModuleNodeId,
   compareCodepoints,
-} from '@timebomb/schema';
-import { ParsedFile, splitLines } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { ParsedFile, splitLines } from '@rehan-shashi/timebomb-parsers';
 import {
   ConfigValidationError,
   TimebombClock,
   TimebombConfig,
   parseCalendarDate,
   toUtcMs,
-} from '@timebomb/core';
-import { GraphStore } from '@timebomb/graph';
+} from '@rehan-shashi/timebomb-core';
+import { GraphStore } from '@rehan-shashi/timebomb-graph';
 
 export interface InlineWaiver {
   detectorId: string;

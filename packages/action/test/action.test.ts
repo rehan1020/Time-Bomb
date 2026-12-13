@@ -6,10 +6,10 @@ import { runAction, GitHubClient, COMMENT_SIGNATURE, getActionMetadata } from '.
 const FIXTURE_DIR = path.resolve(__dirname, '../../../fixtures/wp2-parsers');
 const SIMULATED_NOW = '2026-03-01T00:00:00.000Z';
 
-describe('@timebomb/action GitHub Action runner', () => {
+describe('@rehan-shashi/timebomb-action GitHub Action runner', () => {
   it('exports action metadata without side effects', () => {
     const meta = getActionMetadata();
-    expect(meta.name).toBe('@timebomb/action');
+    expect(meta.name).toBe('@rehan-shashi/timebomb-action');
     expect(meta.version).toBe('1.0.0');
     expect(meta.description).toContain('GitHub Action wrapper');
   });

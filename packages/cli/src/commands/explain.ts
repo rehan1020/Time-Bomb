@@ -1,7 +1,7 @@
 import { runPipeline } from '../pipeline.js';
-import { calculateImpact } from '@timebomb/graph';
-import { ImpactPath, ImpactPathEdge } from '@timebomb/schema';
-import { sanitizeForTerminal } from '@timebomb/redact';
+import { calculateImpact } from '@rehan-shashi/timebomb-graph';
+import { ImpactPath, ImpactPathEdge } from '@rehan-shashi/timebomb-schema';
+import { sanitizeForTerminal } from '@rehan-shashi/timebomb-redact';
 
 export interface ExplainCommandOptions {
   repoPath: string;

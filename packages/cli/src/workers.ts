@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
-import { ScannedFile, DiskParseCache } from '@timebomb/core';
-import { parseFile, ParsedFile, stripBom } from '@timebomb/parsers';
+import { ScannedFile, DiskParseCache } from '@rehan-shashi/timebomb-core';
+import { parseFile, ParsedFile, stripBom } from '@rehan-shashi/timebomb-parsers';
 import {
   canonicalizeRepoPath,
   compareCodepoints,
   Diagnostic,
   sanitizePathForDisplay,
-} from '@timebomb/schema';
+} from '@rehan-shashi/timebomb-schema';
 
 export interface ParsePoolOptions {
   workers?: number;

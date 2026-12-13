@@ -1,4 +1,4 @@
-import { Node, Edge, Diagnostic, compareCodepoints } from '@timebomb/schema';
+import { Node, Edge, Diagnostic, compareCodepoints } from '@rehan-shashi/timebomb-schema';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 import { DockerExtractor } from './docker.js';
 import { ComposeExtractor } from './compose.js';

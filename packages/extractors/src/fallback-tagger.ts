@@ -1,5 +1,5 @@
-import { Edge } from '@timebomb/schema';
-import { ParsedFile, splitLines } from '@timebomb/parsers';
+import { Edge } from '@rehan-shashi/timebomb-schema';
+import { ParsedFile, splitLines } from '@rehan-shashi/timebomb-parsers';
 
 /**
  * Checks whether a JS/TS try block around `targetLineIdx` actually handles errors

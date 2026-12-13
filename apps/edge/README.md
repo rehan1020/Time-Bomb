@@ -1,4 +1,4 @@
-# @timebomb/edge
+# @rehan-shashi/timebomb-edge
 
 Serverless edge functions powering Timebomb badges, OpenGraph preview cards, and repository URL-swap endpoints.
 

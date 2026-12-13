@@ -1,4 +1,4 @@
-# `@timebomb/core`
+# `@rehan-shashi/timebomb-core`
 
 The pipeline orchestrator, injected clock, config loader, and repository file walker for **Timebomb**.
 
@@ -17,5 +17,5 @@ import {
   loadTimebombConfig,
   walkRepository,
   DEFAULT_TIMEBOMB_CONFIG,
-} from '@timebomb/core';
+} from '@rehan-shashi/timebomb-core';
 ```

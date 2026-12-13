@@ -11,14 +11,22 @@ import {
   analyzeRepoPathPortability,
   IdCollisionRegistry,
   stableStringify,
-} from '@timebomb/schema';
-import { walkRepository, DEFAULT_TIMEBOMB_CONFIG, TimebombClock } from '@timebomb/core';
-import { parseFile } from '@timebomb/parsers';
-import { runAllDetectors } from '@timebomb/detectors';
-import { runAllExtractors } from '@timebomb/extractors';
-import { renderJsonReport, renderMarkdownReport, renderSarifJson } from '@timebomb/report';
-import { scoreFinding } from '@timebomb/scoring';
-import { runPipeline } from '@timebomb/cli';
+} from '@rehan-shashi/timebomb-schema';
+import {
+  walkRepository,
+  DEFAULT_TIMEBOMB_CONFIG,
+  TimebombClock,
+} from '@rehan-shashi/timebomb-core';
+import { parseFile } from '@rehan-shashi/timebomb-parsers';
+import { runAllDetectors } from '@rehan-shashi/timebomb-detectors';
+import { runAllExtractors } from '@rehan-shashi/timebomb-extractors';
+import {
+  renderJsonReport,
+  renderMarkdownReport,
+  renderSarifJson,
+} from '@rehan-shashi/timebomb-report';
+import { scoreFinding } from '@rehan-shashi/timebomb-scoring';
+import { runPipeline } from '@rehan-shashi/timebomb';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 

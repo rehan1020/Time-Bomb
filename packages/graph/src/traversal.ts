@@ -1,4 +1,4 @@
-import { Edge, ImpactPath, ImpactPathEdge, compareCodepoints } from '@timebomb/schema';
+import { Edge, ImpactPath, ImpactPathEdge, compareCodepoints } from '@rehan-shashi/timebomb-schema';
 import { GraphStore, ReverseDominatorSummary } from './store.js';
 
 export const DEFAULT_MAX_TRAVERSAL_STEPS = 500_000;

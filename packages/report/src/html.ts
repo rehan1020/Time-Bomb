@@ -1,5 +1,5 @@
-import { Report, TimebombGraph, stableStringify } from '@timebomb/schema';
-import { redactReport, redactGraph, escapeXmlSafe } from '@timebomb/redact';
+import { Report, TimebombGraph, stableStringify } from '@rehan-shashi/timebomb-schema';
+import { redactReport, redactGraph, escapeXmlSafe } from '@rehan-shashi/timebomb-redact';
 
 export function renderHtmlReport(rawReport: Report, rawGraph?: TimebombGraph): string {
   const report = redactReport(rawReport);

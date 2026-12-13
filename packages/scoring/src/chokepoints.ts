@@ -1,5 +1,9 @@
-import { Chokepoint, compareCodepoints } from '@timebomb/schema';
-import { GraphStore, computeReverseDominators, reverseTraverse } from '@timebomb/graph';
+import { Chokepoint, compareCodepoints } from '@rehan-shashi/timebomb-schema';
+import {
+  GraphStore,
+  computeReverseDominators,
+  reverseTraverse,
+} from '@rehan-shashi/timebomb-graph';
 import { calculateNodeCriticalityHundredths } from './criticality.js';
 
 export interface ChokepointOptions {

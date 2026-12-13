@@ -9,8 +9,8 @@ import {
   createConfigMapNodeId,
   createImageNodeId,
   createExternalNodeId,
-} from '@timebomb/schema';
-import { splitLines, safeParseYamlDocuments } from '@timebomb/parsers';
+} from '@rehan-shashi/timebomb-schema';
+import { splitLines, safeParseYamlDocuments } from '@rehan-shashi/timebomb-parsers';
 import { Extractor, ExtractorContext, ExtractionResult } from './types.js';
 
 interface K8sManifest {

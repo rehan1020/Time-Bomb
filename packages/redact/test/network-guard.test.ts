@@ -4,7 +4,7 @@ import net from 'node:net';
 import dns from 'node:dns';
 import child_process from 'node:child_process';
 
-describe('NetworkGuard active (@timebomb/redact)', () => {
+describe('NetworkGuard active (@rehan-shashi/timebomb-redact)', () => {
   it('throws on fetch attempts in test runs', () => {
     expect(() => globalThis.fetch('https://example.com')).toThrowError(/Disallowed network call/);
   });

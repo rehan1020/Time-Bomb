@@ -1,4 +1,4 @@
-# `@timebomb/eol-data`
+# `@rehan-shashi/timebomb-eol-data`
 
 Vendored EOL data snapshot, query engine, and staleness warning system for **Timebomb**.
 
@@ -30,7 +30,7 @@ import {
   RuntimeEolResult,
   GithubActionDeprecation,
   StalenessWarning,
-} from '@timebomb/eol-data';
+} from '@rehan-shashi/timebomb-eol-data';
 ```
 
 ### Checking Snapshot Staleness
@@ -68,5 +68,5 @@ if (ghaStatus) {
 Maintainers can run the offline refresh script out-of-band:
 
 ```bash
-pnpm --filter @timebomb/eol-data refresh
+pnpm --filter @rehan-shashi/timebomb-eol-data refresh
 ```

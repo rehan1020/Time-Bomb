@@ -1,4 +1,4 @@
-import { escapeXmlSafe } from '@timebomb/redact';
+import { escapeXmlSafe } from '@rehan-shashi/timebomb-redact';
 
 export interface BadgeOptions {
   label?: string;

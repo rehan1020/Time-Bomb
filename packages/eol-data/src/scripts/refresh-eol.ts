@@ -1,7 +1,7 @@
 /**
  * Offline refresh script for maintainers.
  * This script is NEVER executed by the scanner at scan time.
- * Run out-of-band: `pnpm --filter @timebomb/eol-data refresh`
+ * Run out-of-band: `pnpm --filter @rehan-shashi/timebomb-eol-data refresh`
  */
 import fs from 'node:fs';
 import path from 'node:path';

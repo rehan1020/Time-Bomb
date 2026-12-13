@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
-import { CURRENT_SCHEMA_VERSION } from '@timebomb/schema';
+import { CURRENT_SCHEMA_VERSION } from '@rehan-shashi/timebomb-schema';
 import {
   runPipeline,
   runScan,
@@ -15,7 +15,7 @@ import {
 const FIXTURE_DIR = path.resolve(__dirname, '../../../fixtures/wp2-parsers');
 const SIMULATED_NOW = '2026-03-01T00:00:00.000Z';
 
-describe('@timebomb/cli full pipeline & commands', () => {
+describe('@rehan-shashi/timebomb full pipeline & commands', () => {
   it('runs pipeline deterministically (byte-identical reports with same --now)', async () => {
     const res1 = await runPipeline({
       repoPath: FIXTURE_DIR,

@@ -1,6 +1,16 @@
 import zlib from 'node:zlib';
-import { Report, FindingSeverity, compareCodepoints, stableStringify } from '@timebomb/schema';
-import { redactReport, encodeSarifUri, capSnippet, sanitizeForTerminal } from '@timebomb/redact';
+import {
+  Report,
+  FindingSeverity,
+  compareCodepoints,
+  stableStringify,
+} from '@rehan-shashi/timebomb-schema';
+import {
+  redactReport,
+  encodeSarifUri,
+  capSnippet,
+  sanitizeForTerminal,
+} from '@rehan-shashi/timebomb-redact';
 
 export interface SarifPhysicalLocation {
   artifactLocation: { uri: string };

@@ -49,7 +49,7 @@ Exit code: 0
 > turbo run build
 
    • turbo 2.11.10
-   • Packages in scope: @timebomb/action, @timebomb/card, @timebomb/cli, @timebomb/core, @timebomb/detectors, @timebomb/edge, @timebomb/eol-data, @timebomb/extractors, @timebomb/graph, @timebomb/parsers, @timebomb/report, @timebomb/schema, @timebomb/scoring, @timebomb/web
+   • Packages in scope: @rehan-shashi/timebomb-action, @rehan-shashi/timebomb-card, @rehan-shashi/timebomb, @rehan-shashi/timebomb-core, @rehan-shashi/timebomb-detectors, @rehan-shashi/timebomb-edge, @rehan-shashi/timebomb-eol-data, @rehan-shashi/timebomb-extractors, @rehan-shashi/timebomb-graph, @rehan-shashi/timebomb-parsers, @rehan-shashi/timebomb-report, @rehan-shashi/timebomb-schema, @rehan-shashi/timebomb-scoring, @rehan-shashi/timebomb-web
    • Running build in 14 packages
    • Remote caching disabled
 
@@ -66,7 +66,7 @@ Exit code: 0
 > turbo run typecheck
 
    • turbo 2.11.10
-   • Packages in scope: @timebomb/action, @timebomb/card, @timebomb/cli, @timebomb/core, @timebomb/detectors, @timebomb/edge, @timebomb/eol-data, @timebomb/extractors, @timebomb/graph, @timebomb/parsers, @timebomb/report, @timebomb/schema, @timebomb/scoring, @timebomb/web
+   • Packages in scope: @rehan-shashi/timebomb-action, @rehan-shashi/timebomb-card, @rehan-shashi/timebomb, @rehan-shashi/timebomb-core, @rehan-shashi/timebomb-detectors, @rehan-shashi/timebomb-edge, @rehan-shashi/timebomb-eol-data, @rehan-shashi/timebomb-extractors, @rehan-shashi/timebomb-graph, @rehan-shashi/timebomb-parsers, @rehan-shashi/timebomb-report, @rehan-shashi/timebomb-schema, @rehan-shashi/timebomb-scoring, @rehan-shashi/timebomb-web
    • Running typecheck in 14 packages
    • Remote caching disabled
 
@@ -83,7 +83,7 @@ Exit code: 0
 > turbo run typecheck:strict
 
    • turbo 2.11.10
-   • Packages in scope: @timebomb/action, @timebomb/card, @timebomb/cli, @timebomb/core, @timebomb/detectors, @timebomb/edge, @timebomb/eol-data, @timebomb/extractors, @timebomb/graph, @timebomb/parsers, @timebomb/report, @timebomb/schema, @timebomb/scoring, @timebomb/web
+   • Packages in scope: @rehan-shashi/timebomb-action, @rehan-shashi/timebomb-card, @rehan-shashi/timebomb, @rehan-shashi/timebomb-core, @rehan-shashi/timebomb-detectors, @rehan-shashi/timebomb-edge, @rehan-shashi/timebomb-eol-data, @rehan-shashi/timebomb-extractors, @rehan-shashi/timebomb-graph, @rehan-shashi/timebomb-parsers, @rehan-shashi/timebomb-report, @rehan-shashi/timebomb-schema, @rehan-shashi/timebomb-scoring, @rehan-shashi/timebomb-web
    • Running typecheck:strict in 14 packages
    • Remote caching disabled
 
@@ -111,7 +111,7 @@ Exit code: 0
 > turbo run test
 
    • turbo 2.11.10
-   • Packages in scope: @timebomb/action, @timebomb/card, @timebomb/cli, @timebomb/core, @timebomb/detectors, @timebomb/edge, @timebomb/eol-data, @timebomb/extractors, @timebomb/graph, @timebomb/parsers, @timebomb/report, @timebomb/schema, @timebomb/scoring, @timebomb/web
+   • Packages in scope: @rehan-shashi/timebomb-action, @rehan-shashi/timebomb-card, @rehan-shashi/timebomb, @rehan-shashi/timebomb-core, @rehan-shashi/timebomb-detectors, @rehan-shashi/timebomb-edge, @rehan-shashi/timebomb-eol-data, @rehan-shashi/timebomb-extractors, @rehan-shashi/timebomb-graph, @rehan-shashi/timebomb-parsers, @rehan-shashi/timebomb-report, @rehan-shashi/timebomb-schema, @rehan-shashi/timebomb-scoring, @rehan-shashi/timebomb-web
    • Running test in 14 packages
    • Remote caching disabled
 

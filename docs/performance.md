@@ -27,7 +27,7 @@ Whenever `MAX_FILES_TRUNCATED`, `TOTAL_BYTES_EXCEEDED`, `GRAPH_TRUNCATED`, or `W
 
 ## 3. Graph File Streaming & Memory Safety
 
-For `100k+` node graphs (`--graph-out`), `writeGraphStreaming` (`@timebomb/graph`) writes atomically via stream backpressure in O(1) extra serialization memory while remaining byte-identical to `stableStringify(graph, 2)`.
+For `100k+` node graphs (`--graph-out`), `writeGraphStreaming` (`@rehan-shashi/timebomb-graph`) writes atomically via stream backpressure in O(1) extra serialization memory while remaining byte-identical to `stableStringify(graph, 2)`.
 
 ## 4. Synthetic Benchmark Suite & Regression Gate
 

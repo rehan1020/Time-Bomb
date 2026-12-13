@@ -1,4 +1,4 @@
-# `@timebomb/detectors`
+# `@rehan-shashi/timebomb-detectors`
 
 Complete temporal failure detector suite for **Timebomb** (IDs `TB-*`).
 
@@ -35,5 +35,5 @@ import {
   LeapYearDetector,
   KeyExpiryDetector,
   LicenseExpiryDetector,
-} from '@timebomb/detectors';
+} from '@rehan-shashi/timebomb-detectors';
 ```

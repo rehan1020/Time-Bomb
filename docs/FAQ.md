@@ -2,7 +2,7 @@
 
 ## Does Timebomb connect to the internet during scans?
 
-**No.** By invariant (`NET-1`), Timebomb performs zero network requests during scanning or testing. Runtime and base-image EOL dates and GitHub Action deprecations come strictly from vendored snapshots shipped inside `@timebomb/eol-data`.
+**No.** By invariant (`NET-1`), Timebomb performs zero network requests during scanning or testing. Runtime and base-image EOL dates and GitHub Action deprecations come strictly from vendored snapshots shipped inside `@rehan-shashi/timebomb-eol-data`.
 
 ## Why must I pass `--now` for reproducible CI scans?
 

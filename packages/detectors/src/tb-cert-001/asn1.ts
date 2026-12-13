@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { formatUtcIso, isValidCalendarDate, toUtcMs } from '@timebomb/core';
+import { formatUtcIso, isValidCalendarDate, toUtcMs } from '@rehan-shashi/timebomb-core';
 
 export interface DerTimeResult {
   utcMs: number;

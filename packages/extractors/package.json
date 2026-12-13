@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/extractors",
+  "name": "@rehan-shashi/timebomb-extractors",
   "version": "0.1.0",
   "description": "Edge and node extractors across Docker, Compose, K8s, CI, Env, and code imports/callgraphs for Timebomb",
   "type": "module",
@@ -18,9 +18,9 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/core": "workspace:*",
-    "@timebomb/parsers": "workspace:*",
-    "@timebomb/schema": "workspace:*",
+    "@rehan-shashi/timebomb-core": "workspace:*",
+    "@rehan-shashi/timebomb-parsers": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*",
     "yaml": "^2.7.0"
   },
   "devDependencies": {

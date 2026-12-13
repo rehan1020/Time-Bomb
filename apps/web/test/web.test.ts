@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { computeCascadeLayout } from '../src/layout.js';
-import { TimebombGraph, CURRENT_SCHEMA_VERSION } from '@timebomb/schema';
+import { TimebombGraph, CURRENT_SCHEMA_VERSION } from '@rehan-shashi/timebomb-schema';
 
-describe('@timebomb/web cascade layout engine', () => {
+describe('@rehan-shashi/timebomb-web cascade layout engine', () => {
   it('computes concentric ring layout by hop from entrypoint', () => {
     const mockGraph: TimebombGraph = {
       schemaVersion: CURRENT_SCHEMA_VERSION,

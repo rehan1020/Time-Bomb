@@ -125,7 +125,7 @@ All date parsing is implemented in `packages/core/src/datetime.ts` using pure in
 
 ### `TB-DST-001` (No Host `Intl`)
 
-- Recorded in **ADR 006**: `TB-DST-001` NEVER calls `Intl.DateTimeFormat` or queries host tzdata. Transition checks use only the static vendored DST table in `@timebomb/eol-data` / `@timebomb/core`.
+- Recorded in **ADR 006**: `TB-DST-001` NEVER calls `Intl.DateTimeFormat` or queries host tzdata. Transition checks use only the static vendored DST table in `@rehan-shashi/timebomb-eol-data` / `@rehan-shashi/timebomb-core`.
 
 ### `TB-DATE-001` & `TB-LICENSE-001` Precision Rules
 

@@ -1,4 +1,4 @@
-# `@timebomb/extractors`
+# `@rehan-shashi/timebomb-extractors`
 
 Edge and node extractors across Docker, Compose, Kubernetes/Helm, GitHub Actions CI, Environment variables, and Module Imports for **Timebomb**.
 
@@ -27,5 +27,5 @@ import {
   ImportsExtractor,
   EntrypointsExtractor,
   tagEdgeFallbacks,
-} from '@timebomb/extractors';
+} from '@rehan-shashi/timebomb-extractors';
 ```

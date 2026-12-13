@@ -13,7 +13,7 @@ Timebomb analyzes heterogeneous repositories (TypeScript, JavaScript, Python, YA
   - _Determinism & Portability_: risks WASM memory allocation traps and V8 WASM differences across Node 20/22/24 architectures (x64/arm64).
   - _Maintenance_: requires keeping native/WASM grammar ABI builds synced manually offline.
 - **Option B (TypeScript Compiler API runtime dependency + Python AST parser)**:
-  - _Install size_: pulls `typescript` (~25+ MB unpacked) into production runtime dependencies of `@timebomb/parsers`.
+  - _Install size_: pulls `typescript` (~25+ MB unpacked) into production runtime dependencies of `@rehan-shashi/timebomb-parsers`.
   - _Speed & Budgets_: full type-checker initialization per repo violates fast deterministic work-budget scanning on large monorepos.
 - **Option C (Hardened zero-dependency in-repo scanners + explicit module-level reach)**:
   - _Install size_: **0 B** added external runtime dependencies.

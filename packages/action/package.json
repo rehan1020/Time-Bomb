@@ -1,5 +1,5 @@
 {
-  "name": "@timebomb/action",
+  "name": "@rehan-shashi/timebomb-action",
   "version": "0.1.0",
   "description": "GitHub Action wrapper for Timebomb diff and PR commenting",
   "type": "module",
@@ -18,10 +18,10 @@
     "typecheck:strict": "tsc --noEmit"
   },
   "dependencies": {
-    "@timebomb/cli": "workspace:*",
-    "@timebomb/redact": "workspace:*",
-    "@timebomb/report": "workspace:*",
-    "@timebomb/schema": "workspace:*"
+    "@rehan-shashi/timebomb": "workspace:*",
+    "@rehan-shashi/timebomb-redact": "workspace:*",
+    "@rehan-shashi/timebomb-report": "workspace:*",
+    "@rehan-shashi/timebomb-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.2",
