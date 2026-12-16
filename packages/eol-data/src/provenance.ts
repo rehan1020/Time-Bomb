@@ -85,7 +85,13 @@ export function checkSnapshotDatesBackward(
       if (!nextCycles) continue;
       for (const pc of prevCycles) {
         if (typeof pc.eol !== 'string') continue;
-        const nc = nextCycles.find((c) => c.cycle === pc.cycle);
+        const nc =
+          nextCycles.find((c) => c.cycle === pc.cycle) ??
+          (pc.cycle.endsWith('.0')
+            ? nextCycles.find((c) => c.cycle === pc.cycle.slice(0, -2))
+            : !pc.cycle.includes('.')
+              ? nextCycles.find((c) => c.cycle === `${pc.cycle}.0`)
+              : undefined);
         if (!nc || typeof nc.eol !== 'string') continue;
         const prevMs = Date.parse(`${pc.eol}T00:00:00.000Z`);
         const nextMs = Date.parse(`${nc.eol}T00:00:00.000Z`);

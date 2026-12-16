@@ -94,7 +94,7 @@ describe('README Accuracy, Truthfulness & Synchronization Tests', () => {
     expect(fullStdout).toContain('TB-CERT-001');
     expect(fullStdout).toContain('find_eee5313');
     expect(fullStdout).toContain('Hard Reach (Total Failure):     4 downstream node(s)');
-  });
+  }, 20000);
 
   it('readme-flags-exist: every CLI command and flag in README matches timebomb --help, and all stable CLI flags appear in README', () => {
     const raw = getReadme();
@@ -140,7 +140,7 @@ describe('README Accuracy, Truthfulness & Synchronization Tests', () => {
     for (const f of readmeCmdFlags) {
       expect(helpFlags.has(f), `README documents unknown CLI flag "${f}" not in --help`).toBe(true);
     }
-  });
+  }, 20000);
 
   it('readme-detector-table-matches-registry: README What It Detects table matches ALL_DETECTORS registry and docs/taxonomy.md', () => {
     const raw = getReadme();

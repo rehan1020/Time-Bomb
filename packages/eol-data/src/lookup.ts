@@ -229,6 +229,18 @@ function extractCycle(product: string, version: string): string {
   return parts[0];
 }
 
+function findMatchingCycle(cycles: EolCycle[], cycleKey: string): EolCycle | undefined {
+  const exact = cycles.find((c) => c.cycle === cycleKey);
+  if (exact) return exact;
+  if (cycleKey.endsWith('.0')) {
+    return cycles.find((c) => c.cycle === cycleKey.slice(0, -2));
+  }
+  if (!cycleKey.includes('.')) {
+    return cycles.find((c) => c.cycle === `${cycleKey}.0`);
+  }
+  return undefined;
+}
+
 function parseIsoUtcMs(raw: string): number {
   const s = raw.includes('T') ? raw : `${raw}T00:00:00.000Z`;
   return Date.parse(s);
@@ -282,7 +294,7 @@ export function resolveRuntimeEol(
     cycleMatch = ltsCycles[ltsCycles.length - 1];
   } else {
     const cycleKey = extractCycle(normProduct, version);
-    cycleMatch = cycles.find((c) => c.cycle === cycleKey);
+    cycleMatch = findMatchingCycle(cycles, cycleKey);
   }
 
   if (!cycleMatch) {
@@ -393,7 +405,8 @@ export function resolveSemverRangeEol(
   if (!minVer) return null;
 
   const matchedCycle =
-    cycles.find((c) => c.latest === minVer || extractCycle(normProduct, minVer) === c.cycle) ??
+    cycles.find((c) => c.latest === minVer) ??
+    findMatchingCycle(cycles, extractCycle(normProduct, minVer)) ??
     cycles[0]!;
   const res = resolveRuntimeEol(normProduct, matchedCycle.cycle, now, options);
   const bounded = isBoundedRange(range);

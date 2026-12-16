@@ -230,6 +230,19 @@ describe('Phase R16 Acceptance: EOL and Deprecation Data', () => {
     expect(findings.some((f) => f.evidence[0]?.file === 'pyproject.toml')).toBe(true);
     expect(findings.some((f) => f.evidence[0]?.file === 'go.mod')).toBe(true);
     expect(findings.some((f) => f.evidence[0]?.file === 'global.json')).toBe(true);
+
+    // Upstream endoflife.date/api/dotnet.json uses integer cycles ("6", "8", "9") rather than "6.0"
+    const upstreamShapedSnapshot = loadDefaultSnapshot();
+    const dotnetRes = resolveRuntimeEol('dotnet', '6.0.400', '2026-12-10T00:00:00.000Z', {
+      snapshot: {
+        ...upstreamShapedSnapshot,
+        runtimes: {
+          ...upstreamShapedSnapshot.runtimes,
+          dotnet: [{ cycle: '6', eol: '2024-11-12', latest: '6.0.36', lts: true }],
+        },
+      },
+    });
+    expect(dotnetRes.status).toBe('eol');
   });
 
   it('actions-runner-deprecations: flags deprecated workflow runners, composite actions, and reusable workflows', () => {

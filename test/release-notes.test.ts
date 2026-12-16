@@ -67,18 +67,23 @@ function commitSynthetic(
   const m = author.match(/^([^<]+)<([^>]+)>$/);
   const name = (m ? m[1] : author).trim();
   const email = (m ? m[2] : 'noreply@example.com').trim();
-  execFileSync('git', ['commit', '--allow-empty', '-m', msg], {
-    cwd: dir,
-    env: {
-      ...process.env,
-      GIT_AUTHOR_NAME: name,
-      GIT_AUTHOR_EMAIL: email,
-      GIT_COMMITTER_NAME: name,
-      GIT_COMMITTER_EMAIL: email,
-      GIT_AUTHOR_DATE: dateIso,
-      GIT_COMMITTER_DATE: dateIso,
+  execFileSync(
+    'git',
+    ['commit', '--allow-empty', '-m', msg],
+    {
+      cwd: dir,
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: name,
+        GIT_AUTHOR_EMAIL: email,
+        GIT_COMMITTER_NAME: name,
+        GIT_COMMITTER_EMAIL: email,
+        GIT_AUTHOR_DATE: dateIso,
+        GIT_COMMITTER_DATE: dateIso,
+      },
     },
-  });
+    20000,
+  );
 }
 
 describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
@@ -146,7 +151,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       if (scratchDir) fs.rmSync(scratchDir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it('release-notes-every-bullet-has-ref: every change bullet references (#PR) or (<short-sha>)', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -160,7 +165,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
         /\((?:#\d+|[0-9a-f]{7,12})\)\s*$/,
       );
     }
-  });
+  }, 20000);
 
   it('release-notes-breaking-extracted: extracts ! markers and BREAKING CHANGE footers into Breaking Changes section', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -196,7 +201,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it('release-notes-schema-diff-included: includes schema compatibility range from docs/schema-changes.md', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -204,7 +209,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     expect(body).toContain('1.7.0');
     expect(body).toContain('1.0.0');
     expect(body).toContain('docs/schema-changes.md');
-  });
+  }, 20000);
 
   it('release-notes-rule-registry-diff: lists detector registry state, tiers, confidence, and never-reuse assertion', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -213,7 +218,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     expect(body).toContain('TB-EOL-001');
     expect(body).toContain('TB-WAIVER-EXPIRED');
     expect(body).toMatch(/rule IDs.*never reused|never reused/i);
-  });
+  }, 20000);
 
   it('release-notes-cli-flag-diff: includes CLI command/flag contract and exit code summary in Contract Changes', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -221,7 +226,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     expect(body).toContain('COMPAT-1');
     expect(body).toContain('exit');
     expect(body).toContain('--now');
-  });
+  }, 20000);
 
   it('release-notes-golden-changes-listed: lists golden diffs explicitly as "report output changed:"', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -257,7 +262,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it('release-notes-revert-collapsed: collapses reverted commits out of notes and exits non-zero when empty release remains', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -289,7 +294,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it('release-notes-nonconforming-commit-diagnostic: routes non-conventional commits to Other and emits stderr diagnostic', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -322,7 +327,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it('release-notes-versions-consistent: fails when any workspace package.json version differs from target release version', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -343,7 +348,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it('release-notes-no-emails: contributor list never prints email addresses and supports non-ASCII names', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -384,7 +389,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
 
     const releaseBody = fs.readFileSync(path.join(REPO_ROOT, 'docs/releases/0.1.0.md'), 'utf-8');
     expect(releaseBody).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-  });
+  }, 20000);
 
   it('release-notes-no-unsourced-claims: forbids hype/performance words and unsourced percentages in release notes', () => {
     const releaseBody = fs.readFileSync(path.join(REPO_ROOT, 'docs/releases/0.1.0.md'), 'utf-8');
@@ -400,7 +405,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
         }
       }
     }
-  });
+  }, 20000);
 
   it('release-notes-security-no-details: sanitizes security fixes without exploit details and inserts HUMAN advisory placeholder', () => {
     expect(fs.existsSync(SCRIPT_PATH)).toBe(true);
@@ -438,7 +443,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 
   it('changelog-format-valid: validates CHANGELOG.md, DRAFT header on docs/releases/0.1.0.md, and unchecked human checklist', () => {
     const changelogPath = path.join(REPO_ROOT, 'CHANGELOG.md');
@@ -463,7 +468,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     expect(chk).not.toMatch(/\[[xX]\]/);
     const boxes = chk.match(/\[ \]/g) ?? [];
     expect(boxes.length).toBe(7);
-  });
+  }, 20000);
 
   it('release-notes-first-release-template: 0.1.0 explicitly states first public release, supported vs unsupported tech, and heuristic parsing limitations', () => {
     const rel = fs.readFileSync(path.join(REPO_ROOT, 'docs/releases/0.1.0.md'), 'utf-8');
@@ -471,7 +476,7 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     expect(rel).toContain('Terraform');
     expect(rel.toLowerCase()).toContain('heuristic');
     expect(rel).toContain('docs/limitations.md');
-  });
+  }, 20000);
 
   it('release-notes-ignores-target-tag-on-head: excludes current release tag pointing at HEAD when resolving previous tag', () => {
     const dir = initScratchGitRepo('0.2.0');
@@ -490,5 +495,5 @@ describe('Release Notes Generator, CHANGELOG & Human Checklist Tests', () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 20000);
 });

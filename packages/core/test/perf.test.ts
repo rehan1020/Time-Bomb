@@ -11,17 +11,28 @@ describe('Performance Budget & Caching Verification (WP15)', () => {
         for (let i = 0; i < n; i++) sum += i;
         return sum;
       }
-    `.repeat(300);
+    `.repeat(800);
 
-    const startCold = performance.now();
-    parseFile('heavy.ts', content, { cache });
-    const coldDuration = performance.now() - startCold;
+    const median = (vals: number[]): number => {
+      const sorted = [...vals].sort((a, b) => a - b);
+      return sorted[Math.floor(sorted.length / 2)]!;
+    };
 
-    const startWarm = performance.now();
-    parseFile('heavy.ts', content, { cache });
-    const warmDuration = performance.now() - startWarm;
+    const coldDurations: number[] = [];
+    const warmDurations: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const file = `heavy-${i}.ts`;
+      const iterContent = `${content}\nexport const iter_${i} = ${i};\n`;
+      const startCold = performance.now();
+      parseFile(file, iterContent, { cache });
+      coldDurations.push(performance.now() - startCold);
 
-    expect(warmDuration).toBeLessThan(coldDuration);
-    expect(cache.size()).toBe(1);
+      const startWarm = performance.now();
+      parseFile(file, iterContent, { cache });
+      warmDurations.push(performance.now() - startWarm);
+    }
+
+    expect(median(warmDurations)).toBeLessThan(median(coldDurations));
+    expect(cache.size()).toBe(5);
   });
 });
